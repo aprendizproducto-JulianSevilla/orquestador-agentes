@@ -1,0 +1,9 @@
+const ROLE_LABELS = {
+  ADMIN: "Administrador",
+  MEMBER: "Miembro",
+  READONLY: "Solo lectura",
+};
+
+export function roleLabel(role) {
+  return ROLE_LABELS[role] || role;
+}

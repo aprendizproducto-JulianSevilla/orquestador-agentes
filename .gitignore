@@ -1,7 +1,10 @@
 .env
 .env.local
-node_modules/
-target/
-dist/
-.idea/
-.vscode/
+.env.*.local
+.tools/
+**/.idea/
+**/.vscode/
+*.log
+backend/target/
+frontend/node_modules/
+frontend/dist/

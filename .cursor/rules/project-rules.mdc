@@ -1,0 +1,33 @@
+---
+description: Stack, pruebas, reglas de negocio y entrega por fases del orquestador
+alwaysApply: true
+---
+
+# Orquestador de agentes
+
+## Stack
+
+- Backend en `/backend`: Java 21, Spring Boot 3, Maven, Spring Data MongoDB.
+- Base de datos: MongoDB. Sin JPA, sin SQL, sin Flyway y sin Docker.
+- Frontend en `/frontend`: React, Vite, JavaScript. Sin TypeScript. UI con react-bootstrap (Bootstrap 5).
+- Conexión local: `MONGODB_URI`, por defecto `mongodb://localhost:27017/orquestador_agentes`.
+
+## Pruebas
+
+- Backend: JUnit 5 y Mockito. Integración con mongo-java-server en memoria. Sin Docker y sin binario de MongoDB.
+- Frontend: Vitest y React Testing Library.
+
+## Negocio
+
+- En esta etapa solo repositorios de GitHub.
+- Excluir siempre del escaneo: `.env`, `*.key`, `*.pem`, `node_modules`, `.git` y `dist`.
+- El agente Desarrollador nunca escribe en `main`.
+- Nada se aplica sin aprobación de un usuario MEMBER o ADMIN.
+- Tokens cifrados con AES-GCM. No registrar ni devolver secretos.
+- Auditar las acciones relevantes.
+
+## Forma de trabajo
+
+- Entregar una sola fase por turno. Mostrar el plan y los archivos antes de tocar código.
+- Nombres de código en inglés. Textos de interfaz en español.
+- No inventar datos ni decisiones. Preguntar si falta información.
