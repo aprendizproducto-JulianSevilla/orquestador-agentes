@@ -151,6 +151,15 @@ body {
   margin-bottom: 0;
 }
 
+.chat-page {
+  max-width: 46rem;
+}
+
+.chat-log {
+  max-height: 24rem;
+  overflow: auto;
+}
+
 @media (max-width: 768px) {
   .app-shell {
     grid-template-columns: 1fr;

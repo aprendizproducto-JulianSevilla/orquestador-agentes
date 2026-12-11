@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.orquestador.audit.AuditActions;
 import com.orquestador.audit.AuditService;
+import com.orquestador.chat.ChatService;
 import com.orquestador.config.AppProperties;
 import com.orquestador.crypto.TokenCipher;
 import com.orquestador.crypto.TokenKeyMissingException;
@@ -45,6 +46,9 @@ class ProjectServiceTest {
     private ScanService scanService;
 
     @Mock
+    private ChatService chatService;
+
+    @Mock
     private AuditService auditService;
 
     private TokenCipher cipher;
@@ -57,7 +61,7 @@ class ProjectServiceTest {
         raw[0] = 9;
         properties.getCrypto().setTokenKey(Base64.getEncoder().encodeToString(raw));
         cipher = new TokenCipher(properties);
-        service = new ProjectService(projectRepository, scanService, cipher, auditService);
+        service = new ProjectService(projectRepository, scanService, chatService, cipher, auditService);
     }
 
     @Test
@@ -111,7 +115,8 @@ class ProjectServiceTest {
 
     @Test
     void rejectsATokenWhenTheServerHasNoKey() {
-        service = new ProjectService(projectRepository, scanService, new TokenCipher(new AppProperties()), auditService);
+        service = new ProjectService(
+                projectRepository, scanService, chatService, new TokenCipher(new AppProperties()), auditService);
 
         assertThatThrownBy(() -> service.connect(
                 principal(Role.ADMIN),
@@ -155,6 +160,7 @@ class ProjectServiceTest {
         service.delete(principal(Role.ADMIN), id, "127.0.0.1");
 
         verify(scanService).discardProject(id);
+        verify(chatService).discardProject(id);
         verify(projectRepository).deleteById(id);
         verify(auditService).record(
                 any(),

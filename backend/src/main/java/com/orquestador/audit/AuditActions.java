@@ -13,6 +13,7 @@ public final class AuditActions {
     public static final String SCAN_STARTED = "SCAN_STARTED";
     public static final String SCAN_COMPLETED = "SCAN_COMPLETED";
     public static final String SCAN_FAILED = "SCAN_FAILED";
+    public static final String CHAT_MESSAGE = "CHAT_MESSAGE";
 
     private AuditActions() {
     }

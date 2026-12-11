@@ -2,7 +2,7 @@
 
 Aplicación web para que tres agentes (Analista, Desarrollador y QA) analicen un proyecto, trabajen en cadena y reporten avance y calidad.
 
-Esta entrega es la **fase 1**: conectar repositorios de GitHub, escanearlos con una barra de progreso en vivo y borrarlos con confirmación. El chat, las tareas y la gestión de usuarios siguen para más adelante.
+Esta entrega es la **fase 2**: conectar repositorios de GitHub, escanearlos con una barra de progreso en vivo y preguntar sobre el código citando las rutas leídas. Las tareas y la gestión de usuarios siguen para más adelante.
 
 ## Requisitos
 
@@ -89,7 +89,7 @@ Salud del proceso: `GET /actuator/health`. No se publican `env` ni otras rutas q
 
 ## Proyectos y escaneo
 
-Un administrador abre **Proyectos**, indica la URL `https://github.com/propietario/repo`, la rama y, si el repositorio es privado, un token. El token se cifra con AES-GCM antes de guardarse y no vuelve en las respuestas. Cualquier persona con sesión ve la lista y el avance. Eliminar pide confirmación y borra también los escaneos.
+Un administrador abre **Proyectos**, indica la URL `https://github.com/propietario/repo`, la rama y, si el repositorio es privado, un token. El token se cifra con AES-GCM antes de guardarse y no vuelve en las respuestas. Cualquier persona con sesión ve la lista y el avance. Eliminar pide confirmación y borra también los escaneos y el historial del chat.
 
 El escaneo clona la rama en una carpeta temporal, lee los archivos permitidos y borra esa carpeta al terminar, también si falla. No entra en `node_modules`, `.git` ni `dist`, y salta `.env`, `*.key` y `*.pem`. El resultado guardado es el resumen y la lista de rutas relativas, sin el contenido. El avance llega al navegador por server-sent events.
 
@@ -99,6 +99,12 @@ Genera la clave con 32 bytes aleatorios en Base64. En PowerShell:
 [Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
 ```
 
+## Chat
+
+**Chat** usa el proyecto más reciente. Si no hay ninguno, la vista queda vacía. La barra muestra «Revisando» mientras el escaneo sigue y «Listo» cuando terminó. Un administrador o un miembro elige Analista, Desarrollador o QA y escribe la pregunta. El historial queda en la colección `chat_messages`.
+
+La respuesta cita rutas que el último escaneo completado realmente leyó, siempre en la línea 1 (`src/App.java:1`). Si ese escaneo no leyó archivos, la respuesta lo dice y no inventa rutas. El cliente de lenguaje es una interfaz; esta fase usa una implementación simulada que no llama a un modelo externo. El agente Desarrollador no escribe en `main` y esta fase no aplica cambios.
+
 ## Qué queda fuera de esta fase
 
-Chat con citas, informes, PDF, calidad, pipeline, agentes y la administración de usuarios.
+Informes, PDF, calidad, pipeline, agentes que aplican cambios y la administración de usuarios.

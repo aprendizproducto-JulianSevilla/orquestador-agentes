@@ -2,6 +2,7 @@ package com.orquestador.projects;
 
 import com.orquestador.audit.AuditActions;
 import com.orquestador.audit.AuditService;
+import com.orquestador.chat.ChatService;
 import com.orquestador.crypto.TokenCipher;
 import com.orquestador.projects.dto.ConnectProjectRequest;
 import com.orquestador.projects.dto.ProjectResponse;
@@ -21,16 +22,19 @@ public class ProjectService {
 
     private final ProjectRepository projectRepository;
     private final ScanService scanService;
+    private final ChatService chatService;
     private final TokenCipher tokenCipher;
     private final AuditService auditService;
 
     public ProjectService(
             ProjectRepository projectRepository,
             ScanService scanService,
+            ChatService chatService,
             TokenCipher tokenCipher,
             AuditService auditService) {
         this.projectRepository = projectRepository;
         this.scanService = scanService;
+        this.chatService = chatService;
         this.tokenCipher = tokenCipher;
         this.auditService = auditService;
     }
@@ -79,6 +83,7 @@ public class ProjectService {
         requireManager(principal);
         Project project = projectRepository.findById(id).orElseThrow(ProjectNotFoundException::new);
         scanService.discardProject(id);
+        chatService.discardProject(id);
         projectRepository.deleteById(id);
         auditService.record(
                 principal.getId(),

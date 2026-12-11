@@ -50,7 +50,7 @@ app:
 info:
   app:
     name: Orquestador de agentes
-    phase: "1"
+    phase: "2"
 
 logging:
   level:

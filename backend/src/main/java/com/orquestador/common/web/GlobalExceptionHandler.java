@@ -1,6 +1,7 @@
 package com.orquestador.common.web;
 
 import com.orquestador.auth.AuthRejectedException;
+import com.orquestador.chat.ChatNotReadyException;
 import com.orquestador.crypto.TokenKeyMissingException;
 import com.orquestador.projects.InvalidRepositoryException;
 import com.orquestador.projects.ProjectNotFoundException;
@@ -97,6 +98,16 @@ public class GlobalExceptionHandler {
                 "Escaneo en curso",
                 "Ya hay un escaneo en curso para este proyecto.",
                 "scan_in_progress",
+                request));
+    }
+
+    @ExceptionHandler(ChatNotReadyException.class)
+    public ResponseEntity<ProblemDetail> chatNotReady(HttpServletRequest request) {
+        return problem(HttpStatus.CONFLICT, problems.of(
+                HttpStatus.CONFLICT,
+                "Escaneo pendiente",
+                "El chat se habilita cuando el escaneo esté listo.",
+                "chat_not_ready",
                 request));
     }
 

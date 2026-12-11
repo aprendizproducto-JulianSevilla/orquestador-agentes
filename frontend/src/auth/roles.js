@@ -11,3 +11,7 @@ export function roleLabel(role) {
 export function canManageProjects(role) {
   return role === "ADMIN";
 }
+
+export function canUseChat(role) {
+  return role === "ADMIN" || role === "MEMBER";
+}
