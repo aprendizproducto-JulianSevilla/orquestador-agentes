@@ -2,7 +2,7 @@
 
 Aplicación web para que tres agentes (Analista, Desarrollador y QA) analicen un proyecto, trabajen en cadena y reporten avance y calidad.
 
-Esta entrega es la **fase 0**: esqueleto del monorepo, MongoDB, integración continua, inicio de sesión y roles. Todavía no hay proyectos, escaneo, chat, tareas ni gestión de usuarios.
+Esta entrega es la **fase 1**: conectar repositorios de GitHub, escanearlos con una barra de progreso en vivo y borrarlos con confirmación. El chat, las tareas y la gestión de usuarios siguen para más adelante.
 
 ## Requisitos
 
@@ -28,6 +28,7 @@ Edita `.env` antes de arrancar:
 | `APP_ADMIN_DISPLAY_NAME` | Nombre visible. Si se omite, queda `Administrador`. |
 | `GITHUB_CLIENT_ID` | Opcional. Vacío desactiva el botón de GitHub. |
 | `GITHUB_CLIENT_SECRET` | Opcional. Se usa solo para el flujo OAuth. |
+| `APP_TOKEN_KEY` | Opcional. 32 bytes en Base64 para cifrar el token del repositorio con AES-GCM. Sin esta clave, un repositorio público se puede conectar, y uno que traiga token se rechaza. |
 
 El administrador se crea al arrancar solo si la colección `users` está vacía. Si ya hay personas, el arranque no cambia contraseñas ni roles.
 
@@ -86,6 +87,18 @@ Con el backend en marcha, la documentación queda en [http://localhost:8080/swag
 
 Salud del proceso: `GET /actuator/health`. No se publican `env` ni otras rutas que puedan mostrar configuración.
 
+## Proyectos y escaneo
+
+Un administrador abre **Proyectos**, indica la URL `https://github.com/propietario/repo`, la rama y, si el repositorio es privado, un token. El token se cifra con AES-GCM antes de guardarse y no vuelve en las respuestas. Cualquier persona con sesión ve la lista y el avance. Eliminar pide confirmación y borra también los escaneos.
+
+El escaneo clona la rama en una carpeta temporal, lee los archivos permitidos y borra esa carpeta al terminar, también si falla. No entra en `node_modules`, `.git` ni `dist`, y salta `.env`, `*.key` y `*.pem`. El resultado guardado es el resumen y la lista de rutas relativas, sin el contenido. El avance llega al navegador por server-sent events.
+
+Genera la clave con 32 bytes aleatorios en Base64. En PowerShell:
+
+```powershell
+[Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
+```
+
 ## Qué queda fuera de esta fase
 
-Proyectos, escaneo, chat con citas, informes, PDF, calidad, pipeline, agentes y la administración de usuarios. Los tokens de repositorio se cifrarán con AES-GCM cuando se guarden; esta fase no los almacena.
+Chat con citas, informes, PDF, calidad, pipeline, agentes y la administración de usuarios.

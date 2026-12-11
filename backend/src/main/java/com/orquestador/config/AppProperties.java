@@ -3,13 +3,14 @@ package com.orquestador.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Operator settings. {@code toString} never includes the admin password or the GitHub client secret.
+ * Operator settings. {@code toString} never includes the admin password, the GitHub client secret, or the token key.
  */
 @ConfigurationProperties(prefix = "app")
 public class AppProperties {
 
     private final Admin admin = new Admin();
     private final GitHub github = new GitHub();
+    private final Crypto crypto = new Crypto();
 
     public Admin getAdmin() {
         return admin;
@@ -19,9 +20,13 @@ public class AppProperties {
         return github;
     }
 
+    public Crypto getCrypto() {
+        return crypto;
+    }
+
     @Override
     public String toString() {
-        return "AppProperties[admin=" + admin + ", github=" + github + "]";
+        return "AppProperties[admin=" + admin + ", github=" + github + ", crypto=" + crypto + "]";
     }
 
     public static class Admin {
@@ -86,6 +91,24 @@ public class AppProperties {
         public String toString() {
             return "GitHub[clientId=" + clientId + ", clientSecretConfigured="
                     + (clientSecret != null && !clientSecret.isBlank()) + "]";
+        }
+    }
+
+    public static class Crypto {
+
+        private String tokenKey = "";
+
+        public String getTokenKey() {
+            return tokenKey;
+        }
+
+        public void setTokenKey(String tokenKey) {
+            this.tokenKey = tokenKey;
+        }
+
+        @Override
+        public String toString() {
+            return "Crypto[tokenKeyConfigured=" + (tokenKey != null && !tokenKey.isBlank()) + "]";
         }
     }
 }

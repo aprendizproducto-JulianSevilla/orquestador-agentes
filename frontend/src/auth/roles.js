@@ -7,3 +7,7 @@ const ROLE_LABELS = {
 export function roleLabel(role) {
   return ROLE_LABELS[role] || role;
 }
+
+export function canManageProjects(role) {
+  return role === "ADMIN";
+}

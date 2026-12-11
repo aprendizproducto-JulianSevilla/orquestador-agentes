@@ -4,6 +4,7 @@ import { AppLayout } from "./layout/AppLayout.jsx";
 import { LaterPhase } from "./pages/LaterPhase.jsx";
 import { LoginPage } from "./pages/LoginPage.jsx";
 import { PanelPage } from "./pages/PanelPage.jsx";
+import { ProjectsPage } from "./pages/ProjectsPage.jsx";
 import { Outlet } from "react-router-dom";
 
 function RequireAuth() {
@@ -24,6 +25,7 @@ function AppRoutes() {
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route index element={<PanelPage />} />
+          <Route path="proyectos" element={<ProjectsPage />} />
           <Route path="pipeline" element={<LaterPhase title="Pipeline" phase="5" />} />
           <Route path="agentes" element={<LaterPhase title="Agentes" phase="5" />} />
           <Route path="registros" element={<LaterPhase title="Registros" phase="6" />} />

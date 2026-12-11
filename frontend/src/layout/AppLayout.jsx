@@ -4,6 +4,7 @@ import { useAuth } from "../auth/AuthProvider.jsx";
 
 const LINKS = [
   { to: "/", label: "Panel", end: true },
+  { to: "/proyectos", label: "Proyectos" },
   { to: "/pipeline", label: "Pipeline" },
   { to: "/agentes", label: "Agentes" },
   { to: "/registros", label: "Registros" },

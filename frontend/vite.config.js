@@ -5,6 +5,8 @@ import react from "@vitejs/plugin-react";
 const apiProxy = {
   target: "http://127.0.0.1:8080",
   changeOrigin: false,
+  timeout: 0,
+  proxyTimeout: 0,
 };
 
 export default defineConfig({

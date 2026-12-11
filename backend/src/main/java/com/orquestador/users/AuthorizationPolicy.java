@@ -13,6 +13,10 @@ public final class AuthorizationPolicy {
         return role == Role.ADMIN;
     }
 
+    public static boolean canManageProjects(Role role) {
+        return role == Role.ADMIN;
+    }
+
     public static boolean canApproveChanges(Role role) {
         return role == Role.ADMIN || role == Role.MEMBER;
     }

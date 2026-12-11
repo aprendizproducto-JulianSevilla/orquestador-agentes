@@ -1,4 +1,4 @@
-# Arquitectura — fase 0
+# Arquitectura — fase 1
 
 Monorepo con `backend` (Java 21, Spring Boot 3.5), `frontend` (React, Vite, JavaScript) y MongoDB. La base se llama `orquestador_agentes`. No usamos Docker ni migraciones SQL.
 
@@ -6,14 +6,17 @@ Monorepo con `backend` (Java 21, Spring Boot 3.5), `frontend` (React, Vite, Java
 
 Cada funcionalidad vive en su paquete, con controlador, servicio y repositorio separados. Los DTO no son entidades.
 
-| Paquete | Fase 0 |
+| Paquete | Contenido |
 | --- | --- |
 | `auth` | Correo/contraseña, GitHub OAuth, sesión. |
 | `users` | Persona, rol, estado y política de permisos. Colección `users`. |
 | `audit` | Quién hizo cada acción. Colección `audit_events`. |
 | `config` | Seguridad, semilla del administrador y OAuth. |
+| `crypto` | AES-256-GCM para el token del repositorio. |
+| `projects` | URL de GitHub, rama y token cifrado. Colección `projects`. |
+| `scans` | Clonado temporal, lectura y avance por SSE. Colección `scans`. |
 
-`projects`, `scans`, `chat`, `agents`, `tasks`, `quality` y `reports` se agregan en las fases siguientes.
+`chat`, `agents`, `tasks`, `quality` y `reports` se agregan en las fases siguientes.
 
 Los documentos usan el id asignado por la aplicación. El correo es único. `githubId` también, y el índice es disperso para permitir varias personas sin cuenta de GitHub. No hay transacciones de varios documentos: un MongoDB local en el puerto 27017 no es un replica set.
 
@@ -41,4 +44,4 @@ Los servicios se prueban con Mockito. El flujo de login arranca un MongoDB en me
 
 ## Avance y cifrado
 
-El avance total de fases posteriores será Análisis × 0.25 + Desarrollo × 0.50 + QA × 0.25. AES-GCM entra cuando se persistan tokens de repositorio.
+El avance total de fases posteriores será Análisis × 0.25 + Desarrollo × 0.50 + QA × 0.25. El token del repositorio se guarda cifrado con AES-256-GCM y un IV nuevo por valor; el id del proyecto va como dato asociado. El escaneo persiste el resumen y las rutas relativas leídas. El contenido de los archivos se descarta al borrar la carpeta temporal.

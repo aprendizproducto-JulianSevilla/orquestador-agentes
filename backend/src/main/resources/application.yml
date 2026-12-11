@@ -44,14 +44,17 @@ app:
   github:
     client-id: ${GITHUB_CLIENT_ID:}
     client-secret: ${GITHUB_CLIENT_SECRET:}
+  crypto:
+    token-key: ${APP_TOKEN_KEY:}
 
 info:
   app:
     name: Orquestador de agentes
-    phase: "0"
+    phase: "1"
 
 logging:
   level:
     org.springframework.security: INFO
     org.springframework.security.oauth2: WARN
     org.springframework.web.client: INFO
+    org.eclipse.jgit: WARN
