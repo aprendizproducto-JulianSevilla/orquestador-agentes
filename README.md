@@ -2,15 +2,14 @@
 
 Aplicación web para que tres agentes (Analista, Desarrollador y QA) analicen un proyecto, trabajen en cadena y reporten avance y calidad.
 
-Esta entrega es la **fase 4**: conectar repositorios, escanearlos, preguntar sobre el código, consultar el informe y auditar la calidad con métricas del propio repositorio. Las tareas y la gestión de usuarios siguen para más adelante.
+Esta entrega es la **fase 4**. Cubre la autenticación por correo con roles (`ADMIN`, `MEMBER`, `READONLY`) y el acceso con GitHub solo para cuentas ya invitadas; la gestión de proyectos y el escaneo en vivo por server-sent events; la auditoría de calidad; el chat con citas reales de ruta en la línea 1; y el informe descargable en Markdown y PDF. Las tareas y la gestión de usuarios siguen para más adelante.
 
 ## Requisitos
 
-- JDK 21
-- Node.js 22
+- Node.js 22 o superior
 - MongoDB en `localhost:27017`
 
-No hace falta Docker.
+No hace falta Java ni Docker.
 
 ## Configuración
 
@@ -18,7 +17,7 @@ No hace falta Docker.
 copy .env.example .env
 ```
 
-Edita `.env` antes de arrancar:
+Edita `.env` en la raíz antes de arrancar. Si ese archivo no existe, el backend lee `.env.example`.
 
 | Variable | Uso |
 | --- | --- |
@@ -28,27 +27,26 @@ Edita `.env` antes de arrancar:
 | `APP_ADMIN_DISPLAY_NAME` | Nombre visible. Si se omite, queda `Administrador`. |
 | `GITHUB_CLIENT_ID` | Opcional. Vacío desactiva el botón de GitHub. |
 | `GITHUB_CLIENT_SECRET` | Opcional. Se usa solo para el flujo OAuth. |
-| `APP_TOKEN_KEY` | Opcional. 32 bytes en Base64 para cifrar el token del repositorio con AES-GCM. Sin esta clave, un repositorio público se puede conectar, y uno que traiga token se rechaza. |
+| `APP_TOKEN_KEY` | Opcional. 32 bytes en Base64 para cifrar el token del repositorio con AES-256-GCM. Sin esta clave, un repositorio público se puede conectar, y uno que traiga token se rechaza. |
 
 El administrador se crea al arrancar solo si la colección `users` está vacía. Si ya hay personas, el arranque no cambia contraseñas ni roles.
 
 ## Arranque
 
 1. Deja MongoDB escuchando en el puerto 27017.
-2. En `backend`, con las variables de `.env` en el entorno:
+2. Backend, en el puerto 8080:
 
 ```bash
-mvnw.cmd spring-boot:run
+cd backend && npm install && npm start
 ```
 
-3. En `frontend`:
+3. Frontend, en el puerto 5173:
 
 ```bash
-npm install
-npm run dev
+cd frontend && npm install && npm run dev
 ```
 
-4. Abre [http://localhost:5173](http://localhost:5173). Vite reenvía `/api` y el callback de GitHub al puerto 8080 conservando el host, para que la cookie de sesión quede en el mismo origen.
+4. Abre [http://localhost:5173](http://localhost:5173). Vite reenvía `/api`, `/oauth2` y `/login/oauth2` al puerto 8080 conservando el host, para que la cookie de sesión quede en el mismo origen.
 
 ## GitHub OAuth
 
@@ -59,17 +57,12 @@ Solo entra una persona cuyo correo de GitHub ya esté en la colección `users` y
 ## Pruebas
 
 ```bash
-cd backend
-mvnw.cmd verify
-
-cd ../frontend
-npm test
-npm run build
+cd backend && npm test
+cd frontend && npm test
+cd frontend && npm run build
 ```
 
-En Windows el comando es `mvnw.cmd`. En Linux es `./mvnw`.
-
-Las pruebas de servicios usan JUnit 5 y Mockito. El flujo de inicio de sesión arranca un MongoDB en memoria y no necesita Docker ni un servidor MongoDB instalado.
+Las pruebas usan Vitest. En el backend, `mongodb-memory-server` levanta MongoDB en memoria: no hace falta Docker ni un servidor MongoDB instalado. En el frontend, Vitest corre con React Testing Library.
 
 ## Roles
 
@@ -83,13 +76,11 @@ La pantalla para invitar y cambiar roles llega en la fase 6. El enlace «¿Olvid
 
 ## API
 
-Con el backend en marcha, la documentación queda en [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html). Los errores de la API usan `application/problem+json` (RFC 7807).
-
-Salud del proceso: `GET /actuator/health`. No se publican `env` ni otras rutas que puedan mostrar configuración.
+Los errores de la API usan `application/problem+json` (RFC 7807). La tabla de rutas está en `docs/architecture.md`.
 
 ## Proyectos y escaneo
 
-Un administrador abre **Proyectos**, indica la URL `https://github.com/propietario/repo`, la rama y, si el repositorio es privado, un token. El token se cifra con AES-GCM antes de guardarse y no vuelve en las respuestas. Cualquier persona con sesión ve la lista y el avance. Eliminar pide confirmación y borra también los escaneos y el historial del chat.
+Un administrador abre **Proyectos**, indica la URL `https://github.com/propietario/repo`, la rama y, si el repositorio es privado, un token. El token se cifra con AES-256-GCM antes de guardarse y no vuelve en las respuestas. Cualquier persona con sesión ve la lista y el avance. Eliminar pide confirmación y borra también los escaneos, el historial del chat y la auditoría de calidad.
 
 El escaneo clona la rama en una carpeta temporal, lee los archivos permitidos y borra esa carpeta al terminar, también si falla. No entra en `node_modules`, `.git` ni `dist`, y salta `.env`, `*.key` y `*.pem`. El resultado guardado es el resumen y la lista de rutas relativas, sin el contenido. El avance llega al navegador por server-sent events.
 
@@ -103,11 +94,11 @@ Genera la clave con 32 bytes aleatorios en Base64. En PowerShell:
 
 **Chat** usa el proyecto más reciente. Si no hay ninguno, la vista queda vacía. La barra muestra «Revisando» mientras el escaneo sigue y «Listo» cuando terminó. Un administrador o un miembro elige Analista, Desarrollador o QA y escribe la pregunta. El historial queda en la colección `chat_messages`.
 
-La respuesta cita rutas que el último escaneo completado realmente leyó, siempre en la línea 1 (`src/App.java:1`). Si ese escaneo no leyó archivos, la respuesta lo dice y no inventa rutas. El cliente de lenguaje es una interfaz; esta fase usa una implementación simulada que no llama a un modelo externo. El agente Desarrollador no escribe en `main` y esta fase no aplica cambios.
+La respuesta cita rutas que el último escaneo completado realmente leyó, siempre en la línea 1 (`src/App.java:1`). Si ese escaneo no leyó archivos, la respuesta lo dice y no inventa rutas. Esta fase usa una respuesta simulada que no llama a un modelo externo. El agente Desarrollador no escribe en `main` y esta fase no aplica cambios.
 
 ## Informe
 
-**Informe** lista los proyectos conectados. Si no hay ninguno, la vista queda vacía. Un administrador puede eliminar un proyecto desde aquí; la confirmación avisa de que también se borran los escaneos y el chat.
+**Informe** lista los proyectos conectados. Si no hay ninguno, la vista queda vacía. Un administrador puede eliminar un proyecto desde aquí; la confirmación avisa de que también se borran los escaneos, el chat y la auditoría de calidad.
 
 El avance general es Análisis × 0,25 + Desarrollo × 0,50 + QA × 0,25. Análisis copia el porcentaje del último escaneo. Desarrollo sigue en 0. QA usa la puntuación de la auditoría de calidad más reciente. Sin esa auditoría, QA queda en 0.
 

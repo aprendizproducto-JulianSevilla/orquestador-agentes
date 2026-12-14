@@ -1,54 +1,98 @@
 # Arquitectura — fase 4
 
-Monorepo con `backend` (Java 21, Spring Boot 3.5), `frontend` (React, Vite, JavaScript) y MongoDB. La base se llama `orquestador_agentes`. No usamos Docker ni migraciones SQL.
+Monorepo con `backend` (Node.js 22, Express, ES Modules) y `frontend` (React, Vite, JavaScript, Bootstrap 5). MongoDB guarda los datos en la base `orquestador_agentes`. El backend usa Mongoose, clona con `isomorphic-git`, cifra con el módulo `crypto` (AES-256-GCM) y escribe el PDF con `pdfkit`. No usamos Docker ni SQL.
 
-## Paquetes
+## Módulos
 
-Cada funcionalidad vive en su paquete, con controlador, servicio y repositorio separados. Los DTO no son entidades.
+Cada funcionalidad vive en su carpeta, con rutas y servicio separados.
 
-| Paquete | Contenido |
+| Módulo | Contenido |
 | --- | --- |
-| `auth` | Correo/contraseña, GitHub OAuth, sesión. |
+| `auth` | Correo y contraseña, GitHub OAuth, sesión. |
 | `users` | Persona, rol, estado y política de permisos. Colección `users`. |
 | `audit` | Quién hizo cada acción. Colección `audit_events`. |
-| `config` | Seguridad, semilla del administrador y OAuth. |
 | `crypto` | AES-256-GCM para el token del repositorio. |
 | `projects` | URL de GitHub, rama y token cifrado. Colección `projects`. |
-| `scans` | Clonado temporal, lectura y avance por SSE. Colección `scans`. |
+| `scans` | Clonado temporal con `isomorphic-git`, lectura y avance por SSE. Colección `scans`. |
 | `chat` | Historial por proyecto y citas `archivo:1`. Colección `chat_messages`. |
-| `reports` | Informe calculado al consultarlo. El historial reutiliza `scans`. |
+| `reports` | Informe calculado al consultarlo. Markdown y PDF con `pdfkit`. El historial reutiliza `scans`. |
 | `quality` | Auditoría por escaneo, sin el código fuente. Colección `quality_audits`. |
 
 `agents` y `tasks` se agregan en las fases siguientes.
 
 Los documentos usan el id asignado por la aplicación. El correo es único. `githubId` también, y el índice es disperso para permitir varias personas sin cuenta de GitHub. No hay transacciones de varios documentos: un MongoDB local en el puerto 27017 no es un replica set.
 
+## Colecciones
+
+| Colección | Qué guarda |
+| --- | --- |
+| `users` | Persona, rol, estado y hash de la contraseña. |
+| `sessions` | Id de la cookie, usuario y caducidad. También el estado temporal de OAuth. |
+| `projects` | Repositorio, rama y token cifrado. Sin el token en claro. |
+| `scans` | Resumen del escaneo y rutas relativas. Sin el código fuente. |
+| `chat_messages` | Pregunta y respuesta por proyecto y agente. |
+| `quality_audits` | Puntuación y hallazgos ligados a un escaneo. Sin el código fuente. |
+| `audit_events` | Acción, actor y un detalle corto. |
+
 ## Sesión
 
-La sesión es una cookie HTTP (`SameSite=Lax`, `HttpOnly`). El navegador envía `X-XSRF-TOKEN`, leído de la cookie `XSRF-TOKEN`, en cada POST. No hay JWT.
+La sesión es la cookie `orq.session` (`HttpOnly`, `SameSite=Lax`, 8 horas). El id apunta a un documento de `sessions`. El navegador envía el encabezado `X-XSRF-TOKEN`, leído de la cookie `XSRF-TOKEN`, en cada petición que modifica datos. No hay JWT.
 
-El principal de la sesión es `UserPrincipal`: id, correo, nombre y rol. No incluye el hash de la contraseña ni el token de GitHub.
+La sesión guarda el id del usuario. La respuesta de `/api/auth/me` incluye id, correo, nombre y rol. No incluye el hash de la contraseña ni el token de GitHub.
 
 ## Quién puede entrar
 
 Estados: `INVITED`, `ACTIVE`, `DISABLED`. Solo `ACTIVE` inicia sesión.
 
-El primer administrador se crea al arrancar si la colección `users` está vacía y `app.admin.email` tiene valor. La contraseña se guarda con BCrypt. El fallo de contraseña, de cuenta inactiva o de usuario desconocido responde con el mismo mensaje. La auditoría sí distingue la causa, con un código corto.
+El primer administrador se crea al arrancar si la colección `users` está vacía y `APP_ADMIN_EMAIL` tiene valor. La contraseña se guarda con `bcryptjs`. El fallo de contraseña, de cuenta inactiva o de usuario desconocido responde con el mismo mensaje. La auditoría sí distingue la causa, con un código corto.
 
 GitHub exige el scope `read:user` y `user:email`. Si el perfil no trae correo, se consulta `/user/emails` y se usa el verificado. Un correo que no está en `users` recibe `not_invited` y no se crea el documento.
 
+## Cifrado y clon temporal
+
+El token del repositorio se guarda cifrado con AES-256-GCM. Cada valor lleva un IV nuevo de 12 bytes. El id del proyecto va como dato asociado. Sin `APP_TOKEN_KEY`, un repositorio público se puede conectar y uno que traiga token se rechaza. Las respuestas solo indican si el token está configurado.
+
+El escaneo clona la rama en un directorio temporal. Al terminar, haya éxito o fallo, `fs.rm(path, { recursive: true, force: true })` corre dentro de `finally` y borra ese directorio. El contenido de los archivos no se escribe en MongoDB.
+
 ## Errores
 
-`ProblemDetail` con `type` `about:blank`, `title`, `status`, `detail`, `instance` y `code`. La validación añade `errors[]` con `field` y `message`. El cuerpo ilegible no se copia a la respuesta.
+El cuerpo es `application/problem+json` (RFC 7807): `type` `about:blank`, `title`, `status`, `detail`, `instance` y `code`. La validación añade `errors[]` con `field` y `message`. El cuerpo ilegible no se copia a la respuesta.
+
+## Endpoints
+
+Todas las rutas bajo `/api`, salvo las de CSRF, proveedores, login y logout, exigen sesión.
+
+| Método y ruta | Uso |
+| --- | --- |
+| `GET /api/auth/csrf` | Entrega la cookie `XSRF-TOKEN`. |
+| `GET /api/auth/providers` | Indica si GitHub está configurado. |
+| `GET /api/auth/me` | Usuario de la sesión. |
+| `POST /api/auth/login` | Entrar con correo y contraseña. |
+| `POST /api/auth/logout` | Cerrar la sesión. |
+| `GET /oauth2/authorization/github` | Inicia OAuth. |
+| `GET /login/oauth2/code/github` | Callback de GitHub. |
+| `GET /api/projects` | Lista los proyectos. |
+| `POST /api/projects` | Conecta un repositorio. |
+| `DELETE /api/projects/:id` | Borra el proyecto, sus escaneos, el chat y la auditoría. |
+| `POST /api/projects/:id/scans` | Inicia un escaneo. |
+| `GET /api/projects/:id/scans` | Historial de escaneos. |
+| `GET /api/projects/:id/scans/latest` | Último escaneo. |
+| `GET /api/projects/:id/scans/:scanId/events` | Avance en vivo por SSE. |
+| `GET /api/projects/:id/quality` | Auditoría de calidad del proyecto. |
+| `GET /api/projects/:id/chat` | Historial del chat. |
+| `POST /api/projects/:id/chat` | Envía una pregunta. |
+| `GET /api/projects/:id/report` | Informe en JSON. |
+| `GET /api/projects/:id/report/markdown` | El mismo informe en Markdown. |
+| `GET /api/projects/:id/report/pdf` | El mismo informe en PDF. |
 
 ## Pruebas
 
-Los servicios se prueban con Mockito. El flujo de login arranca un MongoDB en memoria. Las pruebas no usan Docker.
+Backend y frontend usan Vitest. El backend arranca MongoDB en memoria con `mongodb-memory-server` y llama a la API con Supertest. El frontend usa React Testing Library. Las pruebas no usan Docker.
 
-## Avance y cifrado
+## Avance
 
-El avance general es Análisis × 0,25 + Desarrollo × 0,50 + QA × 0,25. Análisis copia el porcentaje del último escaneo. Desarrollo vale 0. QA copia la puntuación de `quality_audits` del último escaneo completado: empieza en 100 y resta 15, 8 o 3 por hallazgo alto, medio o bajo. El token del repositorio se guarda cifrado con AES-256-GCM y un IV nuevo por valor; el id del proyecto va como dato asociado. El escaneo persiste el resumen, las rutas relativas y las métricas de calidad. El contenido de los archivos se descarta al borrar la carpeta temporal.
+El avance general es Análisis × 0,25 + Desarrollo × 0,50 + QA × 0,25. Análisis copia el porcentaje del último escaneo. Desarrollo vale 0. QA copia la puntuación de `quality_audits` del último escaneo completado: empieza en 100 y resta 15, 8 o 3 por hallazgo alto, medio o bajo. El escaneo persiste el resumen y las rutas relativas. Las métricas de calidad viven en `quality_audits`. El contenido de los archivos se descarta al borrar la carpeta temporal.
 
 El Markdown y el PDF salen del mismo texto del informe. La descarga queda auditada como `REPORT_EXPORTED`, con el formato y sin el cuerpo del archivo.
 
-El chat usa esas rutas y cita cada archivo en la línea 1. `LlmClient` es la interfaz; `MockLlmClient` responde sin un modelo externo y el servicio descarta cualquier cita cuya ruta no esté en el escaneo o cuya línea no sea 1. El historial vive en `chat_messages` y se borra con el proyecto.
+El chat usa esas rutas y cita cada archivo en la línea 1. La respuesta de esta fase es simulada y no llama a un modelo externo. El servicio descarta cualquier cita cuya ruta no esté en el escaneo o cuya línea no sea 1. El historial vive en `chat_messages` y se borra con el proyecto.
