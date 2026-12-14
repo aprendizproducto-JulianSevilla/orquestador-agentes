@@ -19,6 +19,7 @@ import com.orquestador.scans.ScanController;
 import com.orquestador.scans.ScanInProgressException;
 import com.orquestador.scans.ScanService;
 import com.orquestador.scans.dto.ScanResponse;
+import com.orquestador.scans.dto.ScanSummary;
 import com.orquestador.users.Role;
 import com.orquestador.users.User;
 import com.orquestador.users.UserPrincipal;
@@ -171,6 +172,27 @@ class ProjectControllerTest {
                         .content("{\"repositoryUrl\":\"https://github.com/acme/widget\",\"branch\":\"main\",\"token\":\"ghp_test_token_value_123456\"}"))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.code").value("token_key_missing"));
+    }
+
+    @Test
+    void listsEarlierScansWithoutFilePaths() throws Exception {
+        UUID projectId = UUID.randomUUID();
+        when(scanService.history(projectId)).thenReturn(List.of(new ScanSummary(
+                UUID.randomUUID(),
+                projectId,
+                "COMPLETED",
+                100,
+                4,
+                1,
+                null,
+                Instant.parse("2026-01-02T00:00:00Z"),
+                Instant.parse("2026-01-02T00:01:00Z"))));
+
+        mockMvc.perform(get("/api/projects/" + projectId + "/scans").with(user(principal(Role.READONLY))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].filesRead").value(4))
+                .andExpect(jsonPath("$[0].status").value("COMPLETED"))
+                .andExpect(jsonPath("$[0].paths").doesNotExist());
     }
 
     private static UserPrincipal principal(Role role) {

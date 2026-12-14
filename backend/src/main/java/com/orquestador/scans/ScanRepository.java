@@ -9,6 +9,8 @@ public interface ScanRepository extends MongoRepository<Scan, UUID> {
 
     Optional<Scan> findFirstByProjectIdOrderByStartedAtDesc(UUID projectId);
 
+    List<Scan> findByProjectIdOrderByStartedAtDesc(UUID projectId);
+
     Optional<Scan> findByIdAndProjectId(UUID id, UUID projectId);
 
     boolean existsByProjectIdAndStatus(UUID projectId, ScanStatus status);

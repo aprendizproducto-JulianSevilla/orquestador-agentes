@@ -9,12 +9,14 @@ import com.orquestador.projects.Project;
 import com.orquestador.projects.ProjectNotFoundException;
 import com.orquestador.projects.ProjectRepository;
 import com.orquestador.scans.dto.ScanResponse;
+import com.orquestador.scans.dto.ScanSummary;
 import com.orquestador.users.AuthorizationPolicy;
 import com.orquestador.users.UserPrincipal;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Future;
@@ -98,6 +100,15 @@ public class ScanService {
         Scan scan = scanRepository.findFirstByProjectIdOrderByStartedAtDesc(projectId)
                 .orElseThrow(ScanNotFoundException::new);
         return ScanResponse.from(scan);
+    }
+
+    public List<ScanSummary> history(UUID projectId) {
+        if (!projectRepository.existsById(projectId)) {
+            throw new ProjectNotFoundException();
+        }
+        return scanRepository.findByProjectIdOrderByStartedAtDesc(projectId).stream()
+                .map(ScanSummary::from)
+                .toList();
     }
 
     public SseEmitter events(UUID projectId, UUID scanId) {

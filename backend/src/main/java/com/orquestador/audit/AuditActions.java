@@ -14,6 +14,7 @@ public final class AuditActions {
     public static final String SCAN_COMPLETED = "SCAN_COMPLETED";
     public static final String SCAN_FAILED = "SCAN_FAILED";
     public static final String CHAT_MESSAGE = "CHAT_MESSAGE";
+    public static final String REPORT_EXPORTED = "REPORT_EXPORTED";
 
     private AuditActions() {
     }

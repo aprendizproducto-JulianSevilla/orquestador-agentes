@@ -50,7 +50,7 @@ public class ProjectController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Elimina un repositorio conectado y sus escaneos")
+    @Operation(summary = "Elimina un repositorio conectado, sus escaneos y su chat")
     public void delete(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable UUID id,

@@ -2,7 +2,7 @@
 
 Aplicación web para que tres agentes (Analista, Desarrollador y QA) analicen un proyecto, trabajen en cadena y reporten avance y calidad.
 
-Esta entrega es la **fase 2**: conectar repositorios de GitHub, escanearlos con una barra de progreso en vivo y preguntar sobre el código citando las rutas leídas. Las tareas y la gestión de usuarios siguen para más adelante.
+Esta entrega es la **fase 3**: conectar repositorios de GitHub, escanearlos, preguntar sobre el código y consultar el informe del proyecto, con historial de escaneos y descarga en texto o PDF. Las tareas y la gestión de usuarios siguen para más adelante.
 
 ## Requisitos
 
@@ -105,6 +105,14 @@ Genera la clave con 32 bytes aleatorios en Base64. En PowerShell:
 
 La respuesta cita rutas que el último escaneo completado realmente leyó, siempre en la línea 1 (`src/App.java:1`). Si ese escaneo no leyó archivos, la respuesta lo dice y no inventa rutas. El cliente de lenguaje es una interfaz; esta fase usa una implementación simulada que no llama a un modelo externo. El agente Desarrollador no escribe en `main` y esta fase no aplica cambios.
 
+## Informe
+
+**Informe** lista los proyectos conectados. Si no hay ninguno, la vista queda vacía. Un administrador puede eliminar un proyecto desde aquí; la confirmación avisa de que también se borran los escaneos y el chat.
+
+El avance general es Análisis × 0,25 + Desarrollo × 0,50 + QA × 0,25. En esta fase solo el último escaneo llena Análisis. Desarrollo y QA quedan en 0 porque todavía no hay tareas ni revisión. Un escaneo listo deja el avance general en 25 %. Hecho, Pendiente y Riesgos salen de datos ya guardados: el repositorio, el escaneo, los mensajes del chat y el error si el escaneo falló. No se inventan hallazgos del código.
+
+La gráfica muestra los archivos leídos de cada escaneo guardado en `scans`. La tabla lista esos mismos escaneos, del más reciente al más antiguo. **Descargar texto** y **Descargar PDF** generan el mismo informe.
+
 ## Qué queda fuera de esta fase
 
-Informes, PDF, calidad, pipeline, agentes que aplican cambios y la administración de usuarios.
+Calidad, pipeline, agentes que aplican cambios y la administración de usuarios.

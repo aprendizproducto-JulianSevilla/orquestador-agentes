@@ -2,10 +2,12 @@ package com.orquestador.scans;
 
 import com.orquestador.common.web.ClientAddress;
 import com.orquestador.scans.dto.ScanResponse;
+import com.orquestador.scans.dto.ScanSummary;
 import com.orquestador.users.UserPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -37,6 +39,12 @@ public class ScanController {
             @PathVariable UUID projectId,
             HttpServletRequest httpRequest) {
         return scanService.start(principal, projectId, ClientAddress.from(httpRequest));
+    }
+
+    @GetMapping
+    @Operation(summary = "Devuelve el historial de escaneos, del más reciente al más antiguo")
+    public List<ScanSummary> history(@PathVariable UUID projectId) {
+        return scanService.history(projectId);
     }
 
     @GetMapping("/latest")
