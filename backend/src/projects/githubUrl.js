@@ -1,0 +1,44 @@
+import { invalidRepository } from "../errors.js";
+
+const URL_PATTERN = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/;
+const BRANCH_PATTERN = /^[A-Za-z0-9._/-]+$/;
+
+export function parseGitHubRepositoryUrl(raw) {
+  if (raw == null || String(raw).trim() === "") {
+    throw invalidRepository("La URL del repositorio es obligatoria.");
+  }
+  const value = String(raw).trim();
+  if (value.includes("@") || value.includes("?") || value.includes("#") || value.includes("\\")) {
+    throw invalidRepository("La URL del repositorio no es válida.");
+  }
+  const match = URL_PATTERN.exec(value);
+  if (!match || !isSegment(match[1]) || !isSegment(match[2])) {
+    throw invalidRepository("Usa una URL https de GitHub, como https://github.com/propietario/repo.");
+  }
+  return {
+    owner: match[1],
+    name: match[2],
+    normalized: `https://github.com/${match[1]}/${match[2]}`,
+  };
+}
+
+export function normalizeBranch(branch) {
+  if (branch == null || String(branch).trim() === "") {
+    throw invalidRepository("La rama es obligatoria.");
+  }
+  const value = String(branch).trim();
+  if (value.length > 250
+    || value.startsWith("/")
+    || value.endsWith("/")
+    || value.startsWith("-")
+    || value.includes("..")
+    || value.includes("//")
+    || !BRANCH_PATTERN.test(value)) {
+    throw invalidRepository("La rama no es válida.");
+  }
+  return value;
+}
+
+function isSegment(value) {
+  return value !== "." && value !== ".." && !value.includes("..");
+}

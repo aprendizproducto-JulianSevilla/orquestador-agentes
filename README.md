@@ -2,7 +2,7 @@
 
 Aplicación web para que tres agentes (Analista, Desarrollador y QA) analicen un proyecto, trabajen en cadena y reporten avance y calidad.
 
-Esta entrega es la **fase 3**: conectar repositorios de GitHub, escanearlos, preguntar sobre el código y consultar el informe del proyecto, con historial de escaneos y descarga en texto o PDF. Las tareas y la gestión de usuarios siguen para más adelante.
+Esta entrega es la **fase 4**: conectar repositorios, escanearlos, preguntar sobre el código, consultar el informe y auditar la calidad con métricas del propio repositorio. Las tareas y la gestión de usuarios siguen para más adelante.
 
 ## Requisitos
 
@@ -109,10 +109,18 @@ La respuesta cita rutas que el último escaneo completado realmente leyó, siemp
 
 **Informe** lista los proyectos conectados. Si no hay ninguno, la vista queda vacía. Un administrador puede eliminar un proyecto desde aquí; la confirmación avisa de que también se borran los escaneos y el chat.
 
-El avance general es Análisis × 0,25 + Desarrollo × 0,50 + QA × 0,25. En esta fase solo el último escaneo llena Análisis. Desarrollo y QA quedan en 0 porque todavía no hay tareas ni revisión. Un escaneo listo deja el avance general en 25 %. Hecho, Pendiente y Riesgos salen de datos ya guardados: el repositorio, el escaneo, los mensajes del chat y el error si el escaneo falló. No se inventan hallazgos del código.
+El avance general es Análisis × 0,25 + Desarrollo × 0,50 + QA × 0,25. Análisis copia el porcentaje del último escaneo. Desarrollo sigue en 0. QA usa la puntuación de la auditoría de calidad más reciente. Sin esa auditoría, QA queda en 0.
 
 La gráfica muestra los archivos leídos de cada escaneo guardado en `scans`. La tabla lista esos mismos escaneos, del más reciente al más antiguo. **Descargar texto** y **Descargar PDF** generan el mismo informe.
 
+## Calidad
+
+Durante el escaneo, y antes de borrar la carpeta temporal, se miden los archivos ya leídos (como máximo 1 MiB por archivo). No se guarda el código. La auditoría queda en `quality_audits`, ligada al escaneo, y se borra con el proyecto.
+
+Un archivo con más de 300 líneas es un hallazgo medio. Un `.java`, `.js`, `.jsx` o `.py` que no es una prueba y no tiene pareja (`FooTest.java`, `foo.test.js`, `foo.spec.jsx`, `test_foo.py` o `foo_test.py`) también es medio. Un `TODO` o `FIXME`, o menos de un 5 % de comentarios en un archivo de más de 50 líneas, es bajo. Dos archivos con el mismo contenido son un duplicado medio. Un nombre como `secrets.yml`, `credentials.json` o que contenga `secret`, `credential` o `password` es alto. `.env`, `*.key` y `*.pem` siguen sin leerse.
+
+La puntuación parte de 100 y resta 15, 8 o 3 según la severidad, con mínimo 0. **Calidad** muestra esa nota y los hallazgos por severidad, con la ruta del archivo. El informe usa la misma nota como porcentaje de QA y añade los hallazgos altos a Riesgos.
+
 ## Qué queda fuera de esta fase
 
-Calidad, pipeline, agentes que aplican cambios y la administración de usuarios.
+Pipeline, agentes que aplican cambios y la administración de usuarios.

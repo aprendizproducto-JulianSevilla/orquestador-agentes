@@ -138,7 +138,7 @@ export function ProjectsPage() {
           <Modal.Title>Eliminar proyecto</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          ¿Eliminar {pendingDelete ? `${pendingDelete.owner}/${pendingDelete.name}` : "este proyecto"}? También se borran sus escaneos y el historial del chat.
+          ¿Eliminar {pendingDelete ? `${pendingDelete.owner}/${pendingDelete.name}` : "este proyecto"}? También se borran sus escaneos, el historial del chat y la auditoría de calidad.
         </Modal.Body>
         <Modal.Footer>
           <Button variant="outline-secondary" onClick={() => setPendingDelete(null)}>

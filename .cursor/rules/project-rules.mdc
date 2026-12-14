@@ -7,23 +7,25 @@ alwaysApply: true
 
 ## Stack
 
-- Backend en `/backend`: Java 21, Spring Boot 3, Maven, Spring Data MongoDB.
-- Base de datos: MongoDB. Sin JPA, sin SQL, sin Flyway y sin Docker.
+- Todo el proyecto es JavaScript.
+- Backend en `/backend`: Node.js y Express, ES Modules, con `package.json`. Sin Java, sin Maven y sin Spring Boot.
 - Frontend en `/frontend`: React, Vite, JavaScript. Sin TypeScript. UI con react-bootstrap (Bootstrap 5).
+- Base de datos: MongoDB, con Mongoose. Sin Docker, sin SQL y sin Flyway.
 - Conexión local: `MONGODB_URI`, por defecto `mongodb://localhost:27017/orquestador_agentes`.
 
 ## Pruebas
 
-- Backend: JUnit 5 y Mockito. Integración con mongo-java-server en memoria. Sin Docker y sin binario de MongoDB.
+- Backend: Vitest y `mongodb-memory-server`. Sin Docker y sin un servidor MongoDB instalado.
 - Frontend: Vitest y React Testing Library.
 
 ## Negocio
 
 - En esta etapa solo repositorios de GitHub.
-- Excluir siempre del escaneo: `.env`, `*.key`, `*.pem`, `node_modules`, `.git` y `dist`.
+- Excluir siempre del escaneo: `node_modules`, `.git`, `dist`, `.env`, `*.key` y `*.pem`.
 - El agente Desarrollador nunca escribe en `main`.
 - Nada se aplica sin aprobación de un usuario MEMBER o ADMIN.
-- Tokens cifrados con AES-GCM. No registrar ni devolver secretos.
+- Los tokens de GitHub se cifran con AES-256-GCM y `APP_TOKEN_KEY`, usando el módulo `crypto` de Node. El id del proyecto va como dato asociado. No registrar ni devolver secretos.
+- El escaneo clona el repositorio en un directorio temporal del servidor y lo borra con `fs.rm(path, { recursive: true, force: true })` dentro de un bloque `finally`. El contenido del código fuente no se guarda en MongoDB.
 - Auditar las acciones relevantes.
 
 ## Forma de trabajo

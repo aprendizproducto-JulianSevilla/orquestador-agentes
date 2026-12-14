@@ -1,4 +1,4 @@
-# Arquitectura — fase 3
+# Arquitectura — fase 4
 
 Monorepo con `backend` (Java 21, Spring Boot 3.5), `frontend` (React, Vite, JavaScript) y MongoDB. La base se llama `orquestador_agentes`. No usamos Docker ni migraciones SQL.
 
@@ -17,8 +17,9 @@ Cada funcionalidad vive en su paquete, con controlador, servicio y repositorio s
 | `scans` | Clonado temporal, lectura y avance por SSE. Colección `scans`. |
 | `chat` | Historial por proyecto y citas `archivo:1`. Colección `chat_messages`. |
 | `reports` | Informe calculado al consultarlo. El historial reutiliza `scans`. |
+| `quality` | Auditoría por escaneo, sin el código fuente. Colección `quality_audits`. |
 
-`agents`, `tasks` y `quality` se agregan en las fases siguientes.
+`agents` y `tasks` se agregan en las fases siguientes.
 
 Los documentos usan el id asignado por la aplicación. El correo es único. `githubId` también, y el índice es disperso para permitir varias personas sin cuenta de GitHub. No hay transacciones de varios documentos: un MongoDB local en el puerto 27017 no es un replica set.
 
@@ -46,7 +47,7 @@ Los servicios se prueban con Mockito. El flujo de login arranca un MongoDB en me
 
 ## Avance y cifrado
 
-El avance general es Análisis × 0,25 + Desarrollo × 0,50 + QA × 0,25. Hoy Análisis copia el porcentaje del último escaneo y las otras dos áreas valen 0, así que un escaneo completado deja el total en 25 %. Hecho, Pendiente y Riesgos se arman con el repositorio, el escaneo y el conteo de mensajes; no hay una colección de hallazgos. El token del repositorio se guarda cifrado con AES-256-GCM y un IV nuevo por valor; el id del proyecto va como dato asociado. El escaneo persiste el resumen y las rutas relativas leídas. El contenido de los archivos se descarta al borrar la carpeta temporal.
+El avance general es Análisis × 0,25 + Desarrollo × 0,50 + QA × 0,25. Análisis copia el porcentaje del último escaneo. Desarrollo vale 0. QA copia la puntuación de `quality_audits` del último escaneo completado: empieza en 100 y resta 15, 8 o 3 por hallazgo alto, medio o bajo. El token del repositorio se guarda cifrado con AES-256-GCM y un IV nuevo por valor; el id del proyecto va como dato asociado. El escaneo persiste el resumen, las rutas relativas y las métricas de calidad. El contenido de los archivos se descarta al borrar la carpeta temporal.
 
 El Markdown y el PDF salen del mismo texto del informe. La descarga queda auditada como `REPORT_EXPORTED`, con el formato y sin el cuerpo del archivo.
 

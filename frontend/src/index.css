@@ -152,7 +152,8 @@ body {
 }
 
 .chat-page,
-.report-page {
+.report-page,
+.quality-page {
   max-width: 52rem;
 }
 
