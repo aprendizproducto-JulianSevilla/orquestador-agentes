@@ -1,3 +1,11 @@
+/**
+ * fetch wrapper that sends cookies and the CSRF header on writes.
+ * A problem+json body becomes ApiError with the server message.
+ * JSON is parsed only when the response declares it.
+ * @param {string} path API path beginning with /api.
+ * @param {object} [options] Method, body, and extra headers.
+ * @returns {Promise<any>} Parsed JSON, or null for an empty response.
+ */
 export class ApiError extends Error {
   constructor(message, status, problem) {
     super(message);

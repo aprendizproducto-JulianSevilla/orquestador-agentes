@@ -1,3 +1,8 @@
+/**
+ * HTTP routes that list and post chat messages for one project.
+ * @param {object} chat Chat service created with the application.
+ * @returns {import('express').Router} Router mounted under the project.
+ */
 import { Router } from "express";
 import { sendJson } from "../errors.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";

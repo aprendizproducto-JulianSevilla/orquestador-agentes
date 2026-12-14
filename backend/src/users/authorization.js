@@ -1,3 +1,9 @@
+/**
+ * Role checks shared by the services. Administrator manages projects.
+ * A member or an administrator may chat and decide proposals. A reader may not.
+ * @param {string} role ADMIN, MEMBER, or READONLY.
+ * @returns {boolean} Whether the role is allowed.
+ */
 export function canManageProjects(role) {
   return role === "ADMIN";
 }

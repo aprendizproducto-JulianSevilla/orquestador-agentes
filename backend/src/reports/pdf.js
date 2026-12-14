@@ -1,3 +1,8 @@
+/**
+ * Renders the same report lines as a one-page-or-more PDF.
+ * @param {object} content Report built by the report service.
+ * @returns {Promise<Buffer>} PDF bytes.
+ */
 import PDFDocument from "pdfkit";
 import { reportLines } from "./markdown.js";
 

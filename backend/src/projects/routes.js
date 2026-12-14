@@ -1,3 +1,8 @@
+/**
+ * HTTP routes that list, connect, and delete projects.
+ * @param {object} projects Project service created with the application.
+ * @returns {import('express').Router} Router mounted at /api/projects.
+ */
 import { Router } from "express";
 import { sendJson } from "../errors.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";

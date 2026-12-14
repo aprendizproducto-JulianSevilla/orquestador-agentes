@@ -1,0 +1,138 @@
+/*
+ * Pipeline board, agent configuration, and the log screen.
+ * The board is four columns. A selected task replaces it with a two-column detail.
+ * The new-task dialog sits above the page. Agent chips and level badges stay pastel.
+ * Time bars reuse the thin meter. Filters wrap on a narrow viewport.
+ * The create button stays at the lower right of the pipeline.
+ * Form controls in these screens use the same light border as the invitation form.
+ */
+.kanban,
+.task-detail-grid,
+.log-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+.kanban {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.task-detail-grid,
+.log-layout {
+  grid-template-columns: 1.4fr 0.8fr;
+}
+
+.column-count {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.task-card {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  text-align: left;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.task-create {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 20;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(17, 24, 39, 0.35);
+  z-index: 1040;
+  padding: 1rem;
+}
+
+.task-modal {
+  width: min(100%, 32rem);
+}
+
+.task-modal label,
+.task-modal input,
+.task-modal textarea,
+.agent-stack label,
+.agent-stack input,
+.agent-stack select,
+.agent-stack textarea,
+.log-filters input {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.task-modal input,
+.task-modal textarea,
+.agent-stack input,
+.agent-stack select,
+.agent-stack textarea,
+.log-filters input {
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 0.45rem 0.7rem;
+}
+
+.modal-actions,
+.chip-row,
+.log-filters,
+.pattern-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.agent-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.chip,
+.badge-approved,
+.badge-error,
+.badge-warn,
+.badge-info {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+}
+
+.badge-approved { background: #dcfce7; color: #166534; }
+.badge-error { background: #fee2e2; color: #991b1b; }
+.badge-warn { background: #fef3c7; color: #92400e; }
+.badge-info { background: #f3f4f6; color: #374151; }
+.chip { background: #f3f4f6; color: #111827; }
+
+.handoff-list {
+  list-style: none;
+  padding: 0;
+}
+
+.log-filters {
+  margin-bottom: 1rem;
+}
+
+.log-filters input {
+  max-width: 16rem;
+}
+
+@media (max-width: 900px) {
+  .kanban,
+  .task-detail-grid,
+  .log-layout {
+    grid-template-columns: 1fr;
+  }
+}

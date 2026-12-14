@@ -1,3 +1,10 @@
+/**
+ * Clones one GitHub branch with isomorphic-git into a directory the caller provides.
+ * The caller deletes that directory. This module does not store the files.
+ * Authentication uses the token as x-access-token when the project has one.
+ * @param {{ directory: string, repositoryUrl: string, branch: string, token: string|null }} input Clone request.
+ * @returns {Promise<void>} Resolves when the branch is checked out.
+ */
 import fs from "node:fs";
 import git from "isomorphic-git";
 import http from "isomorphic-git/http/node";

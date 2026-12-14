@@ -1,3 +1,10 @@
+/**
+ * Encrypts a GitHub token with AES-256-GCM before it is stored.
+ * The project id is the associated data, so a token cannot be moved to another project.
+ * seal returns the iv and ciphertext. open restores the token or fails closed.
+ * @param {string|null} configured Base64 key from APP_TOKEN_KEY.
+ * @returns {{ isConfigured: Function, seal: Function, open: Function }} Cipher bound to that key.
+ */
 import crypto from "node:crypto";
 import { TokenKeyMissingError, TokenUnreadableError } from "../errors.js";
 

@@ -1,3 +1,12 @@
+/**
+ * Connects, lists, and deletes GitHub repositories for an administrator.
+ * A token is sealed with the project id before it is stored.
+ * Delete also discards scans, chat messages, quality audits, and proposals.
+ * @param {object} deps Scans, chat, proposals, and the token cipher.
+ * @returns {object} connect, list, and delete.
+ * connect records PROJECT_CREATED with owner/name and no secret.
+ * A member or a reader receives forbidden.
+ */
 import crypto from "node:crypto";
 import { recordAudit } from "../audit/auditService.js";
 import { forbidden, projectNotFound, validationError } from "../errors.js";
@@ -7,7 +16,7 @@ import { Project, toProject } from "./projectModel.js";
 
 const MAX_AUDIT_DETAIL = 80;
 
-export function createProjectService({ scans, chat, proposals, cipher }) {
+export function createProjectService({ scans, chat, proposals, cipher, tasks }) {
   return {
     async connect(user, body, ipAddress) {
       requireManager(user);
@@ -57,6 +66,9 @@ export function createProjectService({ scans, chat, proposals, cipher }) {
       await scans.discardProject(id);
       await chat.discardProject(id);
       await proposals.discardProject(id);
+      if (tasks) {
+        await tasks.discardProject(id);
+      }
       await Project.deleteOne({ _id: id });
       await recordAudit(user.id, "PROJECT_DELETED", "project", id, detail(project.owner, project.name), ipAddress);
     },

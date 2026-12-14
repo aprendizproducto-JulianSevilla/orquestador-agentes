@@ -1,14 +1,20 @@
+/**
+ * Application routes. A signed-out person sees the login page.
+ * Projects, quality, chat, development, and the report sit under the shell.
+ * @returns {import('react').JSX.Element} The router.
+ */
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthProvider.jsx";
 import { AppLayout } from "./layout/AppLayout.jsx";
 import { ChatPage } from "./pages/ChatPage.jsx";
-import { LaterPhase } from "./pages/LaterPhase.jsx";
+import { AgentsPage } from "./pages/AgentsPage.jsx";
 import { LoginPage } from "./pages/LoginPage.jsx";
+import { LogsPage } from "./pages/LogsPage.jsx";
+import { PipelinePage } from "./pages/PipelinePage.jsx";
 import { PanelPage } from "./pages/PanelPage.jsx";
 import { ReportPage } from "./pages/ReportPage.jsx";
-import { ProjectsPage } from "./pages/ProjectsPage.jsx";
-import { ProposalsPage } from "./pages/ProposalsPage.jsx";
 import { QualityPage } from "./pages/QualityPage.jsx";
+import { UsersPage } from "./pages/UsersPage.jsx";
 import { Outlet } from "react-router-dom";
 
 function RequireAuth() {
@@ -29,15 +35,15 @@ function AppRoutes() {
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route index element={<PanelPage />} />
-          <Route path="proyectos" element={<ProjectsPage />} />
-          <Route path="pipeline" element={<LaterPhase title="Pipeline" phase="5" />} />
-          <Route path="agentes" element={<LaterPhase title="Agentes" phase="5" />} />
-          <Route path="registros" element={<LaterPhase title="Registros" phase="6" />} />
+          <Route path="proyectos" element={<Navigate to="/informe" replace />} />
+          <Route path="pipeline" element={<PipelinePage />} />
+          <Route path="agentes" element={<AgentsPage />} />
+          <Route path="registros" element={<LogsPage />} />
           <Route path="chat" element={<ChatPage />} />
           <Route path="informe" element={<ReportPage />} />
           <Route path="calidad" element={<QualityPage />} />
-          <Route path="desarrollo" element={<ProposalsPage />} />
-          <Route path="usuarios" element={<LaterPhase title="Usuarios" phase="6" />} />
+          <Route path="desarrollo" element={<Navigate to="/pipeline" replace />} />
+          <Route path="usuarios" element={<UsersPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

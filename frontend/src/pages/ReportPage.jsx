@@ -1,232 +1,156 @@
+/**
+ * Project report: connected repositories, the weighted progress, and earlier scans.
+ * An empty list offers GitHub or a local folder. Only GitHub can be connected in this stage.
+ * Deleting a project asks with the inline confirmation before the request is sent.
+ *
+ * @returns {import("react").JSX.Element} The report page.
+ */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import Card from "react-bootstrap/Card";
-import Modal from "react-bootstrap/Modal";
-import Table from "react-bootstrap/Table";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { deleteProject, listProjects } from "../api/projects.js";
 import { downloadReport, getReport, listScanHistory } from "../api/reports.js";
-import { useAuth } from "../auth/AuthProvider.jsx";
 import { canManageProjects } from "../auth/roles.js";
-
-const STATUS_LABELS = {
-  RUNNING: "En curso",
-  COMPLETED: "Listo",
-  FAILED: "Falló",
-};
+import { useAuth } from "../auth/AuthProvider.jsx";
+import { AddProjectModal } from "../components/AddProjectModal.jsx";
+import { ConnectChoices } from "../components/ConnectChoices.jsx";
+import { ReportHistory } from "../components/ReportHistory.jsx";
+import { letterGrade } from "../quality/metrics.js";
+import { relativeTime } from "../format/relativeTime.js";
 
 export function ReportPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const canManage = canManageProjects(user.role);
   const projects = useQuery({ queryKey: ["projects"], queryFn: listProjects });
   const [selectedId, setSelectedId] = useState(null);
-  const [pendingDelete, setPendingDelete] = useState(null);
-  const project = projects.data?.find((item) => item.id === selectedId) ?? projects.data?.[0] ?? null;
-
+  const [adding, setAdding] = useState(false);
+  const [confirmId, setConfirmId] = useState(null);
+  const [notice, setNotice] = useState("");
+  const list = projects.data ?? [];
+  const selected = list.find((item) => item.id === selectedId) || list[0] || null;
+  const report = useQuery({
+    queryKey: ["report", selected?.id],
+    queryFn: () => getReport(selected.id),
+    enabled: Boolean(selected),
+  });
+  const scans = useQuery({
+    queryKey: ["scans", selected?.id, "history"],
+    queryFn: () => listScanHistory(selected.id),
+    enabled: Boolean(selected),
+  });
   const remove = useMutation({
     mutationFn: deleteProject,
-    onSuccess: (_result, id) => {
-      setPendingDelete(null);
-      setSelectedId((current) => (current === id ? null : current));
+    onSuccess: () => {
+      setConfirmId(null);
+      setSelectedId(null);
       queryClient.invalidateQueries({ queryKey: ["projects"] });
     },
   });
+  const canManage = canManageProjects(user.role);
+  const qa = report.data?.areas?.find((area) => area.id === "QA");
+  const scored = report.data?.done?.some((item) => item.startsWith("Puntuación de calidad")) ?? false;
 
   return (
-    <div className="report-page">
+    <div>
       <h1>Informe</h1>
-      {projects.isLoading ? <p>Cargando…</p> : null}
-      {projects.isError ? <Alert variant="danger">No se pudieron cargar los proyectos.</Alert> : null}
-      {projects.isSuccess && projects.data.length === 0 ? (
-        <Card>
-          <Card.Body>
-            <p className="mb-0">Todavía no hay proyectos conectados.</p>
-          </Card.Body>
-        </Card>
-      ) : null}
-      {projects.data?.length ? (
-        <div className="mb-4">
-          {projects.data.map((item) => (
-            <div key={item.id} className="d-flex justify-content-between align-items-center gap-2 mb-2">
-              <Button
-                type="button"
-                variant={project?.id === item.id ? "primary" : "outline-primary"}
-                onClick={() => setSelectedId(item.id)}
-                aria-pressed={project?.id === item.id}
-              >
-                {item.owner}/{item.name}
-              </Button>
-              {canManage ? (
-                <Button type="button" variant="outline-danger" onClick={() => setPendingDelete(item)}>
-                  Eliminar
-                </Button>
-              ) : null}
-            </div>
-          ))}
+      {notice ? <p role="alert">{notice}</p> : null}
+      {projects.isError ? <p role="alert">No se pudieron cargar los proyectos.</p> : null}
+      <section>
+        <div className="page-heading">
+          <h2>Proyectos conectados</h2>
+          {canManage ? <button type="button" className="btn btn-charcoal" onClick={() => setAdding(true)}>+ Agregar proyecto</button> : null}
         </div>
-      ) : null}
-      {project ? <ProjectReport project={project} /> : null}
-      <Modal show={pendingDelete !== null} onHide={() => setPendingDelete(null)} animation={false}>
-        <Modal.Header closeButton>
-          <Modal.Title>Eliminar proyecto</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          ¿Eliminar {pendingDelete ? `${pendingDelete.owner}/${pendingDelete.name}` : "este proyecto"}? También se borran sus escaneos, el historial del chat, la auditoría de calidad y las propuestas.
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="outline-secondary" onClick={() => setPendingDelete(null)}>
-            Cancelar
-          </Button>
-          <Button variant="danger" onClick={() => remove.mutate(pendingDelete.id)} disabled={remove.isPending}>
-            Eliminar
-          </Button>
-        </Modal.Footer>
-      </Modal>
-    </div>
-  );
-}
-
-function ProjectReport({ project }) {
-  const report = useQuery({
-    queryKey: ["report", project.id],
-    queryFn: () => getReport(project.id),
-  });
-  const history = useQuery({
-    queryKey: ["scans", project.id, "history"],
-    queryFn: () => listScanHistory(project.id),
-  });
-  const [downloadError, setDownloadError] = useState("");
-
-  async function save(format) {
-    setDownloadError("");
-    try {
-      await downloadReport(project.id, format);
-    } catch (error) {
-      setDownloadError(error.message);
-    }
-  }
-
-  const points = [...(history.data ?? [])].reverse().map((scan) => ({
-    label: scanLabel(scan.startedAt),
-    filesRead: scan.filesRead,
-  }));
-
-  return (
-    <>
-      <p>
-        {project.owner}/{project.name}. Rama {project.branch}.
-      </p>
-      {report.isLoading ? <p>Cargando el informe…</p> : null}
-      {report.isError ? <Alert variant="danger">No se pudo cargar el informe.</Alert> : null}
-      {report.data ? (
-        <>
-          <h2>Avance general</h2>
-          <Meter className="mb-4" label="Avance general" value={report.data.overallPercent} />
-          <h2>Áreas</h2>
-          {report.data.areas.map((area) => (
-            <div key={area.id} className="mb-3">
-              <p className="mb-2">
-                {area.label} (peso {area.weightPercent} %)
-              </p>
-              <Meter label={area.label} value={area.percent} />
-            </div>
-          ))}
-          <FactList title="Hecho" items={report.data.done} />
-          <FactList title="Pendiente" items={report.data.pending} />
-          <FactList title="Riesgos" items={report.data.risks} />
-          {downloadError ? <Alert variant="danger">{downloadError}</Alert> : null}
-          <div className="d-flex gap-2 mb-4">
-            <Button type="button" variant="outline-primary" onClick={() => save("markdown")}>
-              Descargar texto
-            </Button>
-            <Button type="button" variant="outline-primary" onClick={() => save("pdf")}>
-              Descargar PDF
-            </Button>
-          </div>
-        </>
-      ) : null}
-      <h2>Historial de escaneos</h2>
-      {history.isLoading ? <p>Cargando el historial…</p> : null}
-      {history.isError ? <Alert variant="danger">No se pudo cargar el historial.</Alert> : null}
-      {history.data?.length === 0 ? <p>Todavía no hay escaneos.</p> : null}
-      {points.length ? (
-        <div className="report-chart mb-4" aria-label="Evolución de archivos leídos">
-          <ResponsiveContainer width="100%" height={240}>
-            <LineChart data={points}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="label" />
-              <YAxis allowDecimals={false} />
-              <Tooltip />
-              <Line type="monotone" dataKey="filesRead" name="Archivos leídos" stroke="#1d4ed8" />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      ) : null}
-      {history.data?.length ? (
-        <Table responsive>
-          <caption className="visually-hidden">Escaneos anteriores</caption>
-          <thead>
-            <tr>
-              <th>Inicio</th>
-              <th>Estado</th>
-              <th>Avance</th>
-              <th>Leídos</th>
-              <th>Omitidos</th>
-            </tr>
-          </thead>
-          <tbody>
-            {history.data.map((scan) => (
-              <tr key={scan.id}>
-                <td>{scanLabel(scan.startedAt)}</td>
-                <td>{STATUS_LABELS[scan.status] || scan.status}</td>
-                <td>{scan.percent} %</td>
-                <td>{scan.filesRead}</td>
-                <td>{scan.filesSkipped}</td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      ) : null}
-    </>
-  );
-}
-
-function Meter({ label, value, className = "" }) {
-  return (
-    <div
-      className={`progress ${className}`.trim()}
-      role="progressbar"
-      aria-label={label}
-      aria-valuenow={value}
-      aria-valuemin={0}
-      aria-valuemax={100}
-    >
-      <div className="progress-bar" style={{ width: `${value}%` }}>
-        {value}%
-      </div>
-    </div>
-  );
-}
-
-function FactList({ title, items }) {
-  return (
-    <section className="mb-4">
-      <h2>{title}</h2>
-      <ul>
-        {items.map((item) => (
-          <li key={item}>{item}</li>
+        {projects.isSuccess && list.length === 0 ? (
+          <ConnectChoices onGitHub={() => setAdding(true)} onLocal={() => setNotice("En esta etapa solo se conectan repositorios de GitHub.")} />
+        ) : null}
+        {list.map((project) => (
+          <article className="surface-card project-row" key={project.id}>
+            <p>Repositorio de GitHub</p>
+            <h3>{project.owner}/{project.name}</h3>
+            <p>{selected?.id === project.id && report.data ? `${report.data.overallPercent}%` : "—"}</p>
+            <p>Rama {project.branch}</p>
+            <p>{scans.data?.[0] && selected?.id === project.id ? `Último escaneo: ${relativeTime(scans.data[0].finishedAt || scans.data[0].startedAt)}` : "Sin escaneo"}</p>
+            <button type="button" className="btn btn-outline-charcoal" onClick={() => setSelectedId(project.id)}>
+              {selected?.id === project.id ? "Viendo" : "Ver informe"}
+            </button>
+            {canManage && confirmId !== project.id ? <button type="button" className="btn btn-outline-charcoal" onClick={() => setConfirmId(project.id)}>Eliminar</button> : null}
+            {confirmId === project.id ? (
+              <div>
+                <p>¿Quitar proyecto del orquestador?</p>
+                <button type="button" className="btn btn-charcoal" onClick={() => remove.mutate(project.id)}>Sí, quitar</button>
+                <button type="button" className="btn btn-outline-charcoal" onClick={() => setConfirmId(null)}>Cancelar</button>
+              </div>
+            ) : null}
+          </article>
         ))}
-      </ul>
+      </section>
+      {report.data ? (
+        <ReportBody
+          report={report.data}
+          scans={scans.data ?? []}
+          grade={scored && qa ? letterGrade(qa.percent) : "—"}
+          onDownload={(format) => downloadReport(selected.id, format)}
+        />
+      ) : null}
+      {adding ? <AddProjectModal onClose={() => setAdding(false)} onCreated={() => { setAdding(false); queryClient.invalidateQueries({ queryKey: ["projects"] }); }} /> : null}
+    </div>
+  );
+}
+
+/**
+ * Weighted progress, the three fact columns, and the scan history.
+ * Points are the area percent times its weight, divided by 100.
+ *
+ * @param {{ report: object, scans: object[], grade: string, onDownload: (format: string) => void }} props Report payload.
+ * @returns {import("react").JSX.Element} The detail.
+ */
+function ReportBody({ report, scans, grade, onDownload }) {
+  const total = report.areas.reduce((sum, area) => sum + Math.floor((area.percent * area.weightPercent) / 100), 0);
+  return (
+    <section>
+      <div className="page-heading">
+        <h2>{report.owner}/{report.name}</h2>
+        <div>
+          <button type="button" className="btn btn-outline-charcoal" onClick={() => onDownload("pdf")}>Descargar PDF</button>
+          <button type="button" className="btn btn-outline-charcoal" onClick={() => onDownload("markdown")}>Descargar texto</button>
+        </div>
+      </div>
+      <p className="kpi-value">{report.overallPercent}% del proyecto completado</p>
+      <div className="meter" role="progressbar" aria-label="Avance general" aria-valuenow={report.overallPercent} aria-valuemin={0} aria-valuemax={100}>
+        <span style={{ width: `${report.overallPercent}%` }} />
+      </div>
+      <div className="surface-card">
+        <h3>Cómo se calcula</h3>
+        {report.areas.map((area) => (
+          <div key={area.id}>
+            <p>{area.label} (peso {area.weightPercent} %)</p>
+            <p>{area.label} × peso {area.weightPercent}% = {Math.floor((area.percent * area.weightPercent) / 100)} pts</p>
+          </div>
+        ))}
+        <p>Total {total}</p>
+      </div>
+      {report.areas.map((area) => (
+        <div key={area.id}>
+          <p>{area.label}</p>
+          <div className="meter" role="progressbar" aria-label={area.label} aria-valuenow={area.percent} aria-valuemin={0} aria-valuemax={100}>
+            <span style={{ width: `${area.percent}%` }} />
+          </div>
+        </div>
+      ))}
+      <div className="report-columns">
+        <Fact title="Lo que está hecho" items={report.done} />
+        <Fact title="Lo que falta" items={report.pending} />
+        <Fact title="Riesgos" items={report.risks} />
+      </div>
+      <ReportHistory scans={scans} branch={report.branch} grade={grade} />
     </section>
   );
 }
 
-function scanLabel(value) {
-  if (!value) {
-    return "";
-  }
-  return new Date(value).toLocaleString("es", { dateStyle: "short", timeStyle: "short" });
+function Fact({ title, items }) {
+  return (
+    <section className="surface-card">
+      <h3>{title}</h3>
+      <ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>
+    </section>
+  );
 }

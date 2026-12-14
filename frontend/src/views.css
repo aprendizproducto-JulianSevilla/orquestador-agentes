@@ -1,0 +1,91 @@
+/**
+ * Layout for chat, the project report, and the quality board.
+ * The chat keeps the conversation wider than the scan card.
+ * KPI cards share one row on a wide screen and wrap when it is narrow.
+ * User messages sit on the right in a cream bubble.
+ * Agent replies sit on the left.
+ */
+
+.chat-layout,
+.quality-split,
+.report-columns,
+.connect-choices,
+.metric-pair {
+  display: grid;
+  gap: 1rem;
+}
+
+.chat-layout {
+  grid-template-columns: 65fr 35fr;
+  align-items: start;
+}
+
+.connect-choices,
+.metric-pair,
+.quality-split {
+  grid-template-columns: 1fr 1fr;
+}
+
+.report-columns {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.composer {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.composer input {
+  flex: 1;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  padding: 0.6rem 0.8rem;
+}
+
+.bubble {
+  max-width: 70%;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.bubble-user {
+  margin-left: auto;
+  background: #f3f1ec;
+}
+
+.bubble-agent {
+  margin-right: auto;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+}
+
+.scan-card,
+.project-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+@media (max-width: 800px) {
+  .chat-layout,
+  .kpi-row,
+  .report-columns,
+  .quality-split,
+  .connect-choices {
+    grid-template-columns: 1fr;
+  }
+}

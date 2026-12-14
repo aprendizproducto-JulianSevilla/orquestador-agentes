@@ -1,3 +1,16 @@
+/**
+ * Express routes for the GitHub OAuth authorization-code flow.
+ * The start route stores a random state on an anonymous session and redirects to GitHub.
+ * The callback checks that state, exchanges the code, and reads the user profile.
+ * Only an email that already belongs to an invited user can open a session.
+ * The client id and secret stay in server settings and are never sent to the browser.
+ * A missing GitHub configuration redirects back to the login page.
+ * @param {{ settings: object, fetchImpl: Function }} options App settings and the fetch implementation.
+ * @returns {{ configured: Function, oauthRouter: import('express').Router, callbackRouter: import('express').Router }} Routers mounted by the app.
+ * The profile request uses a fixed user agent and the token GitHub returns.
+ * Public error codes are limited to the set the login page knows how to show.
+ * Failed attempts are audited without the authorization code or the access token.
+ */
 import crypto from "node:crypto";
 import { Router } from "express";
 import { recordAudit } from "../audit/auditService.js";

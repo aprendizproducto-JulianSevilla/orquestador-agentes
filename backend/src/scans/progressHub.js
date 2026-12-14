@@ -1,3 +1,11 @@
+/**
+ * Fan-out of Server-Sent Events for one running scan.
+ * subscribe writes the current snapshot and later progress, completed, or failed events.
+ * A subscriber is removed when the response closes or the scan is discarded.
+ * The idle timeout closes a stream that nobody is reading.
+ * @returns {object} publish, subscribe, and close.
+ * Payloads use the scan summary and include paths only when the scan has finished.
+ */
 import { toProgress } from "./scanModel.js";
 
 const TIMEOUT_MS = 300_000;

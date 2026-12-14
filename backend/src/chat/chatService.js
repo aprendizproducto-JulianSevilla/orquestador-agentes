@@ -1,3 +1,15 @@
+/**
+ * Stores chat messages for a project and asks the language model for a reply.
+ * A message is accepted only after a completed scan and only from a member or an administrator.
+ * Citations are kept when the path was part of that scan and the line is 1.
+ * The user message and the assistant reply are stored as separate documents.
+ * @param {{ llm?: { complete: Function } }} [options] Model adapter. Tests pass their own.
+ * @returns {object} list, post, discardProject, and countByAgent.
+ * post records CHAT_MESSAGE and returns the assistant message.
+ * discardProject removes every message when the project is deleted.
+ * The history sent to the model is limited to the latest messages.
+ * Validation rejects an unknown agent and a message that is empty or too long.
+ */
 import crypto from "node:crypto";
 import mongoose from "mongoose";
 import { recordAudit } from "../audit/auditService.js";

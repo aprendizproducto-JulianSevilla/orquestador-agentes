@@ -1,3 +1,15 @@
+/**
+ * Lists change proposals and lets a member or an administrator decide them.
+ * Generate asks the server to read the latest quality audit.
+ * Approve and reject are available only while the proposal is pending.
+ * Apply is available only after approval and names the work branch.
+ * A reader can look at the list and cannot change it.
+ * @returns {import('react').JSX.Element} The development page.
+ * The diff is shown as text. The page does not edit the patch.
+ * An empty audit explains that quality has to run first.
+ * Errors from generate, decide, and apply stay on the page.
+ * The status labels are Pendiente, Aprobada, Rechazada, and Aplicada.
+ */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Alert from "react-bootstrap/Alert";

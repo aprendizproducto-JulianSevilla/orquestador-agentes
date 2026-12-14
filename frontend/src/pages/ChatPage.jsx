@@ -1,89 +1,92 @@
+/**
+ * Chat with Analista, Desarrollador, or QA about the active project.
+ * Without a project the composer stays disabled. A reply shows the cited paths.
+ * The scan bar follows the live stream while a scan is running.
+ *
+ * @returns {import("react").JSX.Element} The chat page.
+ */
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import Card from "react-bootstrap/Card";
-import Form from "react-bootstrap/Form";
-import ProgressBar from "react-bootstrap/ProgressBar";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { listMessages, postMessage } from "../api/chat.js";
-import { latestScan, listProjects, openScanEvents } from "../api/projects.js";
+import { downloadReport } from "../api/reports.js";
+import { latestScan, listProjects, openScanEvents, startScan } from "../api/projects.js";
+import { AGENT_BADGES } from "../agents/labels.js";
+import { canManageProjects, canUseChat } from "../auth/roles.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
-import { canUseChat } from "../auth/roles.js";
+import { ChatScanPanel } from "../components/ChatScanPanel.jsx";
+import { ConnectChoices } from "../components/ConnectChoices.jsx";
 
 const AGENTS = [
-  { value: "ANALYST", label: "Analista" },
-  { value: "DEVELOPER", label: "Desarrollador" },
-  { value: "QA", label: "QA" },
+  { value: "ANALYST", label: "Analista", badge: "ANALISTA" },
+  { value: "DEVELOPER", label: "Desarrollador", badge: "DESARROLLADOR" },
+  { value: "QA", label: "QA", badge: "QA" },
 ];
 
 export function ChatPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const projects = useQuery({ queryKey: ["projects"], queryFn: listProjects });
   const project = projects.data?.[0] ?? null;
+  const [localNote, setLocalNote] = useState("");
 
   return (
     <div className="chat-page">
       <h1>Chat</h1>
-      {projects.isLoading ? <p>Cargando…</p> : null}
-      {projects.isError ? <Alert variant="danger">No se pudieron cargar los proyectos.</Alert> : null}
+      {localNote ? <p role="alert">{localNote}</p> : null}
+      {projects.isPending ? <p>Cargando…</p> : null}
+      {projects.isError ? <p role="alert">No se pudieron cargar los proyectos.</p> : null}
       {projects.isSuccess && !project ? (
-        <Card>
-          <Card.Body>
-            <p className="mb-2">Todavía no hay proyectos conectados.</p>
-            <Link to="/proyectos">Ver proyectos</Link>
-          </Card.Body>
-        </Card>
+        <>
+          <ConnectChoices onGitHub={() => navigate("/informe")} onLocal={() => setLocalNote("En esta etapa solo se conectan repositorios de GitHub.")} />
+          <form className="composer">
+            <input aria-label="Pregunta sobre el código" placeholder="Conecta un proyecto para empezar" disabled />
+            <button type="button" className="btn btn-charcoal" disabled>Enviar</button>
+          </form>
+        </>
       ) : null}
-      {project ? <Conversation project={project} canWrite={canUseChat(user.role)} /> : null}
+      {project ? <Conversation project={project} canWrite={canUseChat(user.role)} canScan={canManageProjects(user.role)} /> : null}
     </div>
   );
 }
 
-function Conversation({ project, canWrite }) {
+/**
+ * Conversation column for one project.
+ * The composer stays closed until a scan is completed, and a reader never posts.
+ *
+ * @param {{ project: object, canWrite: boolean, canScan: boolean }} props Project and permissions.
+ * @returns {import("react").JSX.Element} The thread and the scan card.
+ */
+function Conversation({ project, canWrite, canScan }) {
   const queryClient = useQueryClient();
   const [agent, setAgent] = useState("ANALYST");
   const [draft, setDraft] = useState("");
   const [live, setLive] = useState(null);
   const [activeScanId, setActiveScanId] = useState(null);
-  const latest = useQuery({
-    queryKey: ["scans", project.id, "latest"],
-    queryFn: () => latestScan(project.id),
-  });
-  const history = useQuery({
-    queryKey: ["chat", project.id],
-    queryFn: () => listMessages(project.id),
-  });
+  const latest = useQuery({ queryKey: ["scans", project.id, "latest"], queryFn: () => latestScan(project.id) });
+  const history = useQuery({ queryKey: ["chat", project.id], queryFn: () => listMessages(project.id) });
   const scan = live ?? latest.data ?? null;
   const ready = scan?.status === "COMPLETED";
+  const running = scan?.status === "RUNNING";
 
   useEffect(() => {
-    if (latest.data?.status === "RUNNING") {
-      setActiveScanId(latest.data.id);
-    }
+    if (latest.data?.status === "RUNNING") setActiveScanId(latest.data.id);
   }, [latest.data?.id, latest.data?.status]);
 
   useEffect(() => {
-    if (!activeScanId || typeof EventSource === "undefined") {
-      return undefined;
-    }
-    const close = openScanEvents(project.id, activeScanId, {
+    if (!activeScanId || typeof EventSource === "undefined") return undefined;
+    return openScanEvents(project.id, activeScanId, {
       onProgress: (payload) => setLive(normalizeScan(payload, project.id)),
-      onCompleted: (payload) => {
-        const next = normalizeScan(payload, project.id);
-        setLive(next);
-        queryClient.setQueryData(["scans", project.id, "latest"], next);
-        setActiveScanId(null);
-      },
-      onFailed: (payload) => {
-        const next = normalizeScan(payload, project.id);
-        setLive(next);
-        queryClient.setQueryData(["scans", project.id, "latest"], next);
-        setActiveScanId(null);
-      },
+      onCompleted: (payload) => finish(payload),
+      onFailed: (payload) => finish(payload),
       onError: () => {},
     });
-    return close;
+    function finish(payload) {
+      const next = normalizeScan(payload, project.id);
+      setLive(next);
+      queryClient.setQueryData(["scans", project.id, "latest"], next);
+      setActiveScanId(null);
+    }
   }, [activeScanId, project.id, queryClient]);
 
   const send = useMutation({
@@ -93,102 +96,54 @@ function Conversation({ project, canWrite }) {
       queryClient.invalidateQueries({ queryKey: ["chat", project.id] });
     },
   });
-
-  function submit(event) {
-    event.preventDefault();
-    if (!draft.trim() || send.isPending) {
-      return;
-    }
-    send.mutate();
-  }
+  const scanNow = useMutation({
+    mutationFn: () => startScan(project.id),
+    onSuccess: (created) => {
+      setLive(created);
+      setActiveScanId(created.id);
+    },
+  });
 
   return (
-    <>
-      <p>
-        {project.owner}/{project.name}
-      </p>
-      <ScanBar scan={scan} loading={latest.isLoading} />
-      <Form.Group className="mb-3" controlId="chat-agent">
-        <Form.Label>Agente</Form.Label>
-        <Form.Select
-          aria-label="Agente"
-          value={agent}
-          disabled={!canWrite || !ready}
-          onChange={(event) => setAgent(event.target.value)}
-        >
+    <div className="chat-layout">
+      <section>
+        <div className="scan-status">
+          <p>{running ? `Revisando ${project.owner}/${project.name}` : scan?.status === "COMPLETED" ? "Listo" : scan?.status === "FAILED" ? "El escaneo falló" : "Todavía no se ha escaneado."}</p>
+          {scan ? <p>{scan.filesRead ?? 0} archivos leídos</p> : null}
+          {scan ? <p>{scan.percent ?? 0}%</p> : null}
+          <div className="meter" role="progressbar" aria-label="Avance del escaneo" aria-valuenow={scan?.percent ?? 0} aria-valuemin={0} aria-valuemax={100}>
+            <span style={{ width: `${scan?.percent ?? 0}%` }} />
+          </div>
+          <button type="button" className="btn btn-charcoal" disabled={!canScan || running || scanNow.isPending} onClick={() => scanNow.mutate()}>Escanear proyecto</button>
+        </div>
+        <div className="agent-pills" role="group" aria-label="Agente">
           {AGENTS.map((option) => (
-            <option key={option.value} value={option.value}>
+            <button type="button" key={option.value} className={agent === option.value ? "btn btn-charcoal" : "btn btn-outline-charcoal"} disabled={!canWrite || !ready} onClick={() => setAgent(option.value)}>
               {option.label}
-            </option>
+            </button>
           ))}
-        </Form.Select>
-      </Form.Group>
-      <div className="chat-log mb-3" aria-live="polite">
-        {history.isLoading ? <p>Cargando mensajes…</p> : null}
-        {history.isError ? <Alert variant="danger">No se pudo cargar el historial.</Alert> : null}
-        {history.isSuccess && history.data.length === 0 ? <p>Todavía no hay mensajes.</p> : null}
-        {history.data?.map((message) => (
-          <article key={message.id} className="mb-3">
-            <p className="mb-1">
-              <strong>{message.role === "USER" ? "Tú" : agentLabel(message.agent)}</strong>
-            </p>
-            <p className="mb-1">{message.content}</p>
-            {message.citations?.length ? (
-              <p className="mb-0">
-                {message.citations.map((citation) => (
-                  <code key={`${citation.path}:${citation.line}`} className="me-2">
-                    {citation.path}:{citation.line}
-                  </code>
-                ))}
-              </p>
-            ) : null}
-          </article>
-        ))}
-      </div>
-      {send.isError ? <Alert variant="danger">{send.error.message}</Alert> : null}
-      {canWrite && ready ? (
-        <Form onSubmit={submit}>
-          <Form.Group className="mb-3" controlId="chat-message">
-            <Form.Label>Mensaje</Form.Label>
-            <Form.Control
-              as="textarea"
-              rows={3}
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-            />
-          </Form.Group>
-          <Button type="submit" disabled={send.isPending || !draft.trim()}>
-            Preguntar
-          </Button>
-        </Form>
-      ) : null}
-      {canWrite && !ready && !latest.isLoading ? (
-        <p>El chat se habilita cuando el escaneo esté listo.</p>
-      ) : null}
-      {!canWrite ? <p>Solo un administrador o un miembro puede escribir en el chat.</p> : null}
-    </>
-  );
-}
-
-function ScanBar({ scan, loading }) {
-  if (loading) {
-    return <p>Cargando el escaneo…</p>;
-  }
-  if (!scan) {
-    return <p>Todavía no se ha escaneado.</p>;
-  }
-  const failed = scan.status === "FAILED";
-  const title = scan.status === "RUNNING" ? "Revisando" : scan.status === "COMPLETED" ? "Listo" : "El escaneo falló";
-  return (
-    <div className="mb-3">
-      <p className="mb-2">{title}</p>
-      <ProgressBar
-        now={scan.percent ?? 0}
-        label={`${scan.percent ?? 0}%`}
-        animated={scan.status === "RUNNING"}
-        variant={failed ? "danger" : scan.status === "COMPLETED" ? "success" : undefined}
-        aria-label="Avance del escaneo"
-      />
+        </div>
+        <div className="chat-log" aria-live="polite">
+          {history.data?.length === 0 ? <p>Todavía no hay mensajes.</p> : null}
+          {history.data?.map((message) => (
+            <article key={message.id} className={message.role === "USER" ? "bubble bubble-user" : "bubble bubble-agent"}>
+              {message.role === "USER" ? <p>Tú</p> : <span className={`agent-badge ${AGENT_BADGES[badgeFor(message.agent)]}`}>{agentLabel(message.agent)}</span>}
+              <p>{message.content}</p>
+              {message.citations?.map((citation) => (
+                <code key={`${citation.path}:${citation.line}`}>{citation.path}:{citation.line}</code>
+              ))}
+            </article>
+          ))}
+        </div>
+        {send.isError ? <p role="alert">{send.error.message}</p> : null}
+        <form className="composer" onSubmit={(event) => { event.preventDefault(); if (draft.trim()) send.mutate(); }}>
+          <input aria-label="Pregunta sobre el código" placeholder="Pregunta sobre el código" value={draft} disabled={!canWrite || !ready} onChange={(event) => setDraft(event.target.value)} />
+          <button type="submit" className="btn btn-charcoal" disabled={!canWrite || !ready || send.isPending || !draft.trim()}>Enviar</button>
+        </form>
+        {canWrite && !ready && !latest.isPending ? <p>El chat se habilita cuando el escaneo esté listo.</p> : null}
+        {!canWrite ? <p>Solo un administrador o un miembro puede escribir en el chat.</p> : null}
+      </section>
+      <ChatScanPanel project={project} scan={scan} canScan={canScan && !running} onScan={() => scanNow.mutate()} onDownload={() => downloadReport(project.id, "markdown")} />
     </div>
   );
 }
@@ -197,13 +152,22 @@ function agentLabel(agent) {
   return AGENTS.find((option) => option.value === agent)?.label || agent;
 }
 
+function badgeFor(agent) {
+  return AGENTS.find((option) => option.value === agent)?.badge || "QA";
+}
+
 function normalizeScan(payload, projectId) {
   return {
     id: payload.id ?? payload.scanId,
     projectId: payload.projectId ?? projectId,
     status: payload.status,
     percent: payload.percent ?? 0,
+    filesRead: payload.filesRead ?? 0,
+    filesSkipped: payload.filesSkipped ?? 0,
     paths: payload.paths ?? [],
+    stage: payload.stage ?? "",
     errorCode: payload.errorCode ?? null,
+    finishedAt: payload.finishedAt ?? null,
+    linesRead: payload.linesRead,
   };
 }

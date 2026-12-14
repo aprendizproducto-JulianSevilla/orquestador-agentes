@@ -1,3 +1,15 @@
+/**
+ * Builds the progress report from the latest scan, the quality score, and the proposals.
+ * Analysis weighs 25, development weighs 50, and QA weighs 25.
+ * Development is the share of proposals that are approved or applied.
+ * With no proposals the development percent is 0.
+ * downloadReport returns Markdown or PDF and records REPORT_EXPORTED.
+ * @param {string} projectId Project the report belongs to.
+ * @returns {Promise<object>} Areas, percents, done, pending, risks, and scan history.
+ * An anonymous caller cannot download the file.
+ * High findings are listed as risks. Other severities stay in the pending list.
+ * The history summaries omit file paths.
+ */
 import { recordAudit } from "../audit/auditService.js";
 import { forbidden, projectNotFound } from "../errors.js";
 import { Project } from "../projects/projectModel.js";

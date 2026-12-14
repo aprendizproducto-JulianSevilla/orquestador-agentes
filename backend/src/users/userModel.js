@@ -1,3 +1,9 @@
+/**
+ * Mongoose model for an invited user.
+ * toCurrentUser returns the session profile and never the password hash.
+ * @param {object} user Stored user.
+ * @returns {object} id, email, display name, and role.
+ */
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(

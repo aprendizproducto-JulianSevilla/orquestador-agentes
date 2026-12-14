@@ -1,3 +1,9 @@
+/**
+ * Parses an https GitHub repository URL into owner, name, and a normalized URL.
+ * SSH URLs, query strings, and parent-directory segments are rejected.
+ * @param {string} value URL entered in the connection form.
+ * @returns {{ owner: string, name: string, normalized: string }} Parsed repository.
+ */
 import { invalidRepository } from "../errors.js";
 
 const URL_PATTERN = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/;

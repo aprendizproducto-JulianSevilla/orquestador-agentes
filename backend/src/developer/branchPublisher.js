@@ -1,3 +1,11 @@
+/**
+ * Clones a repository and pushes one approved proposal on a safe work branch.
+ * The branch cannot be main or the project's base branch, and the push ref is only that branch.
+ * assertSafeWorkBranch throws before any Git command when the name is not allowed.
+ * @param {string} workBranch Branch that will receive the commit.
+ * @param {string} baseBranch Branch configured on the project.
+ * @returns {Promise<void>} Resolves after the work branch is pushed.
+ */
 import fs from "node:fs";
 import git from "isomorphic-git";
 import http from "isomorphic-git/http/node";

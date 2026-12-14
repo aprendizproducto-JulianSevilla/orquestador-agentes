@@ -57,7 +57,7 @@ describe("QualityPage", () => {
 
     renderApp();
 
-    expect(await screen.findByRole("heading", { name: "Calidad" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Calidad del código" })).toBeInTheDocument();
     expect(await screen.findByText("Todavía no hay proyectos conectados.")).toBeInTheDocument();
   });
 
@@ -68,6 +68,9 @@ describe("QualityPage", () => {
       }
       if (url === "/api/projects") {
         return json([project]);
+      }
+      if (url === "/api/projects/p1/scans/latest") {
+        return json({ detail: "No encontramos ese escaneo.", code: "scan_not_found" }, 404);
       }
       if (url === "/api/projects/p1/quality") {
         return json({

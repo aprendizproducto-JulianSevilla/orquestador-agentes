@@ -3,7 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AuthProvider, useAuth } from "../auth/AuthProvider.jsx";
 import App from "../App.jsx";
+import { ProposalsPage } from "./ProposalsPage.jsx";
 
 const project = {
   id: "p1",
@@ -32,6 +34,31 @@ function proposal(overrides) {
     updatedAt: "2026-12-01T00:00:00Z",
     ...overrides,
   };
+}
+
+function SignedIn({ children }) {
+  const { user, loading } = useAuth();
+  if (loading || !user) {
+    return null;
+  }
+  return children;
+}
+
+function renderPage() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <AuthProvider>
+          <SignedIn>
+            <ProposalsPage />
+          </SignedIn>
+        </AuthProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
 }
 
 function renderApp() {
@@ -64,6 +91,25 @@ afterEach(() => {
 });
 
 describe("ProposalsPage", () => {
+  it("sends /desarrollo to the pipeline", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      if (url === "/api/auth/me") {
+        return json(session("ADMIN"));
+      }
+      if (url === "/api/projects") {
+        return json([]);
+      }
+      if (url === "/api/tasks") {
+        return json({ project: null, tasks: [] });
+      }
+      throw new Error(`Unexpected ${url}`);
+    }));
+
+    renderApp();
+
+    expect(await screen.findByRole("heading", { name: "Pipeline" })).toBeInTheDocument();
+  });
+
   it("shows an empty state when no project is connected", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url) => {
       if (url === "/api/auth/me") {
@@ -75,7 +121,7 @@ describe("ProposalsPage", () => {
       throw new Error(`Unexpected ${url}`);
     }));
 
-    renderApp();
+    renderPage();
 
     expect(await screen.findByRole("heading", { name: "Desarrollo" })).toBeInTheDocument();
     expect(await screen.findByText("Todavía no hay proyectos conectados.")).toBeInTheDocument();
@@ -95,7 +141,7 @@ describe("ProposalsPage", () => {
       throw new Error(`Unexpected ${url}`);
     }));
 
-    renderApp();
+    renderPage();
 
     expect(await screen.findByRole("heading", { name: "Ignorar secrets.yml" })).toBeInTheDocument();
     expect(screen.getByText("Alta")).toBeInTheDocument();
@@ -130,7 +176,7 @@ describe("ProposalsPage", () => {
     }));
     const user = userEvent.setup();
 
-    renderApp();
+    renderPage();
 
     expect(await screen.findByText("Todavía no hay propuestas.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Generar propuestas" }));
@@ -180,7 +226,7 @@ describe("ProposalsPage", () => {
     }));
     const user = userEvent.setup();
 
-    renderApp();
+    renderPage();
 
     const testCard = () => within(screen.getByRole("heading", { name: "Añadir prueba para src/Widget.js" }).closest(".card"));
     const todoCard = () => within(screen.getByRole("heading", { name: "Limpiar TODO en src/Notes.js" }).closest(".card"));

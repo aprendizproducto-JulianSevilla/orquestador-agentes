@@ -1,3 +1,10 @@
+/**
+ * Builds the Express application and mounts the API routers.
+ * Session cookies, CSRF checks, and problem+json errors are installed here.
+ * Tests pass stand-ins for the Git cloner, the branch publisher, and the clock.
+ * @param {object} [options] Optional cloner, publisher, and config overrides.
+ * @returns {import('express').Express} The application ready to listen or to be tested.
+ */
 import express from "express";
 import { config as loadConfig } from "./config.js";
 import { connectDb } from "./db.js";
@@ -20,6 +27,14 @@ import { chatRouter } from "./chat/routes.js";
 import { reportRouter } from "./reports/routes.js";
 import { createDeveloperService } from "./developer/developerService.js";
 import { proposalRouter } from "./developer/routes.js";
+import { panelRouter } from "./panel/routes.js";
+import { createUserService } from "./users/userService.js";
+import { userRouter } from "./users/routes.js";
+import { createTaskService } from "./tasks/taskService.js";
+import { taskRouter } from "./tasks/routes.js";
+import { createAgentService } from "./agents/agentService.js";
+import { agentRouter } from "./agents/routes.js";
+import { auditRouter } from "./audit/routes.js";
 
 export function createApp(options = {}) {
   const settings = options.config ?? loadConfig();
@@ -34,7 +49,9 @@ export function createApp(options = {}) {
   });
   const chat = createChatService({ llm: options.llm });
   const developer = createDeveloperService({ cipher, publisher: options.publisher });
-  const projects = createProjectService({ scans, chat, proposals: developer, cipher });
+  const tasks = createTaskService({ developer });
+  const projects = createProjectService({ scans, chat, proposals: developer, tasks, cipher });
+  const agents = createAgentService({ cipher });
   const github = createGithubAuth({ settings, fetchImpl: options.fetchImpl ?? fetch });
 
   const app = express();
@@ -51,6 +68,11 @@ export function createApp(options = {}) {
   app.use("/api/projects/:projectId/report", reportRouter());
   app.use("/api/projects/:projectId/proposals", proposalRouter(developer));
   app.use("/api/projects", projectRouter(projects));
+  app.use("/api/panel", panelRouter());
+  app.use("/api/users", userRouter(createUserService()));
+  app.use("/api/tasks", taskRouter(tasks));
+  app.use("/api/agents", agentRouter(agents));
+  app.use("/api/audit", auditRouter());
   app.use((req, res) => {
     sendProblem(res, req, new HttpError(404, "No encontrado", "No encontramos ese recurso.", "not_found"));
   });

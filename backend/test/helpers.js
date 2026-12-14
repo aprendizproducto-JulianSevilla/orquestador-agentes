@@ -1,3 +1,10 @@
+/**
+ * Shared fixtures for the backend Vitest suite.
+ * startMongo runs an in-memory MongoDB and clearDb empties it between tests.
+ * createUser stores an active account with a known password hash.
+ * login and authed drive the HTTP API with the CSRF cookie already set.
+ * waitForScan polls until a scan leaves the running state.
+ */
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { MongoMemoryServer } from "mongodb-memory-server";

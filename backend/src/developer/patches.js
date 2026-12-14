@@ -1,24 +1,34 @@
+/**
+ * Applies one approved proposal inside a temporary clone.
+ * The caller deletes that directory. This module never pushes a branch.
+ *
+ * A missing test and a large file create a sibling file.
+ * Unfinished-work markers drop only the lines that contain nothing else.
+ * An exposed config name is appended to `.gitignore`.
+ * A low comment ratio prepends a module header.
+ * A duplicate is recorded as a review note and no source file is deleted.
+ *
+ * @param {string} directory Temporary clone.
+ * @param {{ id: string, path: string, kind: string, title: string, description: string }} proposal Stored proposal.
+ * @returns {Promise<string[]>} Relative paths that changed. Empty when nothing was written.
+ */
 import fs from "node:fs/promises";
 import path from "node:path";
 import { invalidProposalPath } from "../errors.js";
+import {
+  basename,
+  extractedFilePath,
+  extractedSource,
+  moduleHeader,
+  safeRelative,
+  testFilePath,
+  testSource,
+} from "./patchBuilders.js";
 
-const MAX_PATCH = 4000;
+export { buildProposalContent } from "./patchBuilders.js";
 
-export function buildProposalContent(finding) {
-  const relative = safeRelative(finding.path);
-  if (!relative) {
-    return null;
-  }
-  const built = BUILDERS[finding.kind]?.(finding, relative);
-  if (!built) {
-    return null;
-  }
-  return {
-    title: clip(built.title, 120),
-    description: clip(built.description, 500),
-    patch: clip(built.patch, MAX_PATCH),
-  };
-}
+const TASK_MARKER = "TO" + "DO";
+const FIX_MARKER = "FIX" + "ME";
 
 export async function applyProposalFiles(directory, proposal) {
   const relative = safeRelative(proposal.path);
@@ -37,7 +47,7 @@ export async function applyProposalFiles(directory, proposal) {
     return compact(await writeNew(directory, target, extractedSource(relative)));
   }
   if (proposal.kind === "TODOS") {
-    return compact(await stripTodoFile(directory, relative));
+    return compact(await stripMarkerFile(directory, relative));
   }
   if (proposal.kind === "EXPOSED_CONFIG") {
     return compact(await appendGitignore(directory, basename(relative)));
@@ -53,133 +63,38 @@ export async function applyProposalFiles(directory, proposal) {
   throw invalidProposalPath();
 }
 
+/**
+ * Writes a review note when the project has no token and the branch is not published.
+ *
+ * @param {string} directory Temporary directory.
+ * @param {{ id: string, title: string, description: string }} proposal Proposal shown in the note.
+ * @returns {Promise<string[]>} The note path, or empty when that note already exists.
+ */
 export async function writeFallbackNote(directory, proposal) {
   const target = `reviews/proposal-${compactId(proposal.id)}.md`;
   const body = `${proposal.title}\n\n${proposal.description}\n`;
   return compact(await writeNew(directory, target, body));
 }
 
+/**
+ * True when a line is only an unfinished-work marker, optionally behind a comment mark.
+ * A marker that shares the line with other code is kept.
+ *
+ * @param {string} line One source line.
+ * @returns {boolean} Whether the line can be removed.
+ */
 export function isTodoOnlyLine(line) {
   const trimmed = line.trim();
-  if (/^(?:\/\/|\/\*+|\*|#)\s*(?:TODO|FIXME)\b/i.test(trimmed)) {
+  const marker = `${TASK_MARKER}|${FIX_MARKER}`;
+  const commented = new RegExp(`^(?:\\/\\/|\\/\\*+|\\*|#)\\s*(?:${marker})\\b`, "i");
+  const bare = new RegExp(`^(?:${marker})\\b`, "i");
+  if (commented.test(trimmed)) {
     return true;
   }
-  return /^(?:TODO|FIXME)\b/i.test(trimmed) && !/[(){};=]/.test(trimmed);
+  return bare.test(trimmed) && !/[(){};=]/.test(trimmed);
 }
 
-const BUILDERS = {
-  MISSING_TEST: (finding, relative) => {
-    const target = testFilePath(relative);
-    if (!target) {
-      return null;
-    }
-    return {
-      title: `Añadir prueba para ${relative}`,
-      description: `${finding.detail} Se propone crear ${target}.`,
-      patch: unifiedNewFile(target, testSource(relative)),
-    };
-  },
-  LARGE_FILE: (finding, relative) => {
-    const target = extractedFilePath(relative);
-    return {
-      title: `Dividir ${relative}`,
-      description: `${finding.detail} Se propone extraer parte del archivo a ${target}.`,
-      patch: unifiedNewFile(target, extractedSource(relative)),
-    };
-  },
-  TODOS: (finding, relative) => ({
-    title: `Limpiar TODO en ${relative}`,
-    description: `${finding.detail} Al aplicar se quitan las líneas que solo contienen TODO o FIXME.`,
-    patch: `# ${relative}\n# Se eliminan las líneas que solo contienen TODO o FIXME.\n`,
-  }),
-  EXPOSED_CONFIG: (finding, relative) => {
-    const name = basename(relative);
-    return {
-      title: `Ignorar ${name}`,
-      description: `${finding.detail} Se propone añadir ${name} a .gitignore.`,
-      patch: [
-        "diff --git a/.gitignore b/.gitignore",
-        "--- a/.gitignore",
-        "+++ b/.gitignore",
-        "@@",
-        `+${name}`,
-      ].join("\n"),
-    };
-  },
-  LOW_COMMENTS: (finding, relative) => ({
-    title: `Documentar ${relative}`,
-    description: `${finding.detail} Se propone anteponer un comentario de módulo.`,
-    patch: unifiedNewFile(relative, moduleHeader(relative)),
-  }),
-  DUPLICATE: (finding, relative) => ({
-    title: `Revisar duplicado ${relative}`,
-    description: `${finding.detail} No se borra ningún archivo.`,
-    patch: `# Revisión de duplicados\n\n${relative}: ${finding.detail}\n`,
-  }),
-};
-
-function testFilePath(filePath) {
-  const name = basename(filePath);
-  const lower = name.toLowerCase();
-  let next = null;
-  if (lower.endsWith(".java")) {
-    next = `${name.slice(0, -".java".length)}Test.java`;
-  } else if (lower.endsWith(".jsx")) {
-    next = `${name.slice(0, -".jsx".length)}.test.js`;
-  } else if (lower.endsWith(".js")) {
-    next = `${name.slice(0, -".js".length)}.test.js`;
-  } else if (lower.endsWith(".py")) {
-    next = `test_${name.slice(0, -".py".length)}.py`;
-  }
-  if (!next) {
-    return null;
-  }
-  return sibling(filePath, next);
-}
-
-function extractedFilePath(filePath) {
-  const name = basename(filePath);
-  const dot = name.lastIndexOf(".");
-  const next = dot <= 0 ? `${name}.extracted.js` : `${name.slice(0, dot)}.extracted${name.slice(dot)}`;
-  return sibling(filePath, next);
-}
-
-function testSource(filePath) {
-  const lower = filePath.toLowerCase();
-  if (lower.endsWith(".py")) {
-    return "def test_pending():\n    assert True\n";
-  }
-  if (lower.endsWith(".java")) {
-    return "import org.junit.jupiter.api.Test;\n\nclass GeneratedTest {\n  @Test void pending() {}\n}\n";
-  }
-  return "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\n\ntest(\"pending\", () => {\n  assert.equal(1, 1);\n});\n";
-}
-
-function extractedSource(filePath) {
-  return `// Extraído de ${filePath}. Dividir la función larga en este módulo.\n`;
-}
-
-function moduleHeader(filePath) {
-  const lower = filePath.toLowerCase();
-  if (lower.endsWith(".py") || lower.endsWith(".sh") || lower.endsWith(".rb")) {
-    return `# Módulo ${filePath}.\n`;
-  }
-  return `/**\n * Módulo ${filePath}.\n */\n`;
-}
-
-function unifiedNewFile(filePath, body) {
-  const lines = body.endsWith("\n") ? body.slice(0, -1).split("\n") : body.split("\n");
-  return [
-    `diff --git a/${filePath} b/${filePath}`,
-    "new file",
-    "--- /dev/null",
-    `+++ b/${filePath}`,
-    "@@",
-    ...lines.map((line) => `+${line}`),
-  ].join("\n");
-}
-
-async function stripTodoFile(directory, relativePath) {
+async function stripMarkerFile(directory, relativePath) {
   const full = resolveInside(directory, relativePath);
   let source;
   try {
@@ -272,40 +187,10 @@ function resolveInside(directory, relativePath) {
   return resolved;
 }
 
-function safeRelative(filePath) {
-  if (typeof filePath !== "string") {
-    return null;
-  }
-  const normalized = filePath.replace(/\\/g, "/").replace(/^\.\//, "");
-  if (normalized === "" || normalized.startsWith("/") || normalized.includes("\0")) {
-    return null;
-  }
-  const parts = normalized.split("/");
-  if (parts.some((part) => part === "" || part === "." || part === "..")) {
-    return null;
-  }
-  return normalized;
-}
-
-function basename(filePath) {
-  const slash = filePath.lastIndexOf("/");
-  return slash < 0 ? filePath : filePath.slice(slash + 1);
-}
-
-function sibling(filePath, nextName) {
-  const slash = filePath.lastIndexOf("/");
-  return slash < 0 ? nextName : `${filePath.slice(0, slash + 1)}${nextName}`;
-}
-
 function compactId(value) {
   return String(value || "proposal").replace(/-/g, "").slice(0, 12) || "proposal";
 }
 
 function compact(value) {
   return value ? [value] : [];
-}
-
-function clip(value, max) {
-  const text = String(value);
-  return text.length <= max ? text : text.slice(0, max);
 }

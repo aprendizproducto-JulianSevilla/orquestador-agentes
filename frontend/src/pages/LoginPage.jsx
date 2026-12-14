@@ -1,8 +1,15 @@
+/**
+ * Password login and the link to GitHub when that provider is configured.
+ * A failed login shows the problem message and keeps the form usable.
+ * The GitHub button is hidden when the server reports that OAuth is off.
+ * @returns {import('react').JSX.Element} The login page.
+ * Query parameter error= explains a rejected GitHub return.
+ * Submitting sends the email and password to the session endpoint.
+ */
 import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import { api } from "../api/http.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
@@ -58,13 +65,13 @@ export function LoginPage() {
         <p className="login-lead">Iniciar sesión</p>
         {visibleError ? <Alert variant="danger">{visibleError}</Alert> : null}
         {githubReady ? (
-          <a className="btn btn-dark w-100" href="/oauth2/authorization/github">
+          <a className="btn btn-charcoal w-100" href="/oauth2/authorization/github">
             Continuar con GitHub
           </a>
         ) : (
-          <Button variant="dark" className="w-100" type="button" disabled>
+          <button type="button" className="btn btn-charcoal w-100" disabled>
             Continuar con GitHub
-          </Button>
+          </button>
         )}
         {!githubReady ? (
           <p className="login-help" id="github-unavailable">
@@ -93,9 +100,9 @@ export function LoginPage() {
               required
             />
           </Form.Group>
-          <Button variant="primary" type="submit" className="w-100" disabled={login.isPending}>
+          <button type="submit" className="btn btn-outline-charcoal w-100" disabled={login.isPending}>
             {login.isPending ? "Entrando…" : "Entrar"}
-          </Button>
+          </button>
         </Form>
         <button type="button" className="forgot-password" disabled aria-describedby="forgot-help">
           ¿Olvidaste tu contraseña?

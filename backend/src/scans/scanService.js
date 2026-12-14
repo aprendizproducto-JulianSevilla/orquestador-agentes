@@ -1,3 +1,20 @@
+/**
+ * Starts a scan, clones the branch into a temporary directory, and records quality.
+ * Only an administrator can start a scan. A second scan waits until the first leaves RUNNING.
+ * The clone, the progress hub, and the quality service are injected.
+ * executeScan removes the temporary directory in a finally block.
+ * A clone failure marks the scan FAILED and keeps the error code.
+ * File contents are measured and then discarded. MongoDB stores paths and counts.
+ * @param {object} deps Cipher, cloner, progress hub, and quality service.
+ * @returns {object} start, latest, history, events, discardProject, and markInterrupted.
+ * start returns the running scan immediately and finishes the work on a later turn.
+ * latest and history fail when the project does not exist.
+ * discardProject cancels a running scan and deletes its documents.
+ * markInterrupted fails scans that were still running when the process stopped.
+ * A project token is opened only for the clone and is not written to the scan.
+ * Progress percents move from cloning to reading and end at 100 when the audit is stored.
+ * The quality record uses the measurements and not the file bytes.
+ */
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";

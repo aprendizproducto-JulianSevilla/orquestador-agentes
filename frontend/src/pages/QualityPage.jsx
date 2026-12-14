@@ -1,105 +1,116 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import Alert from "react-bootstrap/Alert";
-import Button from "react-bootstrap/Button";
-import Card from "react-bootstrap/Card";
-import { listProjects } from "../api/projects.js";
+/**
+ * Quality view for the newest project.
+ * The letter comes from the stored score. Coverage counts indexed source files that have a partner test.
+ * Vulnerabilities are the exposed-configuration findings. Debt uses the minutes recorded in the metrics helper.
+ *
+ * @returns {import("react").JSX.Element} The quality page.
+ */
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { listProjects, latestScan, startScan } from "../api/projects.js";
 import { getQuality } from "../api/quality.js";
+import { canManageProjects } from "../auth/roles.js";
+import { useAuth } from "../auth/AuthProvider.jsx";
+import { coverageFromPaths, debtLabel, duplicatePercent, letterGrade, severityCounts } from "../quality/metrics.js";
 
-const SEVERITIES = [
-  { id: "HIGH", title: "Alta" },
-  { id: "MEDIUM", title: "Media" },
-  { id: "LOW", title: "Baja" },
-];
+const BARS = ["Crítica", "Alta", "Media", "Baja"];
+const BADGES = { HIGH: "Crítica", MEDIUM: "Media", LOW: "Baja" };
 
 export function QualityPage() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const projects = useQuery({ queryKey: ["projects"], queryFn: listProjects });
-  const [selectedId, setSelectedId] = useState(null);
-  const project = projects.data?.find((item) => item.id === selectedId) ?? projects.data?.[0] ?? null;
+  const project = projects.data?.[0] ?? null;
+  const audit = useQuery({
+    queryKey: ["quality", project?.id],
+    queryFn: () => getQuality(project.id),
+    enabled: Boolean(project),
+  });
+  const scan = useQuery({
+    queryKey: ["scans", project?.id, "latest"],
+    queryFn: () => latestScan(project.id),
+    enabled: Boolean(audit.data),
+  });
+  const again = useMutation({
+    mutationFn: () => startScan(project.id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["scans", project.id] }),
+  });
+  const findings = audit.data?.findings ?? [];
+  const counts = severityCounts(findings);
+  const coverage = coverageFromPaths(scan.data?.paths || []);
+  const canScan = canManageProjects(user.role);
 
   return (
-    <div className="quality-page">
-      <h1>Calidad</h1>
-      {projects.isLoading ? <p>Cargando…</p> : null}
-      {projects.isError ? <Alert variant="danger">No se pudieron cargar los proyectos.</Alert> : null}
-      {projects.isSuccess && projects.data.length === 0 ? (
-        <Card>
-          <Card.Body>
-            <p className="mb-0">Todavía no hay proyectos conectados.</p>
-          </Card.Body>
-        </Card>
+    <div>
+      <div className="page-heading">
+        <h1>Calidad del código</h1>
+        <button type="button" className="btn btn-charcoal" disabled={!canScan || !project || again.isPending} onClick={() => again.mutate()}>Volver a analizar</button>
+      </div>
+      {projects.isSuccess && !project ? <p>Todavía no hay proyectos conectados.</p> : null}
+      {audit.data === null ? <p>Todavía no hay una auditoría de calidad.</p> : null}
+      {audit.data ? (
+        <>
+          <div className="kpi-row">
+            <article className="surface-card">
+              <h2>Calificación general</h2>
+              <p className="kpi-value">{letterGrade(audit.data.score)}</p>
+              <p>{audit.data.score} de 100</p>
+              <p>De A (mejor) a E</p>
+              <p>{project.owner}/{project.name}</p>
+            </article>
+            <article className="surface-card">
+              <h2>Cobertura de pruebas</h2>
+              <p className="kpi-value">{scan.data ? `${coverage.percent}%` : "—"}</p>
+              <p>Meta: 80%</p>
+            </article>
+            <article className="surface-card">
+              <h2>Pruebas que pasan</h2>
+              <p className="kpi-value">{scan.data ? coverage.passing : "—"}</p>
+              <p>Archivos con prueba correspondiente</p>
+            </article>
+            <article className="surface-card">
+              <h2>Vulnerabilidades</h2>
+              <p className="kpi-value">{counts.Crítica}</p>
+            </article>
+          </div>
+          <div className="quality-split">
+            <section className="surface-card">
+              <h2>Problemas por gravedad</h2>
+              {BARS.map((name) => (
+                <div key={name}>
+                  <h3>{name}</h3>
+                  <p>{counts[name]}</p>
+                  <div className="meter" aria-hidden="true"><span style={{ width: `${barWidth(counts[name], findings.length)}%` }} /></div>
+                </div>
+              ))}
+            </section>
+            <section className="surface-card">
+              <h2>Archivos con más problemas</h2>
+              {findings.map((finding) => (
+                <article key={`${finding.path}:${finding.kind}`}>
+                  <p>{finding.path}</p>
+                  <span className="agent-badge">{BADGES[finding.severity] || finding.severity}</span>
+                  <p>{finding.detail}</p>
+                </article>
+              ))}
+            </section>
+          </div>
+          <div className="metric-pair">
+            <article className="surface-card">
+              <h2>Código duplicado</h2>
+              <p className="kpi-value">{duplicatePercent(findings, scan.data?.filesRead || 0)}%</p>
+            </article>
+            <article className="surface-card">
+              <h2>Deuda técnica</h2>
+              <p className="kpi-value">{debtLabel(findings)}</p>
+            </article>
+          </div>
+        </>
       ) : null}
-      {projects.data?.length ? (
-        <div className="mb-4">
-          {projects.data.map((item) => (
-            <Button
-              key={item.id}
-              type="button"
-              className="me-2 mb-2"
-              variant={project?.id === item.id ? "primary" : "outline-primary"}
-              onClick={() => setSelectedId(item.id)}
-              aria-pressed={project?.id === item.id}
-            >
-              {item.owner}/{item.name}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-      {project ? <QualityDetail projectId={project.id} /> : null}
     </div>
   );
 }
 
-function QualityDetail({ projectId }) {
-  const quality = useQuery({
-    queryKey: ["quality", projectId],
-    queryFn: () => getQuality(projectId),
-  });
-
-  if (quality.isLoading) {
-    return <p>Cargando la auditoría…</p>;
-  }
-  if (quality.isError) {
-    return <Alert variant="danger">No se pudo cargar la auditoría.</Alert>;
-  }
-  if (!quality.data) {
-    return <p>Todavía no hay una auditoría de calidad.</p>;
-  }
-
-  return (
-    <>
-      <h2>Puntuación</h2>
-      <p>{quality.data.score} de 100</p>
-      <div
-        className="progress mb-4"
-        role="progressbar"
-        aria-label="Calidad"
-        aria-valuenow={quality.data.score}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div className="progress-bar" style={{ width: `${quality.data.score}%` }}>
-          {quality.data.score}%
-        </div>
-      </div>
-      {SEVERITIES.map((severity) => {
-        const findings = quality.data.findings.filter((finding) => finding.severity === severity.id);
-        return (
-          <section key={severity.id} className="mb-4">
-            <h2>{severity.title}</h2>
-            {findings.length === 0 ? <p>No hay hallazgos de severidad {severity.title.toLowerCase()}.</p> : null}
-            {findings.length ? (
-              <ul>
-                {findings.map((finding) => (
-                  <li key={`${finding.path}:${finding.kind}`}>
-                    <code>{finding.path}</code> {finding.detail}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </section>
-        );
-      })}
-    </>
-  );
+function barWidth(count, total) {
+  if (!total) return 0;
+  return Math.round((count * 100) / total);
 }

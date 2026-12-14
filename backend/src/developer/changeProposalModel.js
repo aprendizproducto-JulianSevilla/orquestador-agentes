@@ -1,3 +1,10 @@
+/**
+ * Mongoose model for a change proposal generated from a quality finding.
+ * The unique key is the project, the audit, the path, and the kind.
+ * toProposal returns the API shape and leaves out who decided or applied it.
+ * @param {object} proposal Stored document.
+ * @returns {object} Proposal fields the client is allowed to see.
+ */
 import mongoose from "mongoose";
 
 const changeProposalSchema = new mongoose.Schema(

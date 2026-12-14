@@ -1,3 +1,17 @@
+/**
+ * HTTP errors rendered as problem+json, plus the domain errors the services throw.
+ * Each helper sets the status, the Spanish title, and a stable code.
+ * problem writes the response and omits empty fields.
+ * HttpError carries status, title, detail, code, and optional extras.
+ * validationError attaches one message per field.
+ * Clone, token, and branch failures keep their own codes so the UI can explain them.
+ * @param {number} status HTTP status.
+ * @param {string} title Short Spanish title.
+ * @param {string} detail Spanish explanation.
+ * @param {string} code Stable machine code.
+ * @returns {HttpError} Error the route layer turns into a problem document.
+ * omitNulls drops null fields from scan payloads.
+ */
 export class HttpError extends Error {
   constructor(status, title, detail, code, extras) {
     super(detail);

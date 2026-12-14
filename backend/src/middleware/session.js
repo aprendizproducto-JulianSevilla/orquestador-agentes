@@ -1,3 +1,17 @@
+/**
+ * Loads the session cookie, attaches the current user, and checks CSRF on writes.
+ * establishSession replaces any previous session and sets the httpOnly cookie.
+ * An expired or unknown cookie is treated as anonymous.
+ * CSRF compares the XSRF-TOKEN cookie with the X-XSRF-TOKEN header.
+ * The client address is stored for audit events and is not trusted from a forwarded header by default.
+ * @param {import('express').Request} req Request that receives req.user and req.session.
+ * @param {import('express').Response} res Response that receives the cookies.
+ * @param {string} userId Account that owns the new session.
+ * @returns {Promise<object>} The stored session.
+ * discardSession deletes the server session and clears the cookie.
+ * saveSession persists OAuth state on the anonymous session.
+ * A disabled account is loaded as anonymous even if the cookie is still present.
+ */
 import crypto from "node:crypto";
 import mongoose from "mongoose";
 import { csrfRejected, instancePath, sendProblem, unauthenticated } from "../errors.js";

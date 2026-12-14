@@ -1,3 +1,9 @@
+/**
+ * HTTP routes that list, generate, decide, and apply change proposals.
+ * Generate answers 201 when at least one proposal was created and 200 otherwise.
+ * @param {object} developer Developer service created with the application.
+ * @returns {import('express').Router} Router mounted under the project.
+ */
 import { Router } from "express";
 import { sendJson } from "../errors.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";

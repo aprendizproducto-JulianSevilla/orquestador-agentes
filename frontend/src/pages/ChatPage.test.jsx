@@ -59,8 +59,9 @@ describe("ChatPage", () => {
     renderApp();
 
     expect(await screen.findByRole("heading", { name: "Chat" })).toBeInTheDocument();
-    expect(await screen.findByText("Todavía no hay proyectos conectados.")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Mensaje")).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Repositorio de GitHub" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Carpeta local" })).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Conecta un proyecto para empezar")).toBeDisabled();
   });
 
   it("lets a read-only person see a citation without writing", async () => {
@@ -92,7 +93,7 @@ describe("ChatPage", () => {
     expect(await screen.findByText("src/App.java:1")).toBeInTheDocument();
     expect(await screen.findByText("Listo")).toBeInTheDocument();
     expect(screen.queryByLabelText("Mensaje")).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Agente" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Analista" })).toBeDisabled();
   });
 
   it("shows the scan as in progress and keeps the composer closed", async () => {
@@ -114,9 +115,9 @@ describe("ChatPage", () => {
 
     renderApp();
 
-    expect(await screen.findByText("Revisando")).toBeInTheDocument();
+    expect(await screen.findByText("Revisando acme/widget")).toBeInTheDocument();
     expect(screen.getByText("40%")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Preguntar" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Enviar" })).toBeDisabled();
   });
 
   it("sends a question once the scan is ready and shows the cited file", async () => {
@@ -152,8 +153,8 @@ describe("ChatPage", () => {
     const user = userEvent.setup();
 
     expect(await screen.findByText("Listo")).toBeInTheDocument();
-    await user.type(screen.getByLabelText("Mensaje"), "¿Qué hace App?");
-    await user.click(screen.getByRole("button", { name: "Preguntar" }));
+    await user.type(screen.getByLabelText("Pregunta sobre el código"), "¿Qué hace App?");
+    await user.click(screen.getByRole("button", { name: "Enviar" }));
 
     expect(await screen.findByText("src/App.java:1")).toBeInTheDocument();
   });

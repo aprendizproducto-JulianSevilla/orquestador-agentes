@@ -1,3 +1,8 @@
+/**
+ * Client call that reads the latest quality audit.
+ * @param {string} projectId Project id.
+ * @returns {Promise<object>} Score and findings.
+ */
 import { ApiError, api } from "./http.js";
 
 export async function getQuality(projectId) {

@@ -1,3 +1,9 @@
+/**
+ * Loads .env and returns the settings the server and the tests share.
+ * The token key, the admin seed, and the GitHub OAuth client come from the environment.
+ * A missing file falls back to .env.example so local startup still has names for the variables.
+ * @returns {object} Port, MongoDB URI, admin seed, GitHub client, and token key.
+ */
 import dotenv from "dotenv";
 import fs from "node:fs";
 import path from "node:path";

@@ -3,7 +3,34 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AuthProvider, useAuth } from "../auth/AuthProvider.jsx";
 import App from "../App.jsx";
+import { ProjectsPage } from "./ProjectsPage.jsx";
+
+function SignedIn({ children }) {
+  const { user, loading } = useAuth();
+  if (loading || !user) {
+    return null;
+  }
+  return children;
+}
+
+function renderPage() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <AuthProvider>
+          <SignedIn>
+            <ProjectsPage />
+          </SignedIn>
+        </AuthProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
 
 function renderApp(path) {
   const client = new QueryClient({
@@ -87,10 +114,19 @@ afterEach(() => {
 });
 
 describe("ProjectsPage", () => {
-  it("shows an empty state when no repositories are connected", async () => {
+  it("sends /proyectos to the report", async () => {
     installFetch({ projects: [] });
 
     renderApp("/proyectos");
+
+    expect(await screen.findByRole("heading", { name: "Informe" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Repositorio de GitHub" })).toBeInTheDocument();
+  });
+
+  it("shows an empty state when no repositories are connected", async () => {
+    installFetch({ projects: [] });
+
+    renderPage();
 
     expect(await screen.findByRole("heading", { name: "Proyectos" })).toBeInTheDocument();
     expect(await screen.findByText("Todavía no hay proyectos conectados.")).toBeInTheDocument();
@@ -100,7 +136,7 @@ describe("ProjectsPage", () => {
   it("hides connection actions from a read-only person", async () => {
     installFetch({ role: "READONLY", projects: [project] });
 
-    renderApp("/proyectos");
+    renderPage();
 
     expect(await screen.findByRole("heading", { name: "acme/widget" })).toBeInTheDocument();
     expect(screen.queryByLabelText("URL del repositorio")).not.toBeInTheDocument();
@@ -112,7 +148,7 @@ describe("ProjectsPage", () => {
     installFetch({ projects: [project] });
     const user = userEvent.setup();
 
-    renderApp("/proyectos");
+    renderPage();
 
     await user.click(await screen.findByRole("button", { name: "Eliminar" }));
     const dialog = await screen.findByRole("dialog");
@@ -144,7 +180,7 @@ describe("ProjectsPage", () => {
     });
     const user = userEvent.setup();
 
-    renderApp("/proyectos");
+    renderPage();
     await user.click(await screen.findByRole("button", { name: "Escanear" }));
     await waitFor(() => expect(MockEventSource.instance).toBeTruthy());
 

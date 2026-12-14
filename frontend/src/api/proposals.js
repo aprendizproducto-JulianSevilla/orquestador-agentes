@@ -1,3 +1,8 @@
+/**
+ * Client calls that list, generate, decide, and apply change proposals.
+ * @param {string} projectId Project id.
+ * @returns {Promise<object>} The proposal list or the updated proposal.
+ */
 import { api } from "./http.js";
 
 export function listProposals(projectId) {

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
@@ -86,7 +86,8 @@ describe("ReportPage", () => {
     renderApp();
 
     expect(await screen.findByRole("heading", { name: "Informe" })).toBeInTheDocument();
-    expect(await screen.findByText("Todavía no hay proyectos conectados.")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Repositorio de GitHub" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Carpeta local" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Descargar texto" })).not.toBeInTheDocument();
   });
 
@@ -179,11 +180,10 @@ describe("ReportPage", () => {
     renderApp();
 
     await user.click(await screen.findByRole("button", { name: "Eliminar" }));
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText(/¿Eliminar acme\/widget/)).toBeInTheDocument();
+    expect(screen.getByText("¿Quitar proyecto del orquestador?")).toBeInTheDocument();
     expect(vi.mocked(fetch).mock.calls.some((call) => call[1]?.method === "DELETE")).toBe(false);
 
-    await user.click(within(dialog).getByRole("button", { name: "Eliminar" }));
+    await user.click(screen.getByRole("button", { name: "Sí, quitar" }));
 
     await waitFor(() => {
       expect(vi.mocked(fetch).mock.calls.some((call) => call[0] === "/api/projects/p1" && call[1]?.method === "DELETE")).toBe(true);

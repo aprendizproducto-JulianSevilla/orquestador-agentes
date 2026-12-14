@@ -1,3 +1,19 @@
+/**
+ * Turns the latest quality audit into proposals and applies an approved one.
+ * Generating twice for the same finding does not create a second proposal.
+ * A reader cannot generate, decide, or apply. A member or an administrator can.
+ * Without a stored token the proposal is marked applied and nothing is pushed.
+ * With a token, only the work branch is published and the temporary clone is removed.
+ * workBranchName uses fix/qa- and falls back to agent/dev- when that name is unsafe.
+ * @param {string} proposalId Proposal id, used as the branch suffix.
+ * @param {string} baseBranch Branch configured on the project.
+ * @returns {string} A branch name that is not main and not the base branch.
+ * decide accepts APPROVED or REJECTED and only from PENDING.
+ * apply accepts only APPROVED and records the work branch in the audit event.
+ * discardProject removes every proposal when the project is deleted.
+ * The publisher and the cipher are injected so tests never call GitHub.
+ * An unreadable token becomes a conflict the client can show.
+ */
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";

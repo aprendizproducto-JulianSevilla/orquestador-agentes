@@ -1,3 +1,8 @@
+/**
+ * Opens and closes the Mongoose connection used by the server and the tests.
+ * @param {string} uri MongoDB connection string.
+ * @returns {Promise<void>} Resolves when the connection is ready or closed.
+ */
 import mongoose from "mongoose";
 
 export async function connectDb(uri) {

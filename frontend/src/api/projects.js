@@ -1,3 +1,9 @@
+/**
+ * Client calls for projects and scans, including the scan event stream.
+ * openScanEvents subscribes to Server-Sent Events and closes the stream on return.
+ * @param {string} projectId Project id.
+ * @returns {Promise<object>} The resource returned by the API.
+ */
 import { ApiError, api } from "./http.js";
 
 export function listProjects() {

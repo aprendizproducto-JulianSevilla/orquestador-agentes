@@ -1,3 +1,9 @@
+/**
+ * HTTP routes for the current session, CSRF token, password login, and logout.
+ * Login and logout require the CSRF header. The session cookie is httpOnly.
+ * @param {{ github: { configured: Function } }} deps GitHub helper used by the providers route.
+ * @returns {import('express').Router} Router mounted at /api/auth.
+ */
 import { Router } from "express";
 import { recordAudit } from "../audit/auditService.js";
 import { sendJson, validationError } from "../errors.js";

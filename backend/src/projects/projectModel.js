@@ -1,3 +1,9 @@
+/**
+ * Mongoose model for a connected GitHub repository.
+ * toProject tells the client whether a token exists and never returns the ciphertext.
+ * @param {object} project Stored project.
+ * @returns {object} Public project fields.
+ */
 import mongoose from "mongoose";
 
 const projectSchema = new mongoose.Schema(

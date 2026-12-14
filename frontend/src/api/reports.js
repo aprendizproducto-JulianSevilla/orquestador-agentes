@@ -1,3 +1,9 @@
+/**
+ * Client calls that read the report and download it as Markdown or PDF.
+ * The download uses the filename from the Content-Disposition header when it is present.
+ * @param {string} projectId Project id.
+ * @returns {Promise<object>} Report JSON or a blob download.
+ */
 import { api } from "./http.js";
 
 export function getReport(projectId) {

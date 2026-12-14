@@ -1,3 +1,8 @@
+/**
+ * HTTP routes that start a scan, read the latest one, list history, and stream events.
+ * @param {object} scans Scan service created with the application.
+ * @returns {import('express').Router} Router mounted under the project.
+ */
 import { Router } from "express";
 import { sendJson } from "../errors.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";

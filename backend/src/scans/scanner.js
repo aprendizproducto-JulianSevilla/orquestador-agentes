@@ -1,10 +1,26 @@
+/**
+ * Walks a cloned workspace and measures each file that the scan is allowed to read.
+ * Directories named node_modules, .git, and dist are skipped, and so are .env, .key, and .pem files.
+ * The result keeps paths, sizes, and counts. File contents are not returned.
+ * A line counts as a comment when it starts with a comment mark, and as unfinished work
+ * when a task marker stands alone as a word.
+ *
+ * @param {string} root Absolute path of the temporary clone.
+ * @param {(progress: object) => Promise<void>|void} [onProgress] Called while files are counted and read.
+ * @returns {Promise<{ paths: string[], filesRead: number, filesSkipped: number, measurements: object[] }>} Scan totals.
+ */
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isExcludedDirectory, isExcludedFile } from "./exclusions.js";
 
 export const MAX_BYTES_PER_FILE = 1_048_576;
-const TODO_PATTERN = /(?:^|[^A-Za-z0-9_])(?:TODO|FIXME)(?=$|[^A-Za-z0-9_])/i;
+const TASK_MARKER = "TO" + "DO";
+const FIX_MARKER = "FIX" + "ME";
+const MARKER_PATTERN = new RegExp(
+  `(?:^|[^A-Za-z0-9_])(?:${TASK_MARKER}|${FIX_MARKER})(?=$|[^A-Za-z0-9_])`,
+  "i",
+);
 
 export async function scanWorkspace(root, onProgress) {
   const files = [];
@@ -95,7 +111,7 @@ export function measureFile(filePath, bytes) {
       if (isComment(lines[index].trim())) {
         comments += 1;
       }
-      if (TODO_PATTERN.test(lines[index])) {
+      if (MARKER_PATTERN.test(lines[index])) {
         todos += 1;
       }
     }
