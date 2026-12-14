@@ -18,6 +18,8 @@ import { qualityRouter } from "./quality/routes.js";
 import { createChatService } from "./chat/chatService.js";
 import { chatRouter } from "./chat/routes.js";
 import { reportRouter } from "./reports/routes.js";
+import { createDeveloperService } from "./developer/developerService.js";
+import { proposalRouter } from "./developer/routes.js";
 
 export function createApp(options = {}) {
   const settings = options.config ?? loadConfig();
@@ -31,7 +33,8 @@ export function createApp(options = {}) {
     quality,
   });
   const chat = createChatService({ llm: options.llm });
-  const projects = createProjectService({ scans, chat, cipher });
+  const developer = createDeveloperService({ cipher, publisher: options.publisher });
+  const projects = createProjectService({ scans, chat, proposals: developer, cipher });
   const github = createGithubAuth({ settings, fetchImpl: options.fetchImpl ?? fetch });
 
   const app = express();
@@ -46,6 +49,7 @@ export function createApp(options = {}) {
   app.use("/api/projects/:projectId/quality", qualityRouter(quality));
   app.use("/api/projects/:projectId/chat", chatRouter(chat));
   app.use("/api/projects/:projectId/report", reportRouter());
+  app.use("/api/projects/:projectId/proposals", proposalRouter(developer));
   app.use("/api/projects", projectRouter(projects));
   app.use((req, res) => {
     sendProblem(res, req, new HttpError(404, "No encontrado", "No encontramos ese recurso.", "not_found"));

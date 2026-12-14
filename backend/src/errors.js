@@ -56,6 +56,34 @@ export function qualityNotFound() {
   return new HttpError(404, "Sin auditoría", "Todavía no hay una auditoría de calidad.", "quality_not_found");
 }
 
+export function qualityAuditRequired() {
+  return new HttpError(409, "Auditoría pendiente", "Genera propuestas cuando exista una auditoría de calidad.", "quality_audit_required");
+}
+
+export function proposalNotFound() {
+  return new HttpError(404, "No encontrado", "No encontramos esa propuesta.", "proposal_not_found");
+}
+
+export function invalidProposalTransition() {
+  return new HttpError(409, "Estado no válido", "Esa propuesta no admite este cambio.", "invalid_transition");
+}
+
+export function unsafeBranch() {
+  return new HttpError(409, "Rama no permitida", "El agente no escribe en la rama principal ni en la rama base.", "unsafe_branch");
+}
+
+export function invalidProposalPath() {
+  return new HttpError(400, "Ruta no válida", "La propuesta apunta a una ruta que no se puede usar.", "invalid_path");
+}
+
+export function branchPublishFailed(code) {
+  return new HttpError(502, "No se pudo publicar la rama", "No se pudo crear la rama de trabajo en GitHub.", code || "clone_failed");
+}
+
+export function tokenUnreadable() {
+  return new HttpError(409, "Token ilegible", "No se pudo leer el token guardado.", "token_unreadable");
+}
+
 export function scanInProgress() {
   return new HttpError(409, "Escaneo en curso", "Ya hay un escaneo en curso para este proyecto.", "scan_in_progress");
 }

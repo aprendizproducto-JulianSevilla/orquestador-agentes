@@ -11,6 +11,7 @@ const LINKS = [
   { to: "/chat", label: "Chat" },
   { to: "/informe", label: "Informe" },
   { to: "/calidad", label: "Calidad" },
+  { to: "/desarrollo", label: "Desarrollo" },
   { to: "/usuarios", label: "Usuarios" },
 ];
 

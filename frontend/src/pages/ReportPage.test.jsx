@@ -118,6 +118,43 @@ describe("ReportPage", () => {
     expect(screen.queryByRole("button", { name: "Eliminar" })).not.toBeInTheDocument();
   });
 
+  it("shows analysis, development and qa together", async () => {
+    const active = {
+      ...report,
+      overallPercent: 75,
+      areas: [
+        { id: "ANALYSIS", label: "Análisis", weightPercent: 25, percent: 100 },
+        { id: "DEVELOPMENT", label: "Desarrollo", weightPercent: 50, percent: 50 },
+        { id: "QA", label: "QA", weightPercent: 25, percent: 100 },
+      ],
+    };
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      if (url === "/api/auth/me") {
+        return json(session("MEMBER"));
+      }
+      if (url === "/api/projects") {
+        return json([project]);
+      }
+      if (url === "/api/projects/p1/report") {
+        return json(active);
+      }
+      if (url === "/api/projects/p1/scans") {
+        return json(scans);
+      }
+      throw new Error(`Unexpected ${url}`);
+    }));
+
+    renderApp();
+
+    expect(await screen.findByText("Análisis (peso 25 %)")).toBeInTheDocument();
+    expect(screen.getByText("Desarrollo (peso 50 %)")).toBeInTheDocument();
+    expect(screen.getByText("QA (peso 25 %)")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Análisis" })).toHaveAttribute("aria-valuenow", "100");
+    expect(screen.getByRole("progressbar", { name: "Desarrollo" })).toHaveAttribute("aria-valuenow", "50");
+    expect(screen.getByRole("progressbar", { name: "QA" })).toHaveAttribute("aria-valuenow", "100");
+    expect(screen.getByRole("progressbar", { name: "Avance general" })).toHaveAttribute("aria-valuenow", "75");
+  });
+
   it("asks for confirmation before deleting a project", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url) => {
       if (url === "/api/auth/me") {

@@ -66,6 +66,7 @@ export function authed(agent) {
   return {
     get: (url) => agent.get(url),
     post: (url) => agent.post(url).set("X-XSRF-TOKEN", agent.csrf),
+    patch: (url) => agent.patch(url).set("X-XSRF-TOKEN", agent.csrf),
     delete: (url) => agent.delete(url).set("X-XSRF-TOKEN", agent.csrf),
   };
 }

@@ -15,3 +15,7 @@ export function canManageProjects(role) {
 export function canUseChat(role) {
   return role === "ADMIN" || role === "MEMBER";
 }
+
+export function canApproveChanges(role) {
+  return role === "ADMIN" || role === "MEMBER";
+}

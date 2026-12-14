@@ -153,8 +153,19 @@ body {
 
 .chat-page,
 .report-page,
-.quality-page {
+.quality-page,
+.proposals-page {
   max-width: 52rem;
+}
+
+.proposal-diff {
+  white-space: pre-wrap;
+  max-height: 16rem;
+  overflow: auto;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
 }
 
 .report-chart {

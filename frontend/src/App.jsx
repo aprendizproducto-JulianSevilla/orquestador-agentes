@@ -7,6 +7,7 @@ import { LoginPage } from "./pages/LoginPage.jsx";
 import { PanelPage } from "./pages/PanelPage.jsx";
 import { ReportPage } from "./pages/ReportPage.jsx";
 import { ProjectsPage } from "./pages/ProjectsPage.jsx";
+import { ProposalsPage } from "./pages/ProposalsPage.jsx";
 import { QualityPage } from "./pages/QualityPage.jsx";
 import { Outlet } from "react-router-dom";
 
@@ -35,6 +36,7 @@ function AppRoutes() {
           <Route path="chat" element={<ChatPage />} />
           <Route path="informe" element={<ReportPage />} />
           <Route path="calidad" element={<QualityPage />} />
+          <Route path="desarrollo" element={<ProposalsPage />} />
           <Route path="usuarios" element={<LaterPhase title="Usuarios" phase="6" />} />
         </Route>
       </Route>

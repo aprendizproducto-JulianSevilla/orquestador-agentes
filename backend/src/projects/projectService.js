@@ -7,7 +7,7 @@ import { Project, toProject } from "./projectModel.js";
 
 const MAX_AUDIT_DETAIL = 80;
 
-export function createProjectService({ scans, chat, cipher }) {
+export function createProjectService({ scans, chat, proposals, cipher }) {
   return {
     async connect(user, body, ipAddress) {
       requireManager(user);
@@ -56,6 +56,7 @@ export function createProjectService({ scans, chat, cipher }) {
       }
       await scans.discardProject(id);
       await chat.discardProject(id);
+      await proposals.discardProject(id);
       await Project.deleteOne({ _id: id });
       await recordAudit(user.id, "PROJECT_DELETED", "project", id, detail(project.owner, project.name), ipAddress);
     },

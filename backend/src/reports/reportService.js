@@ -4,6 +4,7 @@ import { Project } from "../projects/projectModel.js";
 import { QualityAudit } from "../quality/qualityService.js";
 import { Scan, toScan } from "../scans/scanModel.js";
 import { ChatMessage } from "../chat/chatService.js";
+import { ChangeProposal } from "../developer/changeProposalModel.js";
 import { markdown } from "./markdown.js";
 import { writePdf } from "./pdf.js";
 
@@ -37,7 +38,9 @@ export async function buildReport(projectId) {
   const analysis = latest ? latest.percent : 0;
   const quality = await QualityAudit.findOne({ projectId }).sort({ createdAt: -1 });
   const qa = quality ? quality.score : 0;
-  const overall = Math.floor((analysis * ANALYSIS_WEIGHT + qa * QA_WEIGHT + 50) / 100);
+  const proposals = await ChangeProposal.find({ projectId });
+  const development = developmentPercent(proposals);
+  const overall = Math.floor((analysis * ANALYSIS_WEIGHT + development * DEVELOPMENT_WEIGHT + qa * QA_WEIGHT) / 100);
   const history = scans.map((scan) => toScan(scan, { summary: true }));
   return {
     projectId: project._id,
@@ -47,11 +50,11 @@ export async function buildReport(projectId) {
     overallPercent: overall,
     areas: [
       { id: "ANALYSIS", label: "Análisis", weightPercent: ANALYSIS_WEIGHT, percent: analysis },
-      { id: "DEVELOPMENT", label: "Desarrollo", weightPercent: DEVELOPMENT_WEIGHT, percent: 0 },
+      { id: "DEVELOPMENT", label: "Desarrollo", weightPercent: DEVELOPMENT_WEIGHT, percent: development },
       { id: "QA", label: "QA", weightPercent: QA_WEIGHT, percent: qa },
     ],
-    done: await done(project, latest, quality),
-    pending: pending(latest, quality),
+    done: await done(project, latest, quality, proposals),
+    pending: pending(latest, quality, proposals),
     risks: risks(latest, quality),
     history,
   };
@@ -73,13 +76,17 @@ export async function downloadReport(user, projectId, format, ipAddress) {
   };
 }
 
-async function done(project, latest, quality) {
+async function done(project, latest, quality, proposals) {
   const items = [`Repositorio ${project.owner}/${project.name} conectado en la rama ${project.branch}.`];
   if (latest && latest.status === "COMPLETED") {
     items.push(`Escaneo completado: ${count(latest.filesRead, "archivo leído", "archivos leídos")} y ${count(latest.filesSkipped, "omitido", "omitidos")}.`);
   }
   if (quality) {
     items.push(`Puntuación de calidad: ${quality.score} de 100.`);
+  }
+  const applied = proposals.filter((item) => item.status === "APPLIED").length;
+  if (applied > 0) {
+    items.push(`${count(applied, "propuesta aplicada en una rama segura", "propuestas aplicadas en una rama segura")}.`);
   }
   for (const agent of ["ANALYST", "DEVELOPER", "QA"]) {
     const messages = await ChatMessage.countDocuments({ projectId: project._id, agent });
@@ -90,7 +97,7 @@ async function done(project, latest, quality) {
   return items;
 }
 
-function pending(latest, quality) {
+function pending(latest, quality, proposals) {
   const items = [];
   if (!latest) {
     items.push("Todavía no se ha escaneado.");
@@ -101,7 +108,12 @@ function pending(latest, quality) {
   } else if (latest.filesRead === 0) {
     items.push("El escaneo no leyó archivos.");
   }
-  items.push("El desarrollo todavía no tiene tareas.");
+  const open = proposals.filter((item) => item.status === "PENDING" || item.status === "APPROVED").length;
+  if (proposals.length === 0) {
+    items.push("El desarrollo todavía no tiene tareas.");
+  } else if (open > 0) {
+    items.push(`Hay ${count(open, "propuesta pendiente de decidir o aplicar", "propuestas pendientes de decidir o aplicar")}.`);
+  }
   if (!quality) {
     items.push("QA todavía no tiene revisión.");
   } else {
@@ -137,6 +149,14 @@ function risks(latest, quality) {
     items.push("No hay riesgos registrados.");
   }
   return items;
+}
+
+function developmentPercent(proposals) {
+  if (proposals.length === 0) {
+    return 0;
+  }
+  const progressed = proposals.filter((item) => item.status === "APPROVED" || item.status === "APPLIED").length;
+  return Math.floor((progressed * 100) / proposals.length);
 }
 
 function count(value, singular, plural) {

@@ -1,4 +1,4 @@
-# Arquitectura — fase 4
+# Arquitectura — fase 5
 
 Monorepo con `backend` (Node.js 22, Express, ES Modules) y `frontend` (React, Vite, JavaScript, Bootstrap 5). MongoDB guarda los datos en la base `orquestador_agentes`. El backend usa Mongoose, clona con `isomorphic-git`, cifra con el módulo `crypto` (AES-256-GCM) y escribe el PDF con `pdfkit`. No usamos Docker ni SQL.
 
@@ -17,8 +17,9 @@ Cada funcionalidad vive en su carpeta, con rutas y servicio separados.
 | `chat` | Historial por proyecto y citas `archivo:1`. Colección `chat_messages`. |
 | `reports` | Informe calculado al consultarlo. Markdown y PDF con `pdfkit`. El historial reutiliza `scans`. |
 | `quality` | Auditoría por escaneo, sin el código fuente. Colección `quality_audits`. |
+| `developer` | Propuestas del agente Desarrollador sobre una rama aislada. Colección `change_proposals`. |
 
-`agents` y `tasks` se agregan en las fases siguientes.
+El resto de agentes y las tareas quedan para las fases siguientes.
 
 Los documentos usan el id asignado por la aplicación. El correo es único. `githubId` también, y el índice es disperso para permitir varias personas sin cuenta de GitHub. No hay transacciones de varios documentos: un MongoDB local en el puerto 27017 no es un replica set.
 
@@ -32,6 +33,7 @@ Los documentos usan el id asignado por la aplicación. El correo es único. `git
 | `scans` | Resumen del escaneo y rutas relativas. Sin el código fuente. |
 | `chat_messages` | Pregunta y respuesta por proyecto y agente. |
 | `quality_audits` | Puntuación y hallazgos ligados a un escaneo. Sin el código fuente. |
+| `change_proposals` | Título, descripción, hallazgo, archivo, parche, estado, rama de trabajo y metadatos de la decisión. Sin el código fuente. |
 | `audit_events` | Acción, actor y un detalle corto. |
 
 ## Sesión
@@ -73,7 +75,7 @@ Todas las rutas bajo `/api`, salvo las de CSRF, proveedores, login y logout, exi
 | `GET /login/oauth2/code/github` | Callback de GitHub. |
 | `GET /api/projects` | Lista los proyectos. |
 | `POST /api/projects` | Conecta un repositorio. |
-| `DELETE /api/projects/:id` | Borra el proyecto, sus escaneos, el chat y la auditoría. |
+| `DELETE /api/projects/:id` | Borra el proyecto, sus escaneos, el chat, la auditoría y las propuestas. |
 | `POST /api/projects/:id/scans` | Inicia un escaneo. |
 | `GET /api/projects/:id/scans` | Historial de escaneos. |
 | `GET /api/projects/:id/scans/latest` | Último escaneo. |
@@ -84,6 +86,10 @@ Todas las rutas bajo `/api`, salvo las de CSRF, proveedores, login y logout, exi
 | `GET /api/projects/:id/report` | Informe en JSON. |
 | `GET /api/projects/:id/report/markdown` | El mismo informe en Markdown. |
 | `GET /api/projects/:id/report/pdf` | El mismo informe en PDF. |
+| `GET /api/projects/:id/proposals` | Lista las propuestas del proyecto. |
+| `POST /api/projects/:id/proposals/generate` | Genera propuestas desde la última auditoría. `ADMIN` o `MEMBER`. |
+| `PATCH /api/projects/:id/proposals/:proposalId` | Aprueba o rechaza una propuesta. `ADMIN` o `MEMBER`. |
+| `POST /api/projects/:id/proposals/:proposalId/apply` | Aplica una propuesta aprobada en una rama distinta de `main` y de la rama base. |
 
 ## Pruebas
 
@@ -91,7 +97,9 @@ Backend y frontend usan Vitest. El backend arranca MongoDB en memoria con `mongo
 
 ## Avance
 
-El avance general es Análisis × 0,25 + Desarrollo × 0,50 + QA × 0,25. Análisis copia el porcentaje del último escaneo. Desarrollo vale 0. QA copia la puntuación de `quality_audits` del último escaneo completado: empieza en 100 y resta 15, 8 o 3 por hallazgo alto, medio o bajo. El escaneo persiste el resumen y las rutas relativas. Las métricas de calidad viven en `quality_audits`. El contenido de los archivos se descarta al borrar la carpeta temporal.
+El avance general es Análisis × 0,25 + Desarrollo × 0,50 + QA × 0,25. Análisis copia el porcentaje del último escaneo. Desarrollo es la proporción de propuestas `APPROVED` o `APPLIED` sobre el total generado, o 0 si todavía no hay propuestas. QA copia la puntuación de `quality_audits` del último escaneo completado: empieza en 100 y resta 15, 8 o 3 por hallazgo alto, medio o bajo. El escaneo persiste el resumen y las rutas relativas. Las métricas de calidad viven en `quality_audits`. El contenido de los archivos se descarta al borrar la carpeta temporal.
+
+El agente Desarrollador crea cada propuesta en una rama `fix/qa-…` o `agent/dev-…`. No hace commit ni push de `main` ni de la rama base del proyecto. Sin token, aplicar solo marca la propuesta como `APPLIED` con esa rama. Con token, clona en un directorio temporal, publica esa rama y borra el directorio en un `finally`.
 
 El Markdown y el PDF salen del mismo texto del informe. La descarga queda auditada como `REPORT_EXPORTED`, con el formato y sin el cuerpo del archivo.
 
