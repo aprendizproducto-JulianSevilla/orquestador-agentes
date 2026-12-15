@@ -15,11 +15,11 @@ import {
  * @param {{ project: object, scan: object, audit: object|null, readme: object|null }} input Scan context.
  * @returns {Array<{ agent: string, content: string, citations: object[] }>} Four agent messages.
  */
-export function buildAgentReport({ project, scan, audit, readme, duplicates = null }) {
+export function buildAgentReport({ project, scan, audit, readme, duplicates = null, nodeEvidence = null }) {
   const paths = scan.paths || [];
   const findings = audit?.findings || [];
   const criteria = criteriaFrom(readme);
-  const executive = auditCriteria({ project, scan, audit, readme });
+  const executive = auditCriteria({ project, scan, audit, readme, nodeEvidence });
   const dictamen = dictamenMarkdown({ project, executive, duplicates });
   return [
     { agent: "COORDINATOR", content: `${coordinatorText(project, scan, paths)}\n\n${dictamen}`, citations: cite(paths, paths, findings) },

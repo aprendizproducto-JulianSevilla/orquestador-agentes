@@ -13,9 +13,11 @@ const notes = new Map();
  * @param {string} scanId Scan that just measured the workspace.
  * @param {{ path: string, text: string }|null|undefined} readme README captured in memory.
  */
-export function keepScanNote(scanId, readme) {
-  if (readme?.text) {
-    notes.set(String(scanId), { readme });
+export function keepScanNote(scanId, source) {
+  const readme = source?.text ? source : source?.readme;
+  const node = source?.nodeEvidence || null;
+  if (readme?.text || node) {
+    notes.set(String(scanId), { readme: readme?.text ? readme : null, node });
   }
 }
 

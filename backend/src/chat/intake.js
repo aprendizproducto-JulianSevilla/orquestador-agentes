@@ -73,6 +73,7 @@ export function createChatIntake({ chat, scans }) {
         scan,
         audit: audit ? { score: audit.score, findings: audit.findings } : null,
         readme,
+        nodeEvidence: noted?.node || null,
         duplicates: peekDuplicateReport(scan._id),
       });
       const created = [];

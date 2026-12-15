@@ -103,6 +103,7 @@ async function executiveFor(content) {
     scan,
     audit: quality ? { score: quality.score, findings: quality.findings } : null,
     readme,
+    nodeEvidence: noted?.node || null,
   });
 }
 

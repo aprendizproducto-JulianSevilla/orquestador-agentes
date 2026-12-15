@@ -1,7 +1,9 @@
 /**
  * Locks the executive verdict, the H and C rows, and the PDF section labels.
+ * Section titles are not criteria. Node 22 follows the engine or the workflow.
  * Counts come from the fixture. A missing README does not invent criteria.
  * The PDF text is uncompressed so the section titles stay readable.
+ * An engine below 22 leaves that criterion unmet.
  */
 import { describe, expect, it } from "vitest";
 
@@ -22,8 +24,8 @@ describe("criteria auditor", () => {
       readme: { path: "README.md", text: "# Listo\n- El informe vive en README.md\n" },
     });
     expect(result.verdict).toBe("APROBADO/PASS");
-    expect(result.metrics).toEqual({ evaluated: 2, passed: 2, failed: 0 });
-    expect(result.criteriaTable[1]).toMatchObject({ id: "C2", criterion: "El informe vive en README.md", status: "cumple" });
+    expect(result.metrics).toEqual({ evaluated: 1, passed: 1, failed: 0 });
+    expect(result.criteriaTable[0]).toMatchObject({ id: "C1", criterion: "El informe vive en README.md", status: "cumple" });
     expect(result.findings).toEqual([]);
   });
 
@@ -42,16 +44,16 @@ describe("criteria auditor", () => {
       readme: { path: "README.md", text: "# Requisitos\n- El informe vive en README.md\n- La CI vive en .github/workflows/ci.yml\n" },
     });
     expect(result.verdict).toBe("REPROBADO/FAIL");
-    expect(result.criteriaTable.map((row) => row.status)).toEqual(["cumple", "cumple", "no cumple"]);
-    expect(result.criteriaTable[2].id).toBe("C3");
+    expect(result.criteriaTable.map((row) => row.status)).toEqual(["cumple", "no cumple"]);
+    expect(result.criteriaTable[1].id).toBe("C2");
     expect(result.findings[0]).toMatchObject({
       id: "H1",
       severity: "MEDIUM",
       location: "src/App.js:3",
       solution: "Añadir la pareja de prueba del archivo.",
     });
-    expect(result.metrics).toEqual({ evaluated: 4, passed: 2, failed: 2 });
-    expect(result.qaStatus.missing).toEqual(["src/App.js"]);
+    expect(result.metrics).toEqual({ evaluated: 3, passed: 1, failed: 2 });
+    expect(result.qaStatus.missing).toEqual([]);
     expect(result.qaStatus.existing).toEqual([]);
     expect(result.motivo).toContain("2 comprobación(es)");
   });
@@ -62,6 +64,33 @@ describe("criteria auditor", () => {
     expect(result.criteriaTable).toEqual([]);
     expect(result.metrics.failed).toBe(0);
     expect(result.motivo).toContain("no hay README.md");
+  });
+
+  it("drops section titles and marks Node 22 from the engine", () => {
+    const text = [
+      "# Orquestador de agentes",
+      "## Requisitos",
+      "- Node.js 22 o superior",
+      "## Arranque",
+      "- Backend, en el puerto 8080:",
+    ].join("\n");
+    const ready = auditCriteria({
+      project,
+      scan: { paths: ["package.json", ".github/workflows/ci.yml", "README.md"] },
+      audit: { findings: [] },
+      readme: { path: "README.md", text },
+      nodeEvidence: { engines: ">=22.0.0", workflow: "22" },
+    });
+    expect(ready.criteriaTable.map((row) => row.criterion)).toEqual(["Node.js 22 o superior"]);
+    expect(ready.criteriaTable[0]).toMatchObject({ id: "C1", status: "cumple" });
+    const older = auditCriteria({
+      project,
+      scan: { paths: ["package.json"] },
+      audit: { findings: [] },
+      readme: { path: "README.md", text: "- Node.js 22 o superior\n" },
+      nodeEvidence: { engines: ">=18" },
+    });
+    expect(older.criteriaTable[0].status).toBe("no cumple");
   });
 });
 

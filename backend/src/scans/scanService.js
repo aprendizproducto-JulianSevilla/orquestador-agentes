@@ -166,7 +166,7 @@ export function createScanService({ cipher, cloner, hub, quality }) {
         if (stopped(scanId) || !(await Scan.exists({ _id: scanId }))) {
           return;
         }
-        keepScanNote(scanId, walk.readme);
+        keepScanNote(scanId, walk);
         await rememberDuplicates(scanId, workspace);
         await quality.record(scan.projectId, scanId, walk.measurements);
         scan.status = "COMPLETED";

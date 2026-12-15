@@ -12,6 +12,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { isEnvironmentArtifact, noteNodeFile } from "../quality/auditScope.js";
 import { isExcludedDirectory, isExcludedFile } from "./exclusions.js";
 
 export const MAX_BYTES_PER_FILE = 1_048_576;
@@ -74,6 +75,7 @@ export async function scanWorkspace(root, onProgress) {
 
   const paths = [];
   const measurements = [];
+  const nodeEvidence = {};
   let readme = null;
   let read = 0;
   for (const file of files) {
@@ -88,8 +90,11 @@ export async function scanWorkspace(root, onProgress) {
       continue;
     }
     const relative = path.relative(root, file).split(path.sep).join("/");
+    noteNodeFile(relative, bytes, nodeEvidence);
     const measured = measureFile(relative, bytes);
-    measurements.push(measured);
+    if (!isEnvironmentArtifact(relative)) {
+      measurements.push(measured);
+    }
     if (relative === "README.md" || (readme == null && relative.endsWith("/README.md"))) {
       readme = { path: relative, text: Buffer.from(bytes).toString("utf8").slice(0, 12000) };
     }
@@ -101,7 +106,8 @@ export async function scanWorkspace(root, onProgress) {
   }
   paths.sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
   measurements.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
-  return { paths, filesRead: read, filesSkipped: skipped, measurements, readme };
+  const node = nodeEvidence.engines || nodeEvidence.workflow ? nodeEvidence : null;
+  return { paths, filesRead: read, filesSkipped: skipped, measurements, readme, nodeEvidence: node };
 }
 
 export function measureFile(filePath, bytes) {

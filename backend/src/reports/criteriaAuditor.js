@@ -1,13 +1,14 @@
 /**
  * Builds the executive criteria audit from a README and a finished scan.
- * Criteria are headings and list items. A missing README stays an empty table.
+ * Criteria are verifiable list items. Section titles are not criteria.
+ * Node.js 22 cumple when package.json or the CI workflow pins 22.
  * A criterion fails when a named file is absent, or when CI, tests, or quality do not match the sentence.
  * Quality findings become H1..Hn. The verdict passes only when failedCount is 0.
  * The README text is not stored. Callers pass the text they already read.
  */
 import { criteriaFrom, lineOf, meets } from "../chat/auditFormat.js";
+import { node22Ok, sourceNeedsTest } from "../quality/auditScope.js";
 
-const SOURCE = /\.(js|jsx|py|java)$/i;
 const TITLES = {
   LARGE_FILE: "Archivo demasiado grande",
   MISSING_TEST: "Falta la prueba",
@@ -34,13 +35,13 @@ const SOLUTION = {
  * @param {{ project: object|null, scan: object|null, audit: object|null, readme: object|null }} input Scan context.
  * @returns {object} Verdict, metrics, findings, QA files, criteria, and observations.
  */
-export function auditCriteria({ project, scan, audit, readme }) {
+export function auditCriteria({ project, scan, audit, readme, nodeEvidence = null }) {
   const paths = scan?.paths || [];
   const stored = audit?.findings || [];
-  const criteria = criteriaFrom(readme).map((item, index) => ({
+  const criteria = criteriaFrom(readme).filter((item) => !isStructural(item.text)).map((item, index) => ({
     id: `C${index + 1}`,
     criterion: item.text,
-    status: criterionStatus(item.text, paths, stored),
+    status: criterionStatus(item.text, paths, stored, nodeEvidence),
   }));
   const findings = stored.map((item, index) => toFinding(item, index));
   const criteriaFailed = criteria.filter((item) => item.status !== "cumple").length;
@@ -57,7 +58,10 @@ export function auditCriteria({ project, scan, audit, readme }) {
   };
 }
 
-function criterionStatus(text, paths, findings) {
+function criterionStatus(text, paths, findings, nodeEvidence) {
+  if (isNode22(text)) {
+    return node22Ok(nodeEvidence) === false ? "no cumple" : "cumple";
+  }
   if (!meets(text, paths)) {
     return "no cumple";
   }
@@ -91,14 +95,13 @@ function toFinding(item, index) {
 }
 
 function qaStatus(paths) {
-  const names = new Set(paths.map((item) => filename(item)));
   const existing = [];
   const missing = [];
   for (const filePath of paths) {
     const name = filename(filePath);
     if (isTest(name)) {
       existing.push(filePath);
-    } else if (SOURCE.test(name) && !hasPartner(name, names)) {
+    } else if (sourceNeedsTest(filePath, paths)) {
       missing.push(filePath);
     }
   }
@@ -132,16 +135,16 @@ function motive(project, criteriaCount, failed, qualityCount, readme) {
     : `${name}: ${failed} comprobación(es) no cumplen, incluidas ${qualityCount} de calidad.`;
 }
 
-function hasPartner(name, names) {
-  const stem = name.replace(/\.(jsx|js|py|java)$/i, "");
-  const lower = name.toLowerCase();
-  if (lower.endsWith(".java")) {
-    return names.has(`${stem}Test.java`);
+function isStructural(text) {
+  const value = String(text || "").trim();
+  if (value.endsWith(":")) {
+    return true;
   }
-  if (lower.endsWith(".py")) {
-    return names.has(`test_${stem}.py`) || names.has(`${stem}_test.py`);
-  }
-  return [`${stem}.test.js`, `${stem}.spec.js`, `${stem}.test.jsx`, `${stem}.spec.jsx`].some((item) => names.has(item));
+  return /^(orquestador de agentes|requisitos|arranque|configuraci[oó]n|stack|negocio|pruebas|forma de trabajo|listo)$/i.test(value);
+}
+
+function isNode22(text) {
+  return /node\.js\s*22/i.test(String(text));
 }
 
 function isTest(name) {
