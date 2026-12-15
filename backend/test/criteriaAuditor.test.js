@@ -4,6 +4,8 @@
  * Counts come from the fixture. A missing README does not invent criteria.
  * The PDF text is uncompressed so the section titles stay readable.
  * An engine below 22 leaves that criterion unmet.
+ * A stored row is kept only when the current scope still accepts it.
+ * Lockfiles, tests, and source modules named like secrets stay out of H1..Hn.
  */
 import { describe, expect, it } from "vitest";
 
@@ -11,6 +13,7 @@ function pdfWords(raw) {
   return [...raw.matchAll(/<([0-9A-Fa-f]+)>/g)].map((match) => Buffer.from(match[1], "hex").toString("latin1")).join("");
 }
 import { auditCriteria } from "../src/reports/criteriaAuditor.js";
+import { dictamenMarkdown } from "../src/reports/dictamen.js";
 import { writePdf } from "../src/reports/pdf.js";
 
 const project = { owner: "acme", name: "widget", branch: "main" };
@@ -35,7 +38,7 @@ describe("criteria auditor", () => {
       scan: { paths: ["README.md", "src/App.js"] },
       audit: {
         findings: [{
-          path: "src/App.js",
+          path: "src/userService.js",
           severity: "MEDIUM",
           kind: "MISSING_TEST",
           detail: "No hay una prueba automatizada correspondiente. Línea 3.",
@@ -49,7 +52,7 @@ describe("criteria auditor", () => {
     expect(result.findings[0]).toMatchObject({
       id: "H1",
       severity: "MEDIUM",
-      location: "src/App.js:3",
+      location: "src/userService.js:3",
       solution: "Añadir la pareja de prueba del archivo.",
     });
     expect(result.metrics).toEqual({ evaluated: 3, passed: 1, failed: 2 });
@@ -91,6 +94,44 @@ describe("criteria auditor", () => {
       nodeEvidence: { engines: ">=18" },
     });
     expect(older.criteriaTable[0].status).toBe("no cumple");
+  });
+
+  it("drops stored findings that the current scope rejects", () => {
+    const paths = [
+      "src/auth/passwords.js",
+      "package-lock.json",
+      "src/App.test.js",
+      "README.md",
+      "backend/src/users/routes.js",
+      "backend/src/users/userService.js",
+      "backend/test/api.test.js",
+      "credentials.json",
+    ];
+    const result = auditCriteria({
+      project,
+      scan: { paths },
+      audit: {
+        findings: [
+          { path: "src/auth/passwords.js", severity: "HIGH", kind: "EXPOSED_CONFIG", detail: "nombre" },
+          { path: "package-lock.json", severity: "MEDIUM", kind: "LARGE_FILE", detail: "grande" },
+          { path: "src/App.test.js", severity: "LOW", kind: "LOW_COMMENTS", detail: "pocos" },
+          { path: "README.md", severity: "LOW", kind: "TODOS", detail: "pendiente" },
+          { path: "backend/src/users/routes.js", severity: "MEDIUM", kind: "MISSING_TEST", detail: "falta" },
+          { path: "backend/src/users/userService.js", severity: "MEDIUM", kind: "MISSING_TEST", detail: "falta" },
+          { path: "credentials.json", severity: "HIGH", kind: "EXPOSED_CONFIG", detail: "nombre" },
+        ],
+      },
+      readme: { path: "README.md", text: "# Configuración\n- Node.js 22 o superior\n" },
+      nodeEvidence: { engines: ">=22" },
+    });
+    expect(result.findings.map((item) => item.path)).toEqual(["backend/src/users/userService.js", "credentials.json"]);
+    expect(result.criteriaTable.map((row) => row.criterion)).toEqual(["Node.js 22 o superior"]);
+    expect(result.criteriaTable[0].status).toBe("cumple");
+    const text = dictamenMarkdown({ project, executive: result, duplicates: null, paths });
+    expect(text).not.toContain("passwords.js");
+    expect(text).not.toContain("package-lock.json");
+    expect(text).toContain("userService.js");
+    expect(text).toContain("credentials.json");
   });
 });
 

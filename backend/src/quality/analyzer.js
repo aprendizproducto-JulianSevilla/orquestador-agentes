@@ -8,7 +8,7 @@
  * @param {Array<object>|null|undefined} measurements Files already measured by the scanner.
  * @returns {{ score: number, findings: object[] }} Score and findings.
  */
-import { isExposedConfig, skipsMarkerRule, skipsSizeRule, sourceNeedsTest } from "./auditScope.js";
+import { findingApplies, isExposedConfig, skipsMarkerRule, skipsSizeRule, sourceNeedsTest } from "./auditScope.js";
 
 const HIGH_PENALTY = 15;
 const MEDIUM_PENALTY = 8;
@@ -40,8 +40,9 @@ export function analyze(measurements) {
     }
   }
   findings.push(...duplicates(files));
-  findings.sort(byFinding);
-  return { score: score(findings), findings };
+  const kept = findings.filter((item) => findingApplies(item, paths));
+  kept.sort(byFinding);
+  return { score: score(kept), findings: kept };
 }
 
 function duplicates(files) {

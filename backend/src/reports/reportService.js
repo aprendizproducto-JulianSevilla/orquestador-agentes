@@ -13,6 +13,7 @@
 import { recordAudit } from "../audit/auditService.js";
 import { forbidden, projectNotFound } from "../errors.js";
 import { Project } from "../projects/projectModel.js";
+import { findingApplies } from "../quality/auditScope.js";
 import { QualityAudit } from "../quality/qualityService.js";
 import { Scan, toScan } from "../scans/scanModel.js";
 import { ChatMessage } from "../chat/chatService.js";
@@ -101,7 +102,7 @@ async function executiveFor(content) {
   return auditCriteria({
     project,
     scan,
-    audit: quality ? { score: quality.score, findings: quality.findings } : null,
+    audit: quality ? { score: quality.score, findings: quality.findings.filter((item) => findingApplies(item, scan?.paths || [])) } : null,
     readme,
     nodeEvidence: noted?.node || null,
   });
@@ -170,7 +171,7 @@ function risks(latest, quality) {
     items.push("No hay un escaneo completado, así que el chat no puede citar archivos.");
   }
   if (quality) {
-    for (const finding of quality.findings) {
+    for (const finding of quality.findings.filter((item) => findingApplies(item, latest?.paths || []))) {
       if (finding.severity === "HIGH") {
         items.push(`${finding.path}: ${finding.detail}`);
       }

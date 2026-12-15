@@ -5,6 +5,7 @@
  * Citations use a measured line when the finding names one, and line 1 otherwise.
  * The local folder and the clone are not stored. Only this derived report is written.
  */
+import { findingApplies } from "../quality/auditScope.js";
 import { auditCriteria } from "../reports/criteriaAuditor.js";
 import { dictamenMarkdown } from "../reports/dictamen.js";
 import {
@@ -17,10 +18,10 @@ import {
  */
 export function buildAgentReport({ project, scan, audit, readme, duplicates = null, nodeEvidence = null }) {
   const paths = scan.paths || [];
-  const findings = audit?.findings || [];
+  const findings = (audit?.findings || []).filter((item) => findingApplies(item, paths));
   const criteria = criteriaFrom(readme);
   const executive = auditCriteria({ project, scan, audit, readme, nodeEvidence });
-  const dictamen = dictamenMarkdown({ project, executive, duplicates });
+  const dictamen = dictamenMarkdown({ project, executive, duplicates, paths });
   return [
     { agent: "COORDINATOR", content: `${coordinatorText(project, scan, paths)}\n\n${dictamen}`, citations: cite(paths, paths, findings) },
     { agent: "ANALYST", content: analystText(criteria, findings, paths), citations: cite(paths, criteria.map((item) => item.file).concat(findings.map((item) => item.path)), findings) },

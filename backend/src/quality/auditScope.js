@@ -122,6 +122,27 @@ export function node22Ok(evidence) {
   return false;
 }
 
+const KIND_FROM_TITLE = {
+  "Archivo demasiado grande": "LARGE_FILE",
+  "Falta la prueba": "MISSING_TEST",
+  "Marcador pendiente": "TODOS",
+  "Pocos comentarios": "LOW_COMMENTS",
+  "Configuración expuesta": "EXPOSED_CONFIG",
+  "Contenido duplicado": "DUPLICATE",
+};
+
+/** Keeps a stored finding only when the current scope still accepts that path and kind. */
+export function findingApplies(finding, paths = []) {
+  const filePath = finding?.path || String(finding?.location || "").replace(/:\d+$/, "");
+  const kind = finding?.kind || KIND_FROM_TITLE[finding?.title] || "";
+  if (!filePath || !kind) return true;
+  if (kind === "EXPOSED_CONFIG") return isExposedConfig(filename(filePath));
+  if (kind === "MISSING_TEST") return sourceNeedsTest(filePath, paths);
+  if (kind === "TODOS" || kind === "LOW_COMMENTS") return !skipsMarkerRule(filePath);
+  if (kind === "LARGE_FILE" || kind === "DUPLICATE") return !skipsSizeRule(filePath);
+  return true;
+}
+
 function isCritical(name) {
   return CRITICAL.has(name) || /Service\.js$/i.test(name) || /Page\.jsx$/i.test(name);
 }

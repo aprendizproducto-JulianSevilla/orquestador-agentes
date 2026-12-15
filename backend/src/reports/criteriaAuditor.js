@@ -7,7 +7,7 @@
  * The README text is not stored. Callers pass the text they already read.
  */
 import { criteriaFrom, lineOf, meets } from "../chat/auditFormat.js";
-import { node22Ok, sourceNeedsTest } from "../quality/auditScope.js";
+import { findingApplies, node22Ok, sourceNeedsTest } from "../quality/auditScope.js";
 
 const TITLES = {
   LARGE_FILE: "Archivo demasiado grande",
@@ -37,7 +37,7 @@ const SOLUTION = {
  */
 export function auditCriteria({ project, scan, audit, readme, nodeEvidence = null }) {
   const paths = scan?.paths || [];
-  const stored = audit?.findings || [];
+  const stored = (audit?.findings || []).filter((item) => findingApplies(item, paths));
   const criteria = criteriaFrom(readme).filter((item) => !isStructural(item.text)).map((item, index) => ({
     id: `C${index + 1}`,
     criterion: item.text,
@@ -85,6 +85,8 @@ function hasWorkflow(paths) {
 function toFinding(item, index) {
   return {
     id: `H${index + 1}`,
+    path: item.path,
+    kind: item.kind,
     title: TITLES[item.kind] || item.kind,
     severity: item.severity,
     whatFailed: item.detail,

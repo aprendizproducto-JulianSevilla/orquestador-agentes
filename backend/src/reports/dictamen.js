@@ -2,9 +2,13 @@
  * Writes the single coordinator dictamen from measured criteria, findings, and duplicate blocks.
  * Status words stay cumple or incumple so the executive report can parse them.
  * A missing duplicate report is stated. No percentage is estimated.
+ * Each rendered finding is checked again with the current audit scope.
  */
-export function dictamenMarkdown({ project, executive, duplicates }) {
+import { findingApplies } from "../quality/auditScope.js";
+
+export function dictamenMarkdown({ project, executive, duplicates, paths = [] }) {
   const name = project ? `${project.owner}/${project.name}` : "el proyecto";
+  const findings = (executive.findings || []).filter((item) => findingApplies(item, paths));
   const failed = executive.metrics.failed > 0 || executive.verdict.startsWith("REPROBADO");
   const lines = [
     "## Informe ejecutivo",
@@ -15,11 +19,11 @@ export function dictamenMarkdown({ project, executive, duplicates }) {
     "",
     "### Fallos",
   ];
-  if (executive.findings.length === 0) {
+  if (findings.length === 0) {
     lines.push("Ninguno.");
   }
-  executive.findings.forEach((item) => {
-    lines.push(`#### ${item.id}. ${item.title} | ${severityLabel(item.severity)}`);
+  findings.forEach((item, index) => {
+    lines.push(`#### H${index + 1}. ${item.title} | ${severityLabel(item.severity)}`);
     lines.push(`Qué: ${item.whatFailed}`);
     lines.push(`Dónde: \`${item.location}\``);
     lines.push(`Impacto: ${item.impact}`);

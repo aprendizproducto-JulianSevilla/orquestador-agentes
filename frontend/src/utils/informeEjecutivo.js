@@ -3,6 +3,9 @@
  * The sections match the reference: metadata, failures, QA, requirements, and observations.
  * A missing verdict stays SIN VEREDICTO. Counts come from the dictamen text.
  * Failure cards use the reference questions. Requirements use Cumple or Incumple.
+ * Lockfiles, tests, docs, and source modules are not repeated from an old dictamen.
+ * Decorative README titles are left out of the requirements table.
+ * A service missing its test stays. A route covered by the domain does not.
  *
  * @param {{ messages?: object[], sessionId?: string|null, projectName?: string, now?: Date }} input Chat thread.
  * @returns {{ archivo: string, markdown: string }} Download name and Markdown.
@@ -28,9 +31,10 @@ export function construirReporte({ messages = [], sessionId = null, projectName 
   }
   const proyecto = projectName || proyectoDe(messages, dictamen);
   const veredicto = veredictoDe(dictamen);
-  const fallos = fallosDe(dictamen);
-  const requisitos = requisitosDe(dictamen);
-  const metricas = metricasDe(dictamen, requisitos);
+  const crudos = fallosDe(dictamen);
+  const fallos = crudos.filter(hallazgoVigente);
+  const requisitos = requisitosDe(dictamen).filter((row) => !esTitulo(row.descripcion));
+  const metricas = metricasDe(dictamen, requisitos, crudos.length - fallos.length);
   const pruebas = pruebasDe(dictamen);
   const observaciones = listaDe(dictamen);
   const fallosTexto = fallos.length === 0
@@ -103,10 +107,10 @@ function veredictoDe(texto) {
   return "SIN VEREDICTO";
 }
 
-function metricasDe(texto, requisitos) {
+function metricasDe(texto, requisitos, omitidos = 0) {
   const numeros = (linea(texto, "Criterios").match(/\d+/g) || []).map(Number);
   if (numeros.length >= 3) {
-    return { total: numeros[0], cumplen: numeros[1], fallan: numeros[2] };
+    return { total: Math.max(0, numeros[0] - omitidos), cumplen: numeros[1], fallan: Math.max(0, numeros[2] - omitidos) };
   }
   const fallan = requisitos.filter((row) => !row.cumple).length;
   return { total: requisitos.length, cumplen: requisitos.length - fallan, fallan };
@@ -170,6 +174,51 @@ function linea(texto, etiqueta) {
 function campo(cuerpo, nombre) {
   const found = cuerpo.match(new RegExp(`^${nombre}:\\s*([\\s\\S]*?)(?=\\n(?:Qué|Dónde|Impacto|Solución):|$)`, "im"));
   return found?.[1]?.replace(/\s+/g, " ").trim() || "No indicado en el dictamen.";
+}
+
+function hallazgoVigente(fallo) {
+  const ruta = String(fallo.donde || "").replace(/`/g, "").replace(/:\d+$/, "");
+  const nombre = ruta.split("/").pop() || ruta;
+  const titulo = fallo.titulo || "";
+  if (esArtefacto(ruta, nombre)) {
+    return false;
+  }
+  if (/pocos comentarios|marcador pendiente/i.test(titulo) && (esPrueba(nombre) || esDoc(ruta))) {
+    return false;
+  }
+  if (/configuraci[oó]n expuesta/i.test(titulo) && /\.(jsx?|tsx?|mjs|cjs)$/i.test(nombre)) {
+    return false;
+  }
+  if (/falta la prueba/i.test(titulo) && !esCritico(nombre)) {
+    return false;
+  }
+  return true;
+}
+
+function esArtefacto(ruta, nombre) {
+  const lower = nombre.toLowerCase();
+  if (["package-lock.json", "yarn.lock", "pnpm-lock.yaml", "vite-env.d.ts", "main.jsx", "main.tsx"].includes(lower)) {
+    return true;
+  }
+  return /\.config\.(js|ts)$/i.test(lower) || /(^|\/)(test|__tests__)\//i.test(ruta);
+}
+
+function esPrueba(nombre) {
+  return /\.(test|spec)\./i.test(nombre);
+}
+
+function esDoc(ruta) {
+  const lower = ruta.toLowerCase();
+  return lower.endsWith("readme.md") || lower.includes("/docs/") || lower.startsWith("docs/") || lower.includes(".cursor/rules/");
+}
+
+function esCritico(nombre) {
+  return /Service\.js$/i.test(nombre) || /Page\.jsx$/i.test(nombre) || ["analyzer.js", "scanner.js", "criteriaAuditor.js", "duplicatesAnalyzer.js"].includes(nombre);
+}
+
+function esTitulo(texto) {
+  const value = String(texto || "").trim();
+  return value.endsWith(":") || /^(orquestador de agentes|requisitos|arranque|configuraci[oó]n)$/i.test(value);
 }
 
 function slug(nombre) {
