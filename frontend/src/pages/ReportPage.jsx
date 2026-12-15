@@ -75,7 +75,7 @@ export function ReportPage() {
             {canManage && confirmId !== project.id ? <button type="button" className="btn btn-outline-charcoal" onClick={() => setConfirmId(project.id)}>Eliminar</button> : null}
             {confirmId === project.id ? (
               <div>
-                <p>¿Quitar proyecto del orquestador?</p>
+                <p>¿Quitar proyecto del orquestador? También se borran los escaneos, el historial del chat y la auditoría de calidad.</p>
                 <button type="button" className="btn btn-charcoal" onClick={() => remove.mutate(project.id)}>Sí, quitar</button>
                 <button type="button" className="btn btn-outline-charcoal" onClick={() => setConfirmId(null)}>Cancelar</button>
               </div>

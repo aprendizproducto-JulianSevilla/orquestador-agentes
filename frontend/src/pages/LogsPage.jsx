@@ -41,25 +41,31 @@ export function LogsPage() {
     <>
       <h1>Registros y métricas</h1>
       <div className="log-filters">
-        {AGENTS.map(([value, label]) => (
-          <button type="button" key={value} className={agent === value ? "btn btn-charcoal" : "btn btn-outline-charcoal"} onClick={() => setAgent(value)}>
-            {label}
-          </button>
-        ))}
-        <label className="visually-hidden" htmlFor="log-search">Buscar en los registros</label>
-        <input id="log-search" placeholder="Buscar en los registros" value={q} onChange={(event) => setQ(event.target.value)} />
-        {LEVELS.map(([value, label]) => (
-          <button type="button" key={value} className={level === value ? "btn btn-charcoal" : "btn btn-outline-charcoal"} onClick={() => setLevel(value)}>
-            {label}
-          </button>
-        ))}
+        <div className="log-agent-filters">
+          {AGENTS.map(([value, label]) => (
+            <button type="button" key={value} className={agent === value ? "btn btn-charcoal" : "btn btn-outline-charcoal"} onClick={() => setAgent(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="log-level-row">
+          <label className="visually-hidden" htmlFor="log-search">Buscar en los registros</label>
+          <input id="log-search" placeholder="Buscar en los registros" value={q} onChange={(event) => setQ(event.target.value)} />
+          <div className="log-level-group">
+            {LEVELS.map(([value, label]) => (
+              <button type="button" key={value} className={level === value ? "btn btn-charcoal" : "btn btn-outline-charcoal"} onClick={() => setLevel(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       {log.isError ? <p role="alert">{log.error.message}</p> : null}
       <div className="log-layout">
         <section className="surface-card" aria-labelledby="live-events">
           <h2 id="live-events">Eventos en vivo</h2>
           {(log.data?.events || []).length === 0 ? <p>Todavía no hay registros.</p> : null}
-          <ul className="activity-list">
+          <ul className="log-events">
             {(log.data?.events || []).map((event) => (
               <li key={event.id}>
                 <time dateTime={event.at}>{relativeTime(event.at)}</time>
@@ -75,7 +81,7 @@ export function LogsPage() {
           {AGENTS.filter(([value]) => value !== "TODOS").map(([value, label]) => (
             <div key={value}>
               <p>{label}</p>
-              <div className="meter" aria-hidden="true">
+              <div className={`meter meter-${value.toLowerCase()}`} aria-hidden="true">
                 <span style={{ width: `${(times[value] / maxMinutes) * 100}%` }} />
               </div>
               <p>{times[value]} min</p>

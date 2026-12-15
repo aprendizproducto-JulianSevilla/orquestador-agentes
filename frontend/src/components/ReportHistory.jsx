@@ -1,5 +1,5 @@
 /**
- * Earlier scans as a line of completion percents and a short table.
+ * Earlier scans as a line of files read and a short table.
  * The letter and the point delta are omitted when that scan has no stored score.
  *
  * @param {{ scans: object[], branch: string, grade: string }} props History rows.
@@ -12,7 +12,7 @@ const STATUS = { RUNNING: "En curso", COMPLETED: "Listo", FAILED: "Falló" };
 export function ReportHistory({ scans, branch, grade }) {
   const points = [...scans].reverse().map((scan) => ({
     label: label(scan.startedAt),
-    percent: scan.percent,
+    filesRead: Number.isFinite(scan.filesRead) ? scan.filesRead : 0,
   }));
 
   return (
@@ -27,7 +27,7 @@ export function ReportHistory({ scans, branch, grade }) {
               <XAxis dataKey="label" />
               <YAxis allowDecimals={false} />
               <Tooltip />
-              <Line type="monotone" dataKey="percent" name="Avance" stroke="#111827" />
+              <Line type="monotone" dataKey="filesRead" name="Archivos leídos" stroke="#0072CE" />
             </LineChart>
           </ResponsiveContainer>
         </div>

@@ -1,8 +1,8 @@
 /**
  * Builds the progress report from the latest scan, the quality score, and the proposals.
  * Analysis weighs 25, development weighs 50, and QA weighs 25.
- * Development is the share of proposals that are approved or applied.
- * With no proposals the development percent is 0.
+ * Development stays at 0 in this phase, as the report contract requires.
+ * Proposals still feed the pending list. They do not move the percent.
  * downloadReport returns Markdown or PDF and records REPORT_EXPORTED.
  * @param {string} projectId Project the report belongs to.
  * @returns {Promise<object>} Areas, percents, done, pending, risks, and scan history.
@@ -17,6 +17,8 @@ import { QualityAudit } from "../quality/qualityService.js";
 import { Scan, toScan } from "../scans/scanModel.js";
 import { ChatMessage } from "../chat/chatService.js";
 import { ChangeProposal } from "../developer/changeProposalModel.js";
+import { peekScanNote, readLocalReadme } from "../scans/scanNotes.js";
+import { auditCriteria } from "./criteriaAuditor.js";
 import { markdown } from "./markdown.js";
 import { writePdf } from "./pdf.js";
 
@@ -51,7 +53,7 @@ export async function buildReport(projectId) {
   const quality = await QualityAudit.findOne({ projectId }).sort({ createdAt: -1 });
   const qa = quality ? quality.score : 0;
   const proposals = await ChangeProposal.find({ projectId });
-  const development = developmentPercent(proposals);
+  const development = 0;
   const overall = Math.floor((analysis * ANALYSIS_WEIGHT + development * DEVELOPMENT_WEIGHT + qa * QA_WEIGHT) / 100);
   const history = scans.map((scan) => toScan(scan, { summary: true }));
   return {
@@ -72,20 +74,36 @@ export async function buildReport(projectId) {
   };
 }
 
-export async function downloadReport(user, projectId, format, ipAddress) {
+export async function downloadReport(user, projectId, format, ipAddress, sessionId = null) {
   if (!user) {
     throw forbidden();
   }
   const content = await buildReport(projectId);
   const extension = format === "pdf" ? ".pdf" : ".md";
   const filename = `informe-${content.owner}-${content.name}${extension}`;
-  const body = format === "pdf" ? await writePdf(content) : Buffer.from(markdown(content), "utf8");
+  const body = format === "pdf"
+    ? await writePdf({ report: content, executive: await executiveFor(content), sessionId, generatedAt: new Date() })
+    : Buffer.from(markdown(content), "utf8");
   await recordAudit(user.id, "REPORT_EXPORTED", "report", projectId, `format=${format}`, ipAddress);
   return {
     filename,
     mediaType: format === "pdf" ? "application/pdf" : "text/markdown;charset=UTF-8",
     body,
   };
+}
+
+async function executiveFor(content) {
+  const project = await Project.findById(content.projectId);
+  const scan = await Scan.findOne({ projectId: content.projectId, status: "COMPLETED" }).sort({ startedAt: -1 });
+  const quality = await QualityAudit.findOne({ projectId: content.projectId }).sort({ createdAt: -1 });
+  const noted = scan ? peekScanNote(scan._id) : null;
+  const readme = noted?.readme || await readLocalReadme(project?.repositoryUrl);
+  return auditCriteria({
+    project,
+    scan,
+    audit: quality ? { score: quality.score, findings: quality.findings } : null,
+    readme,
+  });
 }
 
 async function done(project, latest, quality, proposals) {
@@ -161,14 +179,6 @@ function risks(latest, quality) {
     items.push("No hay riesgos registrados.");
   }
   return items;
-}
-
-function developmentPercent(proposals) {
-  if (proposals.length === 0) {
-    return 0;
-  }
-  const progressed = proposals.filter((item) => item.status === "APPROVED" || item.status === "APPLIED").length;
-  return Math.floor((progressed * 100) / proposals.length);
 }
 
 function count(value, singular, plural) {

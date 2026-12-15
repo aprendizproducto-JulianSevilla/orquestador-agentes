@@ -24,6 +24,10 @@ const LABELS = {
   PROPOSAL_APPLIED: "Propuesta aplicada",
   REPORT_EXPORTED: "Informe exportado",
   CHAT_MESSAGE: "Mensaje en el chat",
+  CHAT_CLEARED: "Chat limpiado",
+  SESSION_CREATED: "Sesión de chat creada",
+  SESSION_RENAMED: "Sesión de chat renombrada",
+  SESSION_DELETED: "Sesión de chat eliminada",
   LOGIN_SUCCESS: "Inicio de sesión",
   LOGIN_FAILURE: "Inicio de sesión rechazado",
   LOGIN_DENIED: "Inicio de sesión denegado",
@@ -43,7 +47,7 @@ const LABELS = {
   AGENT_CONFIG_UPDATED: "Configuración de agentes actualizada",
 };
 
-const CHAT_AGENT = { ANALYST: "ANALISTA", DEVELOPER: "DESARROLLADOR", QA: "QA" };
+const CHAT_AGENT = { ANALYST: "ANALISTA", COORDINATOR: "COORDINADOR", DEVELOPER: "DESARROLLADOR", QA: "QA" };
 
 export function labelFor(action) {
   return LABELS[action] || action;

@@ -1,10 +1,12 @@
 /**
  * Builds the Express application and mounts the API routers.
  * Session cookies, CSRF checks, and problem+json errors are installed here.
+ * Production trusts the Render proxy and allows the configured frontend origin.
  * Tests pass stand-ins for the Git cloner, the branch publisher, and the clock.
  * @param {object} [options] Optional cloner, publisher, and config overrides.
  * @returns {import('express').Express} The application ready to listen or to be tested.
  */
+import cors from "cors";
 import express from "express";
 import { config as loadConfig } from "./config.js";
 import { connectDb } from "./db.js";
@@ -23,7 +25,10 @@ import { scanRouter } from "./scans/routes.js";
 import { createQualityService } from "./quality/qualityService.js";
 import { qualityRouter } from "./quality/routes.js";
 import { createChatService } from "./chat/chatService.js";
+import { createChatIntake } from "./chat/intake.js";
+import { intakeRouter } from "./chat/intakeRoutes.js";
 import { chatRouter } from "./chat/routes.js";
+import { sessionRouter } from "./chat/sessionRoutes.js";
 import { reportRouter } from "./reports/routes.js";
 import { createDeveloperService } from "./developer/developerService.js";
 import { proposalRouter } from "./developer/routes.js";
@@ -48,6 +53,7 @@ export function createApp(options = {}) {
     quality,
   });
   const chat = createChatService({ llm: options.llm });
+  const intake = createChatIntake({ chat, scans });
   const developer = createDeveloperService({ cipher, publisher: options.publisher });
   const tasks = createTaskService({ developer });
   const projects = createProjectService({ scans, chat, proposals: developer, tasks, cipher });
@@ -56,7 +62,13 @@ export function createApp(options = {}) {
 
   const app = express();
   app.disable("x-powered-by");
-  app.set("trust proxy", 1);
+  if (settings.nodeEnv === "production") {
+    app.set("trust proxy", 1);
+  }
+  app.use(cors({
+    origin: settings.frontendUrl || "http://localhost:5173",
+    credentials: true,
+  }));
   app.use(sessionMiddleware());
   app.use(express.json({ limit: "32kb" }));
   app.use("/api/auth", authRouter({ github }));
@@ -64,7 +76,9 @@ export function createApp(options = {}) {
   app.use("/login/oauth2", github.callbackRouter);
   app.use("/api/projects/:projectId/scans", scanRouter(scans));
   app.use("/api/projects/:projectId/quality", qualityRouter(quality));
-  app.use("/api/projects/:projectId/chat", chatRouter(chat));
+  app.use("/api/chat", intakeRouter(intake));
+  app.use("/api/projects/:projectId/chat", chatRouter(chat, intake));
+  app.use("/api/projects/:projectId/sessions", sessionRouter());
   app.use("/api/projects/:projectId/report", reportRouter());
   app.use("/api/projects/:projectId/proposals", proposalRouter(developer));
   app.use("/api/projects", projectRouter(projects));

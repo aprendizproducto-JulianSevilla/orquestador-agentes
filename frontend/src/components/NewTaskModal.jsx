@@ -47,16 +47,18 @@ export function NewTaskModal({ project, onClose, onCreated }) {
         <textarea id="task-goal" value={description} onChange={(event) => setDescription(event.target.value)} required />
         <label htmlFor="task-project">Proyecto</label>
         <input id="task-project" value={project ? `${project.owner}/${project.name}` : "Sin proyecto"} readOnly />
-        <fieldset>
+        <fieldset className="agent-choices">
           <legend>Agentes que participan</legend>
-          {ROLES.map((role) => (
-            <label key={role}>
-              <input type="checkbox" checked={agents.includes(role)} onChange={() => toggle(role)} />
-              {AGENT_LABELS[role]}
-            </label>
-          ))}
+          <div className="choice-row">
+            {ROLES.map((role) => (
+              <label key={role}>
+                <input type="checkbox" checked={agents.includes(role)} onChange={() => toggle(role)} />
+                {AGENT_LABELS[role]}
+              </label>
+            ))}
+          </div>
         </fieldset>
-        <label>
+        <label className="approve-choice">
           <input type="checkbox" checked={requireApproval} onChange={(event) => setRequireApproval(event.target.checked)} />
           Pedir mi aprobación antes de aplicar cambios
         </label>

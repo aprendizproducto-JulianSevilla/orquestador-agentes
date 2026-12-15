@@ -1,6 +1,7 @@
 /**
  * Lists, creates, and moves pipeline tasks for the active project.
  * Listing also links change proposals that do not have a task yet.
+ * With no project, or when that link step cannot run, the board is empty and still succeeds.
  * Approve and reject update a linked proposal when it is still pending.
  * Nothing here pushes a branch. Applying a change stays on the proposal flow.
  * A reader may look. Creating and moving a task requires a member or an administrator.
@@ -26,13 +27,26 @@ const EMPTY_SUMMARY = { files: 0, additions: 0, deletions: 0, qaPassed: 0, qaTot
 export function createTaskService({ developer }) {
   return {
     async list() {
-      const project = await activeProject();
-      if (!project) {
+      try {
+        const project = await activeProject();
+        if (!project) {
+          return { project: null, tasks: [] };
+        }
+        try {
+          await syncProposalTasks(project._id, project.branch);
+        } catch (error) {
+          if (error instanceof HttpError) {
+            throw error;
+          }
+        }
+        const stored = await Task.find({ projectId: project._id }).sort({ createdAt: 1 });
+        return { project: publicProject(project), tasks: stored.map(toTask) };
+      } catch (error) {
+        if (error instanceof HttpError) {
+          throw error;
+        }
         return { project: null, tasks: [] };
       }
-      await syncProposalTasks(project._id, project.branch);
-      const tasks = await Task.find({ projectId: project._id }).sort({ createdAt: 1 });
-      return { project: publicProject(project), tasks: tasks.map(toTask) };
     },
 
     async create(user, body, ipAddress) {

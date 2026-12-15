@@ -4,7 +4,7 @@
  * @param {string} projectId Project id.
  * @returns {Promise<object>} Report JSON or a blob download.
  */
-import { api } from "./http.js";
+import { api, apiCredentials, apiUrl } from "./http.js";
 
 export function getReport(projectId) {
   return api(`/api/projects/${projectId}/report`);
@@ -15,8 +15,8 @@ export function listScanHistory(projectId) {
 }
 
 export async function downloadReport(projectId, format) {
-  const response = await fetch(`/api/projects/${projectId}/report/${format}`, {
-    credentials: "same-origin",
+  const response = await fetch(apiUrl(`/api/projects/${projectId}/report/${format}`), {
+    credentials: apiCredentials(),
     headers: { Accept: format === "pdf" ? "application/pdf" : "text/markdown" },
   });
   if (!response.ok) {

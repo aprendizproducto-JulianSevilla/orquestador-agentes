@@ -36,9 +36,6 @@ describe("LoginPage", () => {
       if (url === "/api/auth/me") {
         return json({ detail: "Inicia sesión para continuar.", code: "unauthenticated" }, 401);
       }
-      if (url === "/api/auth/providers") {
-        return json({ github: false });
-      }
       throw new Error(`Unexpected request ${url}`);
     }));
 
@@ -50,17 +47,16 @@ describe("LoginPage", () => {
     expect(screen.getByRole("button", { name: "¿Olvidaste tu contraseña?" })).toBeDisabled();
     expect(screen.getByText("Pide acceso a un administrador.")).toBeInTheDocument();
     expect(screen.getByText("Solo pueden entrar personas invitadas. Pide acceso a un administrador.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Continuar con GitHub" })).toBeDisabled();
-    expect(screen.getByText("GitHub no está configurado en este entorno.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Entrar" })).toHaveClass("btn-charcoal");
+    expect(screen.queryByRole("button", { name: "Continuar con GitHub" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Continuar con GitHub" })).not.toBeInTheDocument();
+    expect(screen.queryByText("o con tu correo")).not.toBeInTheDocument();
   });
 
   it("shows the server message when the password is rejected", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url, options = {}) => {
       if (url === "/api/auth/me") {
         return json({ detail: "Inicia sesión para continuar." }, 401);
-      }
-      if (url === "/api/auth/providers") {
-        return json({ github: true });
       }
       if (url === "/api/auth/csrf") {
         document.cookie = "XSRF-TOKEN=test-token";
@@ -94,9 +90,6 @@ describe("LoginPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Correo o contraseña incorrectos, o la cuenta no está activa.",
     );
-    expect(screen.getByRole("link", { name: "Continuar con GitHub" })).toHaveAttribute(
-      "href",
-      "/oauth2/authorization/github",
-    );
+    expect(screen.queryByRole("link", { name: "Continuar con GitHub" })).not.toBeInTheDocument();
   });
 });

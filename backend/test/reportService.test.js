@@ -83,8 +83,8 @@ describe("report service", () => {
     await ChangeProposal.create({ ...proposal, _id: crypto.randomUUID(), kind: "LOW_COMMENTS", path: "src/Other.js", status: "PENDING" });
 
     const report = await buildReport(projectId);
-    expect(report.overallPercent).toBe(70);
-    expect(report.areas.map((area) => area.percent)).toEqual([100, 50, 80]);
+    expect(report.overallPercent).toBe(45);
+    expect(report.areas.map((area) => area.percent)).toEqual([100, 0, 80]);
     expect(report.pending).toContain("Hay 2 propuestas pendientes de decidir o aplicar.");
     expect(report.risks).toContain("No hay riesgos registrados.");
   });

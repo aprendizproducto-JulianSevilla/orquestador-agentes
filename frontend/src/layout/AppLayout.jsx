@@ -1,25 +1,25 @@
 /**
  * Shell with a fixed sidebar and a scrolling content column.
- * The navigation links depend on the session, and the user block stays at the bottom.
+ * The menu is Chat, Informe, Calidad, Duplicados, Registros, and Usuarios for an administrator.
+ * The active item uses the corporate navy. The user block stays at the bottom.
  * @returns {import('react').JSX.Element} The layout around the active page.
  */
 import { NavLink, Outlet } from "react-router-dom";
-import { roleLabel } from "../auth/roles.js";
+import { canManageProjects, roleLabel } from "../auth/roles.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
 
 const LINKS = [
-  { to: "/", label: "Panel", end: true },
-  { to: "/pipeline", label: "Pipeline" },
-  { to: "/agentes", label: "Agentes" },
-  { to: "/registros", label: "Registros" },
   { to: "/chat", label: "Chat" },
   { to: "/informe", label: "Informe" },
   { to: "/calidad", label: "Calidad" },
-  { to: "/usuarios", label: "Usuarios" },
+  { to: "/duplicados", label: "Duplicados" },
+  { to: "/registros", label: "Registros" },
+  { to: "/usuarios", label: "Usuarios", admin: true },
 ];
 
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const links = LINKS.filter((link) => !link.admin || canManageProjects(user.role));
 
   return (
     <div className="app-shell">
@@ -30,9 +30,9 @@ export function AppLayout() {
         <p className="brand">Orquestador</p>
         <nav aria-label="Secciones">
           <ul>
-            {LINKS.map((link) => (
+            {links.map((link) => (
               <li key={link.to}>
-                <NavLink className="py-2" to={link.to} end={link.end}>
+                <NavLink className="py-2" to={link.to}>
                   {link.label}
                 </NavLink>
               </li>

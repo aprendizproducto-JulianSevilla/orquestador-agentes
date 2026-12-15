@@ -3,14 +3,27 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import App from "../App.jsx";
+import { AuthProvider, useAuth } from "../auth/AuthProvider.jsx";
+import { AgentsPage } from "./AgentsPage.jsx";
+
+function SignedIn({ children }) {
+  const { user, loading } = useAuth();
+  if (loading || !user) {
+    return null;
+  }
+  return children;
+}
 
 function renderApp() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/agentes"]}>
-        <App />
+      <MemoryRouter>
+        <AuthProvider>
+          <SignedIn>
+            <AgentsPage />
+          </SignedIn>
+        </AuthProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   );

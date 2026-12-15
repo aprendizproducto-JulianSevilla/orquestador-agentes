@@ -91,7 +91,7 @@ afterEach(() => {
 });
 
 describe("ProposalsPage", () => {
-  it("sends /desarrollo to the pipeline", async () => {
+  it("sends /desarrollo to chat", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url) => {
       if (url === "/api/auth/me") {
         return json(session("ADMIN"));
@@ -99,15 +99,12 @@ describe("ProposalsPage", () => {
       if (url === "/api/projects") {
         return json([]);
       }
-      if (url === "/api/tasks") {
-        return json({ project: null, tasks: [] });
-      }
       throw new Error(`Unexpected ${url}`);
     }));
 
     renderApp();
 
-    expect(await screen.findByRole("heading", { name: "Pipeline" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Chat" })).toBeInTheDocument();
   });
 
   it("shows an empty state when no project is connected", async () => {

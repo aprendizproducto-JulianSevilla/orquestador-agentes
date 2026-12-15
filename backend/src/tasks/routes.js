@@ -14,7 +14,11 @@ export function taskRouter(tasks) {
   const router = Router();
 
   router.get("/", asyncHandler(async (req, res) => {
-    sendJson(res, 200, await tasks.list());
+    const board = await tasks.list();
+    sendJson(res, 200, {
+      project: board?.project ?? null,
+      tasks: Array.isArray(board?.tasks) ? board.tasks : [],
+    });
   }));
 
   router.post("/", asyncHandler(async (req, res) => {

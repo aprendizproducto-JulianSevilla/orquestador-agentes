@@ -1,6 +1,7 @@
 /**
  * Clones one GitHub branch with isomorphic-git into a directory the caller provides.
- * The caller deletes that directory. This module does not store the files.
+ * When the repository field is an existing local folder, that folder is copied instead.
+ * The caller deletes the destination. The local source folder is not removed.
  * Authentication uses the token as x-access-token when the project has one.
  * @param {{ directory: string, repositoryUrl: string, branch: string, token: string|null }} input Clone request.
  * @returns {Promise<void>} Resolves when the branch is checked out.
@@ -9,8 +10,17 @@ import fs from "node:fs";
 import git from "isomorphic-git";
 import http from "isomorphic-git/http/node";
 import { CloneFailedError } from "../errors.js";
+import { copyLocalWorkspace, isLocalDirectory } from "./localReader.js";
 
 export async function cloneRepository({ directory, repositoryUrl, branch, token }) {
+  if (await isLocalDirectory(repositoryUrl)) {
+    try {
+      await copyLocalWorkspace(repositoryUrl, directory);
+      return;
+    } catch {
+      throw new CloneFailedError("clone_failed");
+    }
+  }
   try {
     await git.clone({
       fs,

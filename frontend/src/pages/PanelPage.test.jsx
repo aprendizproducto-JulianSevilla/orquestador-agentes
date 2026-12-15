@@ -1,21 +1,56 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AuthProvider, useAuth } from "../auth/AuthProvider.jsx";
 import App from "../App.jsx";
+import { PanelPage } from "./PanelPage.jsx";
 
-function renderApp() {
+function SignedIn({ children }) {
+  const { user, loading } = useAuth();
+  if (loading || !user) {
+    return null;
+  }
+  return children;
+}
+
+function renderApp(path = "/") {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/"]}>
+      <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>
     </QueryClientProvider>,
   );
+}
+
+function renderPanel() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <AuthProvider>
+          <SignedIn>
+            <PanelPage />
+          </SignedIn>
+        </AuthProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+function session(role) {
+  return { id: "u1", email: "ada@example.com", displayName: "Ada", role, sessionId: "ses_abc" };
+}
+
+function linkNames() {
+  return within(screen.getByRole("navigation", { name: "Secciones" })).getAllByRole("link").map((link) => link.textContent);
 }
 
 function json(body, status = 200) {
@@ -42,26 +77,63 @@ afterEach(() => {
 });
 
 describe("PanelPage", () => {
-  it("shows an empty state when no project is connected", async () => {
+  it("opens chat from the home path and shows the five sections to an administrator", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url) => {
       if (url === "/api/auth/me") {
-        return json({ id: "u1", email: "ada@example.com", displayName: "Ada", role: "ADMIN" });
+        return json(session("ADMIN"));
       }
-      if (url === "/api/panel") {
-        return json(emptyPanel);
+      if (url === "/api/projects") {
+        return json([]);
       }
       throw new Error(`Unexpected ${url}`);
     }));
 
-    renderApp();
+    renderApp("/");
 
-    expect(await screen.findByRole("heading", { name: "Proyecto activo" })).toBeInTheDocument();
-    expect(await screen.findByText("Todavía no hay proyectos conectados.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Nueva ejecución" })).toBeDisabled();
-    expect(screen.getByText("Todavía no hay actividad.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Pipeline" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Chat" })).toBeInTheDocument();
+    expect(linkNames()).toEqual(["Chat", "Informe", "Calidad", "Duplicados", "Registros", "Usuarios"]);
+    expect(screen.queryByRole("link", { name: "Panel" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Pipeline" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Agentes" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Proyectos" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Desarrollo" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeInTheDocument();
+  });
+
+  it("hides Usuarios from a member", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      if (url === "/api/auth/me") {
+        return json(session("MEMBER"));
+      }
+      if (url === "/api/projects") {
+        return json([]);
+      }
+      throw new Error(`Unexpected ${url}`);
+    }));
+
+    renderApp("/chat");
+
+    expect(await screen.findByRole("heading", { name: "Chat" })).toBeInTheDocument();
+    expect(linkNames()).toEqual(["Chat", "Informe", "Calidad", "Duplicados", "Registros"]);
+    expect(screen.queryByRole("link", { name: "Usuarios" })).not.toBeInTheDocument();
+  });
+
+  it("sends the retired work paths to chat", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      if (url === "/api/auth/me") {
+        return json(session("ADMIN"));
+      }
+      if (url === "/api/projects") {
+        return json([]);
+      }
+      throw new Error(`Unexpected ${url}`);
+    }));
+
+    for (const path of ["/panel", "/pipeline", "/agentes", "/desarrollo"]) {
+      const view = renderApp(path);
+      expect(await screen.findByRole("heading", { name: "Chat" })).toBeInTheDocument();
+      view.unmount();
+    }
   });
 
   it("shows the newest project, the agent row, and a recent event", async () => {
@@ -88,7 +160,7 @@ describe("PanelPage", () => {
       throw new Error(`Unexpected ${url}`);
     }));
 
-    renderApp();
+    renderPanel();
 
     expect(await screen.findByText("acme/widget")).toBeInTheDocument();
     expect(screen.getByText("Rama main")).toBeInTheDocument();
@@ -122,7 +194,7 @@ describe("PanelPage", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    renderApp();
+    renderPanel();
     await screen.findByText("acme/widget");
     await userEvent.click(screen.getByRole("button", { name: "Nueva ejecución" }));
 

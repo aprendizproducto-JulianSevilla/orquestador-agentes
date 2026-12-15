@@ -4,7 +4,7 @@
  * @param {string} projectId Project id.
  * @returns {Promise<object>} The resource returned by the API.
  */
-import { ApiError, api } from "./http.js";
+import { ApiError, api, apiCredentials, apiUrl } from "./http.js";
 
 export function listProjects() {
   return api("/api/projects");
@@ -34,7 +34,10 @@ export async function latestScan(projectId) {
 }
 
 export function openScanEvents(projectId, scanId, handlers) {
-  const source = new EventSource(`/api/projects/${projectId}/scans/${scanId}/events`);
+  const source = new EventSource(
+    apiUrl(`/api/projects/${projectId}/scans/${scanId}/events`),
+    apiCredentials() === "include" ? { withCredentials: true } : undefined,
+  );
   let closed = false;
   const finish = (handler, event) => {
     if (closed) {

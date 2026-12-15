@@ -27,7 +27,9 @@ export function authRouter({ github }) {
   });
 
   router.get("/me", (req, res) => {
-    sendJson(res, 200, toCurrentUser(req.user));
+    const profile = toCurrentUser(req.user);
+    const raw = req.session?._id;
+    sendJson(res, 200, raw ? { ...profile, sessionId: `ses_${raw}` } : profile);
   });
 
   router.post("/login", asyncHandler(async (req, res) => {

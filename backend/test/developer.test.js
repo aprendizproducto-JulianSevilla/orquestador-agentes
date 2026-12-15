@@ -221,9 +221,9 @@ describe("developer proposals", () => {
     expect(report.status).toBe(200);
     expect(report.body.areas.map((area) => area.id)).toEqual(["ANALYSIS", "DEVELOPMENT", "QA"]);
     expect(report.body.areas[0]).toMatchObject({ weightPercent: 25, percent: 0 });
-    expect(report.body.areas[1]).toMatchObject({ label: "Desarrollo", weightPercent: 50, percent: 50 });
+    expect(report.body.areas[1]).toMatchObject({ label: "Desarrollo", weightPercent: 50, percent: 0 });
     expect(report.body.areas[2]).toMatchObject({ weightPercent: 25, percent: 70 });
-    expect(report.body.overallPercent).toBe(42);
+    expect(report.body.overallPercent).toBe(17);
     expect(report.body.pending).toContain("Hay 3 propuestas pendientes de decidir o aplicar.");
     expect(report.body.pending).not.toContain("El desarrollo todavía no tiene tareas.");
     expect(report.body.done).toContain("1 propuesta aplicada en una rama segura.");

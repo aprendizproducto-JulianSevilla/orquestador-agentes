@@ -4,8 +4,9 @@
  * Citations are kept when the path was part of that scan and the line is 1.
  * The user message and the assistant reply are stored as separate documents.
  * @param {{ llm?: { complete: Function } }} [options] Model adapter. Tests pass their own.
- * @returns {object} list, post, discardProject, and countByAgent.
+ * @returns {object} list, post, clearHistory, discardProject, and countByAgent.
  * post records CHAT_MESSAGE and returns the assistant message.
+ * clearHistory removes the thread for a writer and records CHAT_CLEARED.
  * discardProject removes every message when the project is deleted.
  * The history sent to the model is limited to the latest messages.
  * Validation rejects an unknown agent and a message that is empty or too long.
@@ -16,8 +17,10 @@ import { recordAudit } from "../audit/auditService.js";
 import { chatNotReady, forbidden, projectNotFound, validationError } from "../errors.js";
 import { canUseChat } from "../users/authorization.js";
 import { Project } from "../projects/projectModel.js";
+import { QualityAudit } from "../quality/qualityService.js";
 import { Scan } from "../scans/scanModel.js";
 import { complete as mockComplete } from "./mockLlm.js";
+import { ChatSession, requireSession, sessionNotFound, touchSession } from "./chatSessionModel.js";
 
 const citationSchema = new mongoose.Schema(
   {
@@ -31,8 +34,9 @@ const chatSchema = new mongoose.Schema(
   {
     _id: { type: String, required: true },
     projectId: { type: String, required: true, index: true },
+    sessionId: { type: String, required: true, index: true },
     role: { type: String, required: true, enum: ["USER", "ASSISTANT"] },
-    agent: { type: String, required: true, enum: ["ANALYST", "DEVELOPER", "QA"] },
+    agent: { type: String, required: true, enum: ["ANALYST", "COORDINATOR", "DEVELOPER", "QA"] },
     content: { type: String, required: true },
     citations: { type: [citationSchema], default: [] },
     authorId: { type: String },
@@ -43,7 +47,7 @@ const chatSchema = new mongoose.Schema(
 
 export const ChatMessage = mongoose.models.ChatMessage || mongoose.model("ChatMessage", chatSchema);
 
-const AGENTS = new Set(["ANALYST", "DEVELOPER", "QA"]);
+const AGENTS = new Set(["ANALYST", "COORDINATOR", "DEVELOPER", "QA"]);
 const HISTORY_LIMIT = 10;
 
 export function createChatService({ llm = { complete: mockComplete } } = {}) {
@@ -62,18 +66,24 @@ export function createChatService({ llm = { complete: mockComplete } } = {}) {
       if (errors.length > 0) {
         throw validationError(errors);
       }
-      if (!(await Project.exists({ _id: projectId }))) {
+      const project = await Project.findById(projectId);
+      if (!project) {
         throw projectNotFound();
+      }
+      const session = await requireSession(project, user.id, body.sessionId);
+      if (!session) {
+        throw sessionNotFound();
       }
       const scan = await Scan.findOne({ projectId, status: "COMPLETED" }).sort({ startedAt: -1 });
       if (!scan) {
         throw chatNotReady();
       }
-      const prior = await ChatMessage.find({ projectId }).sort({ createdAt: 1 });
+      const prior = await ChatMessage.find({ projectId, sessionId: session._id }).sort({ createdAt: 1 });
       const now = new Date();
       await ChatMessage.create({
         _id: crypto.randomUUID(),
         projectId,
+        sessionId: session._id,
         role: "USER",
         agent: body.agent,
         content: body.message.trim(),
@@ -81,27 +91,56 @@ export function createChatService({ llm = { complete: mockComplete } } = {}) {
         authorId: user.id,
         createdAt: now,
       });
+      const audit = await QualityAudit.findOne({ projectId }).sort({ createdAt: -1 });
       const reply = await llm.complete({
         agent: body.agent,
         message: body.message.trim(),
         paths: scan.paths ?? [],
         history: recentHistory(prior),
+        score: typeof audit?.score === "number" ? audit.score : undefined,
       });
       const assistant = await ChatMessage.create({
         _id: crypto.randomUUID(),
         projectId,
+        sessionId: session._id,
         role: "ASSISTANT",
         agent: body.agent,
         content: reply.content,
         citations: acceptedCitations(scan.paths ?? [], reply.citations),
         createdAt: new Date(now.getTime() + 1),
       });
+      await touchSession(session._id);
       await recordAudit(user.id, "CHAT_MESSAGE", "chat", projectId, `agent=${body.agent}`, ipAddress);
       return toMessage(assistant);
     },
 
+    /**
+     * Deletes every message. The project and its scans stay.
+     * @param {object} user Signed-in member or administrator.
+     * @param {string} projectId Project whose thread is cleared.
+     * @param {string|null} ipAddress Client address stored on the audit event.
+     * @returns {Promise<void>} Resolves after the messages are gone.
+     */
+    async clearHistory(user, projectId, ipAddress, sessionId) {
+      requireWriter(user);
+      if (!(await Project.exists({ _id: projectId }))) {
+        throw projectNotFound();
+      }
+      const scoped = typeof sessionId === "string" ? sessionId.trim() : "";
+      if (scoped) {
+        if (!(await ChatSession.exists({ _id: scoped, projectId }))) {
+          throw sessionNotFound();
+        }
+        await ChatMessage.deleteMany({ projectId, sessionId: scoped });
+      } else {
+        await ChatMessage.deleteMany({ projectId });
+      }
+      await recordAudit(user.id, "CHAT_CLEARED", "chat", projectId, scoped || "messages", ipAddress);
+    },
+
     async discardProject(projectId) {
       await ChatMessage.deleteMany({ projectId });
+      await ChatSession.deleteMany({ projectId });
     },
 
     async countByAgent(projectId, agent) {
@@ -110,10 +149,11 @@ export function createChatService({ llm = { complete: mockComplete } } = {}) {
   };
 }
 
-function toMessage(message) {
+export function toMessage(message) {
   return {
     id: message._id,
     projectId: message.projectId,
+    sessionId: message.sessionId,
     role: message.role,
     agent: message.agent,
     content: message.content,

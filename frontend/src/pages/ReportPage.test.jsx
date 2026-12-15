@@ -180,7 +180,7 @@ describe("ReportPage", () => {
     renderApp();
 
     await user.click(await screen.findByRole("button", { name: "Eliminar" }));
-    expect(screen.getByText("¿Quitar proyecto del orquestador?")).toBeInTheDocument();
+    expect(screen.getByText("¿Quitar proyecto del orquestador? También se borran los escaneos, el historial del chat y la auditoría de calidad.")).toBeInTheDocument();
     expect(vi.mocked(fetch).mock.calls.some((call) => call[1]?.method === "DELETE")).toBe(false);
 
     await user.click(screen.getByRole("button", { name: "Sí, quitar" }));

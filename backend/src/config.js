@@ -2,7 +2,9 @@
  * Loads .env and returns the settings the server and the tests share.
  * The token key, the admin seed, and the GitHub OAuth client come from the environment.
  * A missing file falls back to .env.example so local startup still has names for the variables.
- * @returns {object} Port, MongoDB URI, admin seed, GitHub client, and token key.
+ * FRONTEND_URL is the browser origin allowed by CORS. It defaults to the local Vite server.
+ * NODE_ENV selects the cookie flags: production uses SameSite=None and Secure.
+ * @returns {object} Port, MongoDB URI, admin seed, GitHub client, token key, and cookie flags.
  */
 import dotenv from "dotenv";
 import fs from "node:fs";
@@ -28,6 +30,11 @@ export function loadEnv() {
   }
 }
 
+function normalizeOrigin(value) {
+  const raw = value == null || String(value).trim() === "" ? "http://localhost:5173" : String(value).trim();
+  return raw.replace(/\/+$/, "");
+}
+
 function blankToNull(value) {
   if (value == null) {
     return null;
@@ -39,8 +46,15 @@ function blankToNull(value) {
 export function config() {
   loadEnv();
   const port = Number(process.env.PORT || 8080);
+  const nodeEnv = process.env.NODE_ENV || "development";
+  const production = nodeEnv === "production";
   return {
     port: Number.isInteger(port) && port > 0 ? port : 8080,
+    nodeEnv,
+    frontendUrl: normalizeOrigin(process.env.FRONTEND_URL),
+    cookies: production
+      ? { sameSite: "none", secure: true }
+      : { sameSite: "lax", secure: false },
     mongoUri: process.env.MONGODB_URI || "mongodb://localhost:27017/orquestador_agentes",
     admin: {
       email: process.env.APP_ADMIN_EMAIL || "",

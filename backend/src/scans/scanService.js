@@ -7,12 +7,7 @@
  * File contents are measured and then discarded. MongoDB stores paths and counts.
  * @param {object} deps Cipher, cloner, progress hub, and quality service.
  * @returns {object} start, latest, history, events, discardProject, and markInterrupted.
- * start returns the running scan immediately and finishes the work on a later turn.
- * latest and history fail when the project does not exist.
- * discardProject cancels a running scan and deletes its documents.
- * markInterrupted fails scans that were still running when the process stopped.
  * A project token is opened only for the clone and is not written to the scan.
- * Progress percents move from cloning to reading and end at 100 when the audit is stored.
  * The quality record uses the measurements and not the file bytes.
  */
 import crypto from "node:crypto";
@@ -20,12 +15,14 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { recordAudit } from "../audit/auditService.js";
-import { CloneFailedError, TokenKeyMissingError, TokenUnreadableError, forbidden, projectNotFound, scanInProgress, scanNotFound } from "../errors.js";
-import { canManageProjects } from "../users/authorization.js";
+import { projectNotFound, scanInProgress, scanNotFound } from "../errors.js";
 import { Project } from "../projects/projectModel.js";
 import { Scan, toScan } from "./scanModel.js";
+import { failureCode, openToken, percentFor, requireManager } from "./scanLimits.js";
+import { rememberDuplicates } from "../quality/duplicatesAnalyzer.js";
+import { keepScanNote } from "./scanNotes.js";
+// Duplicate blocks stay in memory for the dictamen. The source bytes are not stored.
 import { scanWorkspace } from "./scanner.js";
-
 export function createScanService({ cipher, cloner, hub, quality }) {
   const cancelled = new Set();
   let tail = Promise.resolve();
@@ -145,7 +142,7 @@ export function createScanService({ cipher, cloner, hub, quality }) {
       if (stopped(scanId)) {
         return;
       }
-      const token = await openToken(project);
+      const token = await openToken(cipher, project);
       await cloner({
         directory: workspace,
         repositoryUrl: project.repositoryUrl,
@@ -169,6 +166,8 @@ export function createScanService({ cipher, cloner, hub, quality }) {
         if (stopped(scanId) || !(await Scan.exists({ _id: scanId }))) {
           return;
         }
+        keepScanNote(scanId, walk.readme);
+        await rememberDuplicates(scanId, workspace);
         await quality.record(scan.projectId, scanId, walk.measurements);
         scan.status = "COMPLETED";
         scan.percent = 100;
@@ -183,16 +182,7 @@ export function createScanService({ cipher, cloner, hub, quality }) {
         await recordAudit(scan.createdBy, "SCAN_COMPLETED", "scan", scanId, `files=${walk.filesRead}`, null);
       });
     } catch (error) {
-      if (error instanceof CloneFailedError) {
-        await fail(scanId, error.code);
-      } else if (error instanceof TokenUnreadableError) {
-        await fail(scanId, "token_unreadable");
-      } else if (error instanceof TokenKeyMissingError) {
-        await fail(scanId, "token_key_missing");
-      } else {
-        console.warn(`Scan ${scanId} failed (${error?.name || "Error"})`);
-        await fail(scanId, "scan_failed");
-      }
+      await fail(scanId, failureCode(error));
     } finally {
       if (workspace) {
         await fs.rm(workspace, { recursive: true, force: true });
@@ -212,13 +202,6 @@ export function createScanService({ cipher, cloner, hub, quality }) {
       }
       return scan;
     });
-  }
-
-  async function openToken(project) {
-    if (!project.tokenCiphertext) {
-      return null;
-    }
-    return cipher.open(project._id, project.tokenIv, project.tokenCiphertext);
   }
 
   async function publish(scan, percent, filesRead, filesSkipped, stage) {
@@ -262,20 +245,4 @@ export function createScanService({ cipher, cloner, hub, quality }) {
   }
 
   return { start, latest, history, events, discardProject, markInterrupted };
-}
-
-function percentFor(filesRead, total, stage) {
-  if (stage === "counting") {
-    return 12;
-  }
-  if (total <= 0) {
-    return 90;
-  }
-  return Math.min(95, 15 + Math.floor((75 * filesRead) / total));
-}
-
-function requireManager(user) {
-  if (!user || !canManageProjects(user.role)) {
-    throw forbidden();
-  }
 }

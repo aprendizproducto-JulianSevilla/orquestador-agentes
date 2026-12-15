@@ -83,14 +83,36 @@ export function toTask(task) {
     handoffs: (task.handoffs || []).map((item) => ({
       agent: item.agent,
       summary: item.summary,
-      timestamp: item.timestamp.toISOString(),
+      timestamp: iso(item.timestamp),
     })),
     artifacts: task.artifacts || [],
-    changesSummary: task.changesSummary,
+    changesSummary: plainSummary(task.changesSummary),
     paused: task.paused,
     createdBy: task.createdBy,
     createdByName: task.createdByName,
-    createdAt: task.createdAt.toISOString(),
-    updatedAt: task.updatedAt.toISOString(),
+    createdAt: iso(task.createdAt),
+    updatedAt: iso(task.updatedAt),
   };
+}
+
+function plainSummary(summary) {
+  return {
+    files: numberOrZero(summary?.files),
+    additions: numberOrZero(summary?.additions),
+    deletions: numberOrZero(summary?.deletions),
+    qaPassed: numberOrZero(summary?.qaPassed),
+    qaTotal: numberOrZero(summary?.qaTotal),
+  };
+}
+
+function numberOrZero(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function iso(value) {
+  const date = value instanceof Date ? value : new Date(value || 0);
+  if (Number.isNaN(date.getTime())) {
+    return new Date(0).toISOString();
+  }
+  return date.toISOString();
 }

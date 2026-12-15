@@ -28,7 +28,8 @@ export function reportRouter() {
 }
 
 async function sendFile(req, res, format) {
-  const download = await downloadReport(req.user, req.params.projectId, format, clientAddress(req));
+  const sessionId = req.session?._id ? `ses_${req.session._id}` : null;
+  const download = await downloadReport(req.user, req.params.projectId, format, clientAddress(req), sessionId);
   res.status(200);
   res.set("Content-Type", download.mediaType);
   res.set("Content-Disposition", `attachment; filename="${download.filename.replaceAll('"', "")}"`);

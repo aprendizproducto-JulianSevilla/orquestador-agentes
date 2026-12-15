@@ -14,6 +14,7 @@
  */
 import crypto from "node:crypto";
 import mongoose from "mongoose";
+import { config as loadConfig } from "../config.js";
 import { csrfRejected, instancePath, sendProblem, unauthenticated } from "../errors.js";
 import { User } from "../users/userModel.js";
 
@@ -100,14 +101,14 @@ export async function discardSession(req, res) {
   }
   req.session = null;
   req.user = null;
-  res.clearCookie(SESSION_COOKIE, { path: "/", httpOnly: true, sameSite: "lax" });
+  res.clearCookie(SESSION_COOKIE, { ...cookieBase(), httpOnly: true });
 }
 
 export function ensureCsrfCookie(req, res) {
   const existing = readCookie(req, CSRF_COOKIE);
   const token = existing || crypto.randomBytes(32).toString("base64url");
   if (!existing) {
-    res.cookie(CSRF_COOKIE, token, { httpOnly: false, sameSite: "lax", path: "/" });
+    res.cookie(CSRF_COOKIE, token, { ...cookieBase(), httpOnly: false });
   }
   return token;
 }
@@ -200,11 +201,15 @@ function readCookie(req, name) {
 
 function setSessionCookie(res, id) {
   res.cookie(SESSION_COOKIE, id, {
+    ...cookieBase(),
     httpOnly: true,
-    sameSite: "lax",
-    path: "/",
     maxAge: EIGHT_HOURS_MS,
   });
+}
+
+function cookieBase() {
+  const { sameSite, secure } = loadConfig().cookies;
+  return { path: "/", sameSite, secure };
 }
 
 function expiry() {

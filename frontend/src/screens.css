@@ -1,9 +1,9 @@
 /*
  * Layout for the panel, the user screen, and the shared action buttons.
- * Cards use the warm surface color. Primary actions are charcoal and secondary actions are white.
- * Agent badges keep a pastel background so Analista, Desarrollador, and QA stay distinct.
+ * Cards use the institutional gray surface. Primary actions are navy and secondary actions are white.
+ * Agent badges keep a blue pastel so Coordinador, Dev, and QA stay distinct.
  * The user screen is two columns on a wide viewport and one column on a narrow one.
- * KPI values stay large. The progress meter is a thin charcoal bar.
+ * KPI values stay large. The progress meter is a thin accent bar.
  * Form fields in the invitation stretch to the width of the card.
  * Relative activity times sit on the right of each event.
  * A person row keeps the name, the role selector, the status, and Quitar on one line.
@@ -15,19 +15,24 @@
 .btn-charcoal,
 .btn-primary,
 .btn-dark {
-  background-color: #111827;
-  border: 1px solid #111827;
+  background-color: var(--brand-primary);
+  border: 1px solid var(--brand-primary);
   color: #ffffff;
 }
 
 .btn-charcoal:hover,
 .btn-primary:hover,
-.btn-dark:hover,
+.btn-dark:hover {
+  background-color: var(--brand-primary-hover);
+  border-color: var(--brand-primary-hover);
+  color: #ffffff;
+}
+
 .btn-charcoal:disabled,
 .btn-primary:disabled,
 .btn-dark:disabled {
-  background-color: #111827;
-  border-color: #111827;
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
   color: #ffffff;
   opacity: 1;
 }
@@ -36,16 +41,16 @@
 .btn-outline-secondary,
 .btn-outline-dark {
   background-color: #ffffff;
-  border: 1px solid #d1d5db;
-  color: #111827;
+  border: 1px solid var(--brand-accent);
+  color: var(--brand-accent);
 }
 
 .btn-outline-charcoal:hover,
 .btn-outline-secondary:hover,
 .btn-outline-dark:hover {
-  background-color: #ffffff;
-  border-color: #d1d5db;
-  color: #111827;
+  background-color: var(--brand-accent-soft);
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
 }
 
 .page-header {
@@ -53,20 +58,19 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
-.surface-card + .surface-card,
 .kpi-row,
 .agent-row,
 .users-layout {
-  margin-top: 1rem;
+  margin-top: 1.25rem;
 }
 
 .kpi-row,
 .agent-row {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .kpi-row {
@@ -79,7 +83,7 @@
 
 .kpi-label,
 .agent-meta {
-  color: #6b7280;
+  color: var(--text-muted);
   margin-bottom: 0.25rem;
 }
 
@@ -97,24 +101,28 @@
   font-weight: 600;
 }
 
-.badge-analyst {
-  background: #dbeafe;
-  color: #1e40af;
+.badge-analyst,
+.badge-coordinator {
+  background: #E6F2FB;
+  color: #003366;
+  border: 1px solid #B3D7F5;
 }
 
 .badge-developer {
-  background: #ffedd5;
-  color: #9a3412;
+  background: #EEF2FF;
+  color: #1D4ED8;
+  border: 1px solid #C7D2FE;
 }
 
 .badge-qa {
-  background: #f3e8ff;
-  color: #6b21a8;
+  background: #E0F2FE;
+  color: #0369A1;
+  border: 1px solid #BAE6FD;
 }
 
 .meter {
   height: 8px;
-  background: #e5e7eb;
+  background: var(--border-subtle);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -122,7 +130,7 @@
 .meter > span {
   display: block;
   height: 100%;
-  background: #111827;
+  background: var(--brand-accent);
 }
 
 .activity-list,
@@ -139,19 +147,19 @@
   gap: 1rem;
   align-items: center;
   padding: 0.75rem 0;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .users-layout {
   display: grid;
   grid-template-columns: 2fr 3fr;
-  gap: 1rem;
+  gap: 1.25rem;
   align-items: start;
 }
 
 .users-side {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .users-side form label,
@@ -166,7 +174,7 @@
 .users-side form input,
 .users-side form select,
 .people-list select {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   background: #ffffff;
   padding: 0.45rem 0.7rem;

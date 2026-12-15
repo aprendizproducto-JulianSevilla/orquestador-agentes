@@ -33,6 +33,29 @@ function service() {
 }
 
 describe("task service", () => {
+  it("returns no tasks when nothing is connected yet", async () => {
+    const board = await service().list();
+    expect(board).toEqual({ project: null, tasks: [] });
+    expect(JSON.stringify(board)).toBe('{"project":null,"tasks":[]}');
+  });
+
+  it("returns an empty task list when the project has no proposals", async () => {
+    const now = new Date();
+    await Project.create({
+      _id: "p1",
+      owner: "acme",
+      name: "widget",
+      repositoryUrl: "https://github.com/acme/widget",
+      branch: "main",
+      createdBy: admin.id,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const board = await service().list();
+    expect(board.project).toMatchObject({ owner: "acme", name: "widget" });
+    expect(board.tasks).toEqual([]);
+  });
+
   it("links a proposal and approves it without publishing the branch", async () => {
     const now = new Date();
     await Project.create({

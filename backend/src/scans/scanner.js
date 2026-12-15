@@ -74,6 +74,7 @@ export async function scanWorkspace(root, onProgress) {
 
   const paths = [];
   const measurements = [];
+  let readme = null;
   let read = 0;
   for (const file of files) {
     let bytes;
@@ -87,7 +88,11 @@ export async function scanWorkspace(root, onProgress) {
       continue;
     }
     const relative = path.relative(root, file).split(path.sep).join("/");
-    measurements.push(measureFile(relative, bytes));
+    const measured = measureFile(relative, bytes);
+    measurements.push(measured);
+    if (relative === "README.md" || (readme == null && relative.endsWith("/README.md"))) {
+      readme = { path: relative, text: Buffer.from(bytes).toString("utf8").slice(0, 12000) };
+    }
     read += 1;
     paths.push(relative);
     if (onProgress) {
@@ -96,13 +101,14 @@ export async function scanWorkspace(root, onProgress) {
   }
   paths.sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
   measurements.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
-  return { paths, filesRead: read, filesSkipped: skipped, measurements };
+  return { paths, filesRead: read, filesSkipped: skipped, measurements, readme };
 }
 
 export function measureFile(filePath, bytes) {
   const buffer = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes);
   let comments = 0;
   let todos = 0;
+  const markerLines = [];
   if (buffer.length > 0) {
     const text = buffer.toString("utf8").replaceAll("\r\n", "\n").replaceAll("\r", "\n");
     const lines = text.split("\n");
@@ -113,6 +119,7 @@ export function measureFile(filePath, bytes) {
       }
       if (MARKER_PATTERN.test(lines[index])) {
         todos += 1;
+        markerLines.push(index + 1);
       }
     }
   }
@@ -121,6 +128,7 @@ export function measureFile(filePath, bytes) {
     lineCount: lineCount(buffer),
     commentLineCount: comments,
     todoLineCount: todos,
+    markerLines,
     byteLength: buffer.length,
     contentHash: crypto.createHash("sha256").update(buffer).digest("hex"),
   };

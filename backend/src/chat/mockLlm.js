@@ -11,10 +11,10 @@ const LINE = 1;
 export function complete(request) {
   const chosen = selectPaths(request.paths, request.message);
   if (chosen.length === 0) {
-    return { content: emptyReply(request.agent, request.history), citations: [] };
+    return { content: emptyReply(request), citations: [] };
   }
   const citations = chosen.map((filePath) => ({ path: filePath, line: LINE }));
-  return { content: reply(request.agent, request.message, citations, request.history), citations };
+  return { content: reply(request, citations), citations };
 }
 
 export function selectPaths(paths, message) {
@@ -42,36 +42,46 @@ function tokens(message) {
   return words;
 }
 
-function reply(agent, message, citations, history) {
-  const quoted = shorten(message);
+function reply(request, citations) {
+  const quoted = shorten(request.message);
   const cited = citations.map((citation) => `${citation.path}:${citation.line}`).join(", ");
+  const agent = request.agent;
   let text;
   if (agent === "ANALYST") {
     text = `Como analista, sobre «${quoted}», revisaría ${cited}.`;
+  } else if (agent === "COORDINATOR") {
+    text = `Como coordinador, consulto a Dev y a QA sobre «${quoted}». Revisaría ${cited}.${scoreNote(request.score)}`;
   } else if (agent === "DEVELOPER") {
     text = `Como desarrollador, «${quoted}» se puede mirar en ${cited}. No escribo en main.`;
   } else {
     text = `Como QA, el caso de «${quoted}» parte de ${cited}.`;
   }
-  if (history && history.length > 0) {
+  if (request.history && request.history.length > 0) {
     return `${text} Sigo la conversación anterior.`;
   }
   return text;
 }
 
-function emptyReply(agent, history) {
+function emptyReply(request) {
+  const agent = request.agent;
   let text;
   if (agent === "ANALYST") {
     text = "Como analista, no hay archivos leídos en el escaneo, así que no puedo citar código.";
+  } else if (agent === "COORDINATOR") {
+    text = `Como coordinador, consulto a Dev y a QA, pero no hay archivos leídos en el escaneo.${scoreNote(request.score)}`;
   } else if (agent === "DEVELOPER") {
     text = "Como desarrollador, no hay archivos leídos en el escaneo, así que no puedo citar código. No escribo en main.";
   } else {
     text = "Como QA, no hay archivos leídos en el escaneo, así que no puedo citar código.";
   }
-  if (history && history.length > 0) {
+  if (request.history && request.history.length > 0) {
     return `${text} Sigo la conversación anterior.`;
   }
   return text;
+}
+
+function scoreNote(score) {
+  return typeof score === "number" ? ` QA registró ${score} de 100.` : "";
 }
 
 function shorten(message) {

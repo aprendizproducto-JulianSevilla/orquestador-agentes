@@ -16,6 +16,9 @@ import { User } from "../src/users/userModel.js";
 export function testConfig(overrides = {}) {
   return {
     port: 0,
+    nodeEnv: process.env.NODE_ENV || "test",
+    frontendUrl: "http://localhost:5173",
+    cookies: { sameSite: "lax", secure: false },
     mongoUri: "mongodb://127.0.0.1/unused",
     admin: { email: "", password: "", displayName: "Administrador" },
     github: { clientId: null, clientSecret: null },

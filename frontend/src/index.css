@@ -2,28 +2,37 @@
  * Global styles for the orchestrator shell.
  * The page is a viewport-height grid: a fixed sidebar and a scrolling main column.
  * The sidebar keeps the product name, the navigation, and the signed-in user.
- * Links use inline padding here so the vertical padding from the layout still applies.
  * The skip link sits off screen until it receives keyboard focus.
  * Focus rings stay visible on buttons, links, and form fields.
  * Proposal diffs use a monospace block so a patch can be read without horizontal collapse.
  * On a narrow viewport the sidebar stops being a full-height column and stacks above the content.
  * Empty states and alerts keep the same text color as the rest of the page.
+ * The palette is the institutional blue, white, and neutral gray of Certicámara.
  * These rules sit after Bootstrap so the shell measurements win where both apply.
  */
 :root {
-  color: #111827;
-  background: #ffffff;
+  --brand-primary: #003366;
+  --brand-primary-hover: #002244;
+  --brand-accent: #0072CE;
+  --brand-accent-soft: #E6F2FB;
+  --bg-page: #FFFFFF;
+  --bg-surface: #F4F6F9;
+  --border-subtle: #D8E0E8;
+  --text-main: #1E293B;
+  --text-muted: #52606D;
+  color: var(--text-main);
+  background: var(--bg-page);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: #ffffff;
-  color: #111827;
+  background: var(--bg-page);
+  color: var(--text-main);
 }
 
 :focus-visible {
-  outline: 3px solid #111827;
+  outline: 3px solid var(--brand-accent);
   outline-offset: 2px;
 }
 
@@ -31,8 +40,8 @@ body {
   position: absolute;
   left: 1rem;
   top: -3rem;
-  background: #ffffff;
-  color: #111827;
+  background: var(--bg-page);
+  color: var(--text-main);
   padding: 0.5rem 0.75rem;
   z-index: 2;
 }
@@ -51,8 +60,8 @@ body {
 
 .login-card {
   width: min(100%, 28rem);
-  background: #f9f8f6;
-  border: 1px solid #e5e7eb;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 2rem;
 }
@@ -60,6 +69,12 @@ body {
 .login-card h1 {
   font-size: 1.75rem;
   margin-bottom: 0.25rem;
+  color: var(--brand-primary);
+}
+
+.login-card .form-control:focus {
+  border-color: var(--brand-accent);
+  box-shadow: 0 0 0 3px var(--brand-accent-soft);
 }
 
 .login-lead,
@@ -67,7 +82,7 @@ body {
 .login-invite,
 .login-help,
 .login-status {
-  color: #4b5563;
+  color: var(--text-muted);
 }
 
 .login-divider {
@@ -81,7 +96,7 @@ body {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #111827;
+  color: var(--brand-accent);
   text-decoration: underline;
 }
 
@@ -98,9 +113,9 @@ body {
 }
 
 .sidebar {
-  background: #faf9f7;
-  color: #111827;
-  border-right: 1px solid #e5e7eb;
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border-right: 1px solid var(--border-subtle);
   padding: 1rem;
   overflow-y: auto;
 }
@@ -108,6 +123,7 @@ body {
 .brand {
   font-weight: 700;
   margin-bottom: 1rem;
+  color: var(--brand-primary);
 }
 
 .sidebar nav ul {
@@ -118,14 +134,14 @@ body {
 
 .sidebar a {
   display: block;
-  color: #111827;
+  color: var(--text-main);
   text-decoration: none;
   border-radius: 999px;
   padding-inline: 0.75rem;
 }
 
 .sidebar a.active {
-  background: #111827;
+  background: var(--brand-primary);
   color: #ffffff;
 }
 
@@ -139,7 +155,7 @@ body {
 }
 
 .user-role {
-  color: #6b7280;
+  color: var(--text-muted);
   margin-bottom: 0.75rem;
 }
 
@@ -149,10 +165,29 @@ body {
   padding: 2rem;
 }
 
+/*
+ * Titles stay modest on a medium screen.
+ * Cards share 1.25rem of padding. Direct sections stack 1.25rem apart.
+ */
+.content h1 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  margin-bottom: 0;
+}
+
+.content h2 {
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
+.content > * + * {
+  margin-top: 1.25rem;
+}
+
 .panel-card,
 .surface-card {
-  background: #f9f8f6;
-  border: 1px solid #e5e7eb;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 1.25rem;
 }
@@ -178,8 +213,8 @@ body {
   white-space: pre-wrap;
   max-height: 16rem;
   overflow: auto;
-  background: #f9f8f6;
-  border: 1px solid #e5e7eb;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
 }

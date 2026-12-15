@@ -12,6 +12,7 @@ import { recordAudit } from "../audit/auditService.js";
 import { forbidden, projectNotFound, validationError } from "../errors.js";
 import { canManageProjects } from "../users/authorization.js";
 import { normalizeBranch, parseGitHubRepositoryUrl } from "./githubUrl.js";
+import { ensureInitialSession } from "../chat/chatSessionModel.js";
 import { Project, toProject } from "./projectModel.js";
 
 const MAX_AUDIT_DETAIL = 80;
@@ -49,6 +50,7 @@ export function createProjectService({ scans, chat, proposals, cipher, tasks }) 
         updatedAt: now,
       });
       await recordAudit(user.id, "PROJECT_CREATED", "project", id, detail(repository.owner, repository.name), ipAddress);
+      await ensureInitialSession(project, user.id);
       return toProject(project);
     },
 

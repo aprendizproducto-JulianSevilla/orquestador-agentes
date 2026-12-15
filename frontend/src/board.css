@@ -2,7 +2,7 @@
  * Pipeline board, agent configuration, and the log screen.
  * The board is four columns. A selected task replaces it with a two-column detail.
  * The new-task dialog sits above the page. Agent chips and level badges stay pastel.
- * Time bars reuse the thin meter. Filters wrap on a narrow viewport.
+ * Time bars reuse the thin meter. Agent filters share one row and levels stay on the next.
  * The create button stays at the lower right of the pipeline.
  * Form controls in these screens use the same light border as the invitation form.
  */
@@ -10,20 +10,24 @@
 .task-detail-grid,
 .log-layout {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .kanban {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.task-detail-grid,
-.log-layout {
+.task-detail-grid {
   grid-template-columns: 1.4fr 0.8fr;
 }
 
+.log-layout {
+  grid-template-columns: 65fr 35fr;
+  align-items: start;
+}
+
 .column-count {
-  color: #6b7280;
+  color: var(--text-muted);
   font-weight: 500;
 }
 
@@ -34,7 +38,7 @@
   margin-top: 0.75rem;
   padding: 0.75rem;
   text-align: left;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   background: #ffffff;
 }
@@ -51,7 +55,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(17, 24, 39, 0.35);
+  background: rgba(0, 51, 102, 0.35);
   z-index: 1040;
   padding: 1rem;
 }
@@ -79,7 +83,7 @@
 .agent-stack select,
 .agent-stack textarea,
 .log-filters input {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   background: #ffffff;
   padding: 0.45rem 0.7rem;
@@ -87,7 +91,6 @@
 
 .modal-actions,
 .chip-row,
-.log-filters,
 .pattern-add {
   display: flex;
   flex-wrap: wrap;
@@ -114,19 +117,103 @@
 .badge-error { background: #fee2e2; color: #991b1b; }
 .badge-warn { background: #fef3c7; color: #92400e; }
 .badge-info { background: #f3f4f6; color: #374151; }
-.chip { background: #f3f4f6; color: #111827; }
+.chip { background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border-subtle); }
 
 .handoff-list {
   list-style: none;
   padding: 0;
 }
 
+/*
+ * Agent filters share four equal columns.
+ * Search takes the free width and the level buttons stay on that same line.
+ * Each live event uses fixed columns so the badges line up.
+ * Agent minutes use the same institutional blues as their badges.
+ */
 .log-filters {
-  margin-bottom: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 0;
 }
 
-.log-filters input {
-  max-width: 16rem;
+.log-agent-filters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.log-agent-filters .btn {
+  width: 100%;
+}
+
+.log-level-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.log-filters .log-level-row input {
+  flex: 1;
+  width: auto;
+  max-width: none;
+  margin-bottom: 0;
+}
+
+.log-level-group {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.log-level-group .btn {
+  white-space: nowrap;
+}
+
+.log-events {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.log-events li {
+  display: grid;
+  grid-template-columns: 95px 120px 64px 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.meter-analista > span { background: #003366; }
+.meter-desarrollador > span { background: #1D4ED8; }
+.meter-qa > span { background: #0369A1; }
+
+.agent-choices {
+  border: 0;
+  margin: 0 0 0.75rem;
+  padding: 0;
+}
+
+.choice-row {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.task-modal .choice-row label,
+.task-modal .approve-choice {
+  display: flex;
+  width: auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.task-modal .choice-row input,
+.task-modal .approve-choice input {
+  width: auto;
+  margin: 0;
 }
 
 @media (max-width: 900px) {

@@ -2,8 +2,10 @@
  * Layout for chat, the project report, and the quality board.
  * The chat keeps the conversation wider than the scan card.
  * KPI cards share one row on a wide screen and wrap when it is narrow.
- * User messages sit on the right in a cream bubble.
+ * User messages sit on the right in a soft blue bubble.
  * Agent replies sit on the left.
+ * The clear action sits beside the session id.
+ * The session list is a fixed column beside the thread.
  */
 
 .chat-layout,
@@ -12,7 +14,7 @@
 .connect-choices,
 .metric-pair {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .chat-layout {
@@ -33,7 +35,23 @@
 .kpi-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.75rem;
+  gap: 1.25rem;
+}
+
+.content a {
+  color: var(--brand-accent);
+}
+
+.chat-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.chat-markdown th,
+.chat-markdown td {
+  border: 1px solid var(--border-subtle);
+  padding: 0.2rem 0.4rem;
+  text-align: left;
 }
 
 .page-heading {
@@ -43,6 +61,88 @@
   gap: 1rem;
 }
 
+.heading-actions,
+.chat-confirm {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.heading-actions p,
+.chat-confirm p,
+.session-count {
+  margin: 0;
+}
+
+/* The session column stays narrow beside the conversation. */
+/* The active row uses the soft blue fill and the accent bar. */
+.chat-workspace {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.session-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 0.75rem;
+}
+
+.session-search,
+.session-create {
+  width: 100%;
+  margin-bottom: 0.6rem;
+}
+
+.session-search {
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 0.45rem 0.7rem;
+}
+
+.session-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.session-item {
+  display: flex;
+  align-items: center;
+  border-left: 3px solid transparent;
+  border-radius: 8px;
+  margin-bottom: 0.35rem;
+}
+
+.session-item.active {
+  background: #E6F2FB;
+  border-left-color: #0072CE;
+}
+
+.session-open {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0.45rem 0.5rem;
+}
+
+.session-open small,
+.session-count {
+  color: var(--text-muted);
+}
+
+.session-delete {
+  border: 0;
+  background: transparent;
+  color: #003366;
+  padding: 0.4rem;
+}
+
 .composer {
   display: flex;
   gap: 0.5rem;
@@ -50,7 +150,7 @@
 
 .composer input {
   flex: 1;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 0.6rem 0.8rem;
 }
@@ -64,13 +164,13 @@
 
 .bubble-user {
   margin-left: auto;
-  background: #f3f1ec;
+  background: var(--brand-accent-soft);
 }
 
 .bubble-agent {
   margin-right: auto;
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-subtle);
 }
 
 .scan-card,
@@ -80,7 +180,45 @@
   gap: 0.35rem;
 }
 
+/* Highlighted banner while a repository or folder sent from the chat is being read. */
+.scan-banner {
+  background: #E6F2FB;
+  color: var(--text-main);
+  border: 1px solid #0072CE;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+}
+
+.scan-banner .meter {
+  background: #ffffff;
+}
+
+.scan-banner .meter > span {
+  background: #0072CE;
+}
+
+.meter-live > span {
+  animation: scan-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes scan-pulse {
+  50% { opacity: 0.55; }
+}
+
+.badge-coordinator {
+  background: #E6F2FB;
+  color: #003366;
+  border: 1px solid #B3D7F5;
+}
+
+.agent-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 @media (max-width: 800px) {
+  .chat-workspace,
   .chat-layout,
   .kpi-row,
   .report-columns,

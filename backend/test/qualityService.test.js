@@ -47,7 +47,7 @@ describe("quality service", () => {
     ]);
     const latest = await quality.latest(projectId);
     expect(latest.scanId).toBe("scan-2");
-    expect(latest.score).toBe(75);
+    expect(latest.score).toBe(85);
     expect(latest.highCount).toBe(1);
     expect(latest.findings.map((item) => item.kind)).toEqual(["EXPOSED_CONFIG"]);
     expect(latest.findings[0].path).toBe("credentials.json");
