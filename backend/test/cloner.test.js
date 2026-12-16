@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const git = vi.hoisted(() => ({
   clone: vi.fn(),
   currentBranch: vi.fn(),
+  getRemoteInfo2: vi.fn(),
 }));
 
 vi.mock("isomorphic-git", () => ({ default: git }));
@@ -14,7 +15,7 @@ vi.mock("isomorphic-git/http/node", () => ({ default: {} }));
 import { CloneFailedError } from "../src/errors.js";
 import { usesExplicitBranch } from "../src/projects/githubUrl.js";
 import { sanitizeCloneMessage } from "../src/scans/cloneMessage.js";
-import { cloneErrorCode, cloneRepository } from "../src/scans/cloner.js";
+import { cloneErrorCode, cloneRepository, resolveRemoteDefaultBranch } from "../src/scans/cloner.js";
 
 const directories = [];
 
@@ -32,23 +33,22 @@ afterEach(async () => {
 });
 
 describe("clone branch selection", () => {
-  it("omits ref when the project uses the remote default branch", async () => {
+  it("resolves the remote default when branch is empty", async () => {
     const directory = await tempDir();
+    git.getRemoteInfo2.mockResolvedValue({ defaultBranch: "refs/heads/master" });
     git.clone.mockResolvedValue(undefined);
     git.currentBranch.mockResolvedValue("master");
     const result = await cloneRepository({
       directory,
-      repositoryUrl: "https://github.com/acme/widget",
+      repositoryUrl: "https://github.com/expressjs/cors",
       branch: "",
       token: null,
     });
+    expect(git.getRemoteInfo2).toHaveBeenCalled();
     expect(git.clone).toHaveBeenCalledWith(expect.objectContaining({
-      url: "https://github.com/acme/widget",
-      depth: 1,
+      ref: "master",
+      singleBranch: true,
     }));
-    expect(git.clone.mock.calls[0][0].ref).toBeUndefined();
-    expect(git.clone.mock.calls[0][0].singleBranch).toBeUndefined();
-    expect(git.currentBranch).toHaveBeenCalled();
     expect(result.branch).toBe("master");
   });
 
@@ -62,11 +62,37 @@ describe("clone branch selection", () => {
       branch: "feature/demo",
       token: null,
     });
+    expect(git.getRemoteInfo2).not.toHaveBeenCalled();
     expect(git.clone).toHaveBeenCalledWith(expect.objectContaining({
       ref: "feature/demo",
       singleBranch: true,
     }));
     expect(result.branch).toBe("feature/demo");
+  });
+
+  it("falls back to the remote default when main was stored but does not exist", async () => {
+    const directory = await tempDir();
+    git.clone
+      .mockRejectedValueOnce(new Error("Could not find main."))
+      .mockResolvedValueOnce(undefined);
+    git.getRemoteInfo2.mockResolvedValue({ defaultBranch: "refs/heads/master" });
+    git.currentBranch.mockResolvedValue("master");
+    const result = await cloneRepository({
+      directory,
+      repositoryUrl: "https://github.com/expressjs/cors",
+      branch: "main",
+      token: null,
+    });
+    expect(git.clone).toHaveBeenCalledTimes(2);
+    expect(git.clone.mock.calls[1][0].ref).toBe("master");
+    expect(result.branch).toBe("master");
+  });
+});
+
+describe("resolveRemoteDefaultBranch", () => {
+  it("strips refs/heads from HEAD", async () => {
+    git.getRemoteInfo2.mockResolvedValue({ defaultBranch: "refs/heads/master" });
+    await expect(resolveRemoteDefaultBranch("https://github.com/expressjs/cors", null)).resolves.toBe("master");
   });
 });
 
@@ -74,6 +100,7 @@ describe("clone errors", () => {
   it("maps authentication and missing branch messages", () => {
     expect(cloneErrorCode(new Error("Authentication failed: 401"))).toBe("authentication_failed");
     expect(cloneErrorCode(new Error("branch feature not found"))).toBe("branch_not_found");
+    expect(cloneErrorCode(new Error("Could not find main."))).toBe("branch_not_found");
     expect(cloneErrorCode(new Error("network down"))).toBe("clone_failed");
   });
 
@@ -85,6 +112,7 @@ describe("clone errors", () => {
 
   it("throws CloneFailedError with a clear detail string", async () => {
     const directory = await tempDir();
+    git.getRemoteInfo2.mockResolvedValue({ defaultBranch: "refs/heads/master" });
     git.clone.mockRejectedValue(new Error("Repository not found."));
     const error = await cloneRepository({
       directory,

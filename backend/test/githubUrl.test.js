@@ -5,6 +5,9 @@ describe("GitHub repository URL", () => {
   it("normalizes https GitHub URLs", () => {
     expect(parseGitHubRepositoryUrl("https://github.com/Acme/Widget.git").normalized).toBe("https://github.com/Acme/Widget");
     expect(parseGitHubRepositoryUrl("https://github.com/Acme/Widget/").name).toBe("Widget");
+    const tree = parseGitHubRepositoryUrl("https://github.com/expressjs/cors/tree/master");
+    expect(tree.normalized).toBe("https://github.com/expressjs/cors");
+    expect(tree.branchFromUrl).toBe("master");
   });
 
   it("rejects URLs that are not a public GitHub https path", () => {

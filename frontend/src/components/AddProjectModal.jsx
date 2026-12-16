@@ -13,7 +13,7 @@ import { previewGitHubUrl } from "../projects/githubPreview.js";
 export function AddProjectModal({ onClose, onCreated }) {
   const [tab, setTab] = useState("github");
   const [repositoryUrl, setRepositoryUrl] = useState("");
-  const [branch, setBranch] = useState("main");
+  const [branch, setBranch] = useState("");
   const [token, setToken] = useState("");
   const [folder, setFolder] = useState("");
   const [notice, setNotice] = useState("");
@@ -60,7 +60,7 @@ export function AddProjectModal({ onClose, onCreated }) {
             <label htmlFor="repo-url">URL</label>
             <input id="repo-url" value={repositoryUrl} onChange={(event) => setRepositoryUrl(event.target.value)} required />
             <label htmlFor="repo-branch">Rama</label>
-            <input id="repo-branch" value={branch} onChange={(event) => setBranch(event.target.value)} required />
+            <input id="repo-branch" value={branch} onChange={(event) => setBranch(event.target.value)} placeholder="predeterminada del remoto" />
             <label htmlFor="repo-token">Token de acceso</label>
             <input id="repo-token" type="password" value={token} onChange={(event) => setToken(event.target.value)} autoComplete="off" />
             <button type="button" className="btn btn-outline-charcoal" onClick={probe}>Probar conexión</button>

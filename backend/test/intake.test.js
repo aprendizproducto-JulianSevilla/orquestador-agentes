@@ -37,6 +37,30 @@ describe("chat intake", () => {
     expect(stored.branch).toBe("");
   });
 
+  it("clears a stale main branch when the chat source has no explicit branch", async () => {
+    const user = await createUser({ email: "admin@example.com", role: "ADMIN" });
+    const now = new Date();
+    await Project.create({
+      _id: "p-cors",
+      owner: "expressjs",
+      name: "cors",
+      repositoryUrl: "https://github.com/expressjs/cors",
+      branch: "main",
+      createdBy: user._id,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const scans = { start: vi.fn(async () => ({ id: "s1", status: "RUNNING", percent: 0 })) };
+    const intake = createChatIntake({ chat: { post: vi.fn() }, scans });
+    await intake.command(
+      { id: user._id, role: "ADMIN" },
+      { agent: "COORDINATOR", message: "https://github.com/expressjs/cors" },
+      "127.0.0.1",
+    );
+    const stored = await Project.findOne({ repositoryUrl: "https://github.com/expressjs/cors" });
+    expect(stored.branch).toBe("");
+  });
+
   it("asks the selected agent when the message is a question", async () => {
     const user = await createUser({ email: "member@example.com", role: "MEMBER" });
     const now = new Date();

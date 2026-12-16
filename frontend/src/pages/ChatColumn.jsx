@@ -17,8 +17,9 @@ export function ChatColumn({
     <section className="chat-column">
       <div className="chat-sticky-header">
         <ChatExecutiveHeader
-          project={project}
-          messages={messages}
+        project={project}
+        scan={scan}
+        messages={messages}
           sessionLabel={sessionLabel}
           canWrite={canWrite}
           onDownloadPdf={onDownloadPdf}

@@ -17,6 +17,7 @@ import { peekScanNote, readLocalNodeEvidence, readLocalReadme } from "../scans/s
 import { buildAgentReport } from "./multiAgentAuditor.js";
 import { ChatMessage } from "./chatService.js";
 import { openSession, requireSession, touchSession } from "./chatSessionModel.js";
+import { usesExplicitBranch } from "../projects/githubUrl.js";
 import { detectTarget } from "./sourceTarget.js";
 
 const AGENTS = new Set(["COORDINATOR", "ANALYST", "DEVELOPER", "QA"]);
@@ -125,6 +126,9 @@ async function ensureProject(user, target, ipAddress) {
   const repositoryUrl = target.kind === "github" ? target.normalized : target.path;
   const found = await Project.findOne({ repositoryUrl });
   if (found) {
+    if (target.kind === "github") {
+      found.branch = usesExplicitBranch(target.branch) ? target.branch : "";
+    }
     found.updatedAt = new Date();
     await found.save();
     return found;
@@ -136,7 +140,7 @@ async function ensureProject(user, target, ipAddress) {
     owner: target.kind === "github" ? target.owner : "local",
     name: target.name,
     repositoryUrl,
-    branch: target.kind === "github" ? target.branch : "local",
+    branch: target.kind === "github" ? (target.branch || "") : "local",
     createdBy: user.id,
     createdAt: now,
     updatedAt: now,

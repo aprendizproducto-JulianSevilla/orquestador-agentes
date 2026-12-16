@@ -81,6 +81,7 @@ export function ChatPage() {
       const next = normalizeScan(payload, project.id);
       setLive(next);
       queryClient.setQueryData(["scans", project.id, "latest"], next);
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
       setActiveScanId(null);
     }
   }, [activeScanId, project?.id, queryClient]);

@@ -35,7 +35,13 @@ export async function detectTarget(message) {
 function githubFromUrl(text) {
   try {
     const parsed = parseGitHubRepositoryUrl(text);
-    return { kind: "github", ...parsed, branch: "" };
+    return {
+      kind: "github",
+      owner: parsed.owner,
+      name: parsed.name,
+      normalized: parsed.normalized,
+      branch: parsed.branchFromUrl || "",
+    };
   } catch {
     throw validationError([{ field: "message", message: "La URL de GitHub no es válida." }]);
   }

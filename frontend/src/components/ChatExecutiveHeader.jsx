@@ -2,10 +2,11 @@
  * One-line executive header for the chat command center.
  */
 import { shortenSessionId, verdictLabel } from "../chat/executiveParse.js";
+import { projectBranchLabel } from "../utils/projectBranch.js";
 import { ChatClearBar } from "../pages/ChatClearBar.jsx";
 
 export function ChatExecutiveHeader({
-  project, messages, sessionLabel, canWrite, onDownloadPdf, onClear, clearing, showClear,
+  project, scan, messages, sessionLabel, canWrite, onDownloadPdf, onClear, clearing, showClear,
 }) {
   if (!project) {
     return (
@@ -22,7 +23,7 @@ export function ChatExecutiveHeader({
     <header className="exec-header">
       <div className="exec-header-main">
         <h1>{project.owner}/{project.name}</h1>
-        <span className="exec-branch">rama {project.branch}</span>
+        <span className="exec-branch">rama {projectBranchLabel(project, scan)}</span>
         <span className={verdict.ok === false ? "exec-badge fail" : verdict.ok ? "exec-badge pass" : "exec-badge"}>{verdict.label}</span>
       </div>
       <div className="exec-header-actions">

@@ -1,19 +1,27 @@
 /**
  * Parses an https GitHub repository URL into owner, name, and a normalized URL.
+ * A `/tree/<rama>` segment in the URL sets branchFromUrl when present.
  * SSH URLs, query strings, and parent-directory segments are rejected.
  * @param {string} value URL entered in the connection form.
- * @returns {{ owner: string, name: string, normalized: string }} Parsed repository.
+ * @returns {{ owner: string, name: string, normalized: string, branchFromUrl: string|null }} Parsed repository.
  */
 import { invalidRepository } from "../errors.js";
 
 const URL_PATTERN = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/;
+const TREE_URL_PATTERN = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/tree\/([^/?#]+)/i;
 const BRANCH_PATTERN = /^[A-Za-z0-9._/-]+$/;
 
 export function parseGitHubRepositoryUrl(raw) {
   if (raw == null || String(raw).trim() === "") {
     throw invalidRepository("La URL del repositorio es obligatoria.");
   }
-  const value = String(raw).trim();
+  let value = String(raw).trim();
+  let branchFromUrl = null;
+  const tree = TREE_URL_PATTERN.exec(value);
+  if (tree && isSegment(tree[1]) && isSegment(tree[2])) {
+    branchFromUrl = normalizeBranch(decodeURIComponent(tree[3]));
+    value = `https://github.com/${tree[1]}/${tree[2]}`;
+  }
   if (value.includes("@") || value.includes("?") || value.includes("#") || value.includes("\\")) {
     throw invalidRepository("La URL del repositorio no es válida.");
   }
@@ -25,6 +33,7 @@ export function parseGitHubRepositoryUrl(raw) {
     owner: match[1],
     name: match[2],
     normalized: `https://github.com/${match[1]}/${match[2]}`,
+    branchFromUrl,
   };
 }
 

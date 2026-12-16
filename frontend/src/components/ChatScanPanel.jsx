@@ -25,7 +25,7 @@ export function ChatScanPanel({ project, scan, canScan, onScan, onDownload }) {
     <aside className="surface-card scan-card">
       <h2>Escaneo del código</h2>
       <p>{project.owner}/{project.name}</p>
-      <p>Rama {project.branch}</p>
+      <p>Rama {project.branch?.trim() ? project.branch : "por defecto"}</p>
       <p><Link to="/informe">se cambia desde Informe</Link></p>
       <p>El escaneo omite .env, claves y node_modules.</p>
       {scan?.stage ? <p>{STAGES[scan.stage] || scan.stage}</p> : null}
