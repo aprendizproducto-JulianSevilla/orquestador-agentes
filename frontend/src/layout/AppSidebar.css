@@ -1,0 +1,127 @@
+/*
+ * Executive left rail (#1E293B): primary navigation, optional chat sessions,
+ * engine hint, and signed-in user. Imported only with AppSidebar.jsx.
+ * Session search and list scroll vertically inside a short panel without
+ * a white box or horizontal overflow on dark tiles.
+ */
+
+/* Full-height column inside the app-shell grid */
+.sidebar-executive {
+  background: #1E293B;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1rem;
+  border-right: 1px solid #0f172a;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* Product title at the top of the rail */
+.brand-executive {
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: #ffffff;
+}
+
+/* Main section links with inline SVG from ShellIcons */
+.nav-executive {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-executive a,
+.nav-executive-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #cbd5e1;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  margin-bottom: 0.25rem;
+}
+
+.nav-executive a.active {
+  background: #0072CE;
+  color: #ffffff;
+}
+
+/* Wrapper around ChatSessionPanel when the chat page registers workspace */
+.sidebar-sessions {
+  flex: 0 0 auto;
+  margin: 0.75rem 0;
+  overflow: visible;
+  background: transparent;
+}
+
+/* Compact session panel: transparent shell, scroll only on the list */
+.session-panel-compact {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.session-panel-compact .session-list {
+  max-height: 180px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: transparent;
+  scrollbar-width: thin;
+}
+
+.session-panel-compact .session-item {
+  background: #334155;
+}
+
+.session-panel-compact .session-item.active {
+  background: #475569;
+  border-left-color: #0072CE;
+}
+
+.session-panel-compact .session-open,
+.session-panel-compact .session-item small {
+  color: #f1f5f9;
+}
+
+.session-panel-compact .session-search {
+  background: #334155;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
+.session-panel-compact .session-count {
+  color: #94a3b8;
+}
+
+.session-panel-compact .session-open {
+  min-width: 0;
+}
+
+.session-panel-compact .session-title,
+.session-panel-compact .session-open small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* Static engine line; live health may be wired later */
+.engine-status {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin: 0.5rem 0;
+}
+
+/* Display name and role above logout */
+.sidebar-user-executive .user-name {
+  color: #f8fafc;
+}
+
+.sidebar-user-executive .user-role {
+  color: #94a3b8;
+}

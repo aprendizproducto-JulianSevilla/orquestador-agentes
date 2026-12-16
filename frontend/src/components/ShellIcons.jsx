@@ -1,7 +1,14 @@
 /**
- * Small inline SVGs for the executive sidebar and agent lanes.
+ * Inline SVG icons for the shell navigation and multi-agent orchestration lanes.
+ * Icons inherit `currentColor` so the sidebar and lane cards can theme strokes
+ * without separate asset files or icon fonts.
+ *
+ * @module ShellIcons
  */
 
+/* --- Sidebar navigation (20×20 stroke icons) --- */
+
+/** Chat command center */
 export function IconChat() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -10,6 +17,7 @@ export function IconChat() {
   );
 }
 
+/** Executive report */
 export function IconReport() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -18,6 +26,7 @@ export function IconReport() {
   );
 }
 
+/** Static quality audit */
 export function IconQuality() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -26,6 +35,7 @@ export function IconQuality() {
   );
 }
 
+/** Duplication metrics */
 export function IconDuplicates() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -34,6 +44,7 @@ export function IconDuplicates() {
   );
 }
 
+/** Audit log stream */
 export function IconLogs() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -42,6 +53,7 @@ export function IconLogs() {
   );
 }
 
+/** User administration */
 export function IconUsers() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -50,6 +62,7 @@ export function IconUsers() {
   );
 }
 
+/** CI/CD integration settings */
 export function IconCicd() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -57,6 +70,8 @@ export function IconCicd() {
     </svg>
   );
 }
+
+/* --- Orchestration lanes (24×24; keys match agentStages ids) --- */
 
 const AGENT_ICONS = {
   COORDINATOR: (
@@ -81,9 +96,15 @@ const AGENT_ICONS = {
   ),
 };
 
+/**
+ * Icon beside a lane label in AgentOrchestrationDiagram.
+ * @param {{ laneKey: string }} props Agent id from agentStages.
+ */
 export function AgentLaneIcon({ laneKey }) {
   return AGENT_ICONS[laneKey] || AGENT_ICONS.COORDINATOR;
 }
+
+/* --- Route → icon map for AppSidebar NavLink --- */
 
 const NAV_ICON = {
   "/chat": IconChat,
@@ -95,6 +116,10 @@ const NAV_ICON = {
   "/ajustes-cicd": IconCicd,
 };
 
+/**
+ * Picks the navigation glyph for a router path.
+ * @param {{ to: string }} props NavLink `to` value.
+ */
 export function NavIcon({ to }) {
   const Icon = NAV_ICON[to];
   return Icon ? <Icon /> : null;
