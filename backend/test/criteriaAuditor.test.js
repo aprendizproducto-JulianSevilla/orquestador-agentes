@@ -145,7 +145,19 @@ describe("criteria auditor", () => {
     noteNodeFile("backend/package.json", JSON.stringify({ engines: { node: ">=22.0.0" } }), evidence);
     noteNodeFile("frontend/package.json", JSON.stringify({ engines: { node: ">=22.0.0" } }), evidence);
     noteNodeFile(".github/workflows/ci.yml", "node-version: \"22\"\n", evidence);
+    noteNodeFile(".nvmrc", "22\n", evidence);
     expect(node22Ok(evidence)).toBe(true);
+    const onlyNvm = {};
+    noteNodeFile(".nvmrc", "v22.12.0\n", onlyNvm);
+    expect(node22Ok(onlyNvm)).toBe(true);
+    const ready = auditCriteria({
+      project,
+      scan: { paths: [".nvmrc", "README.md"] },
+      audit: { findings: [] },
+      readme: { path: "README.md", text: "- Node.js 22 o superior\n" },
+      nodeEvidence: onlyNvm,
+    });
+    expect(ready.criteriaTable[0]).toMatchObject({ criterion: "Node.js 22 o superior", status: "cumple" });
   });
 });
 

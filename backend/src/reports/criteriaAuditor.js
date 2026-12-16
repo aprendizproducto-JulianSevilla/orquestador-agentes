@@ -1,7 +1,7 @@
 /**
  * Builds the executive criteria audit from a README and a finished scan.
  * Criteria are verifiable list items. Section titles are not criteria.
- * Node.js 22 cumple when package.json or the CI workflow pins 22.
+ * Node.js 22 cumple when package.json, .nvmrc, or the CI workflow pins 22.
  * A criterion fails when a named file is absent, or when CI, tests, or quality do not match the sentence.
  * Quality findings become H1..Hn. The verdict passes only when failedCount is 0.
  * The README text is not stored. Callers pass the text they already read.
@@ -60,6 +60,7 @@ export function auditCriteria({ project, scan, audit, readme, nodeEvidence = nul
 
 function criterionStatus(text, paths, findings, nodeEvidence) {
   if (isNode22(text)) {
+    // engines from package.json (root, backend, or frontend), .nvmrc, or ci.yml node-version.
     return node22Ok(nodeEvidence) === false ? "no cumple" : "cumple";
   }
   if (!meets(text, paths)) {

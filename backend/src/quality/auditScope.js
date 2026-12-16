@@ -85,7 +85,7 @@ export function isExposedConfig(name) {
  * Records Node engine and CI node-version without keeping the file text.
  * @param {string} filePath Relative path.
  * @param {Buffer|string} bytes File bytes already read for the scan.
- * @param {{ engines?: string, workflow?: string }} evidence Mutable note.
+ * @param {{ engines?: string, workflow?: string, nvm?: string }} evidence Mutable note.
  */
 export function noteNodeFile(filePath, bytes, evidence) {
   const normalized = normalize(filePath);
@@ -108,18 +108,24 @@ export function noteNodeFile(filePath, bytes, evidence) {
       evidence.workflow = match[1];
     }
   }
+  if (normalized === ".nvmrc" || normalized.endsWith("/.nvmrc")) {
+    const version = text.trim().replace(/^v/i, "");
+    if (version) {
+      evidence.nvm = version;
+    }
+  }
 }
 
 /**
- * @param {{ engines?: string, workflow?: string }|null|undefined} evidence Captured Node pins.
+ * @param {{ engines?: string, workflow?: string, nvm?: string }|null|undefined} evidence Captured Node pins.
  * @returns {boolean|null} True, false, or null when nothing was declared.
  */
 export function node22Ok(evidence) {
   const engines = evidence?.enginesList?.length ? evidence.enginesList : evidence?.engines ? [evidence.engines] : [];
-  if (engines.length === 0 && !evidence?.workflow) {
+  if (engines.length === 0 && !evidence?.workflow && !evidence?.nvm) {
     return null;
   }
-  if (engines.some((item) => engineAllows22(item)) || majorIs22(evidence?.workflow)) {
+  if (engines.some((item) => engineAllows22(item)) || majorIs22(evidence?.workflow) || majorIs22(evidence?.nvm)) {
     return true;
   }
   return false;

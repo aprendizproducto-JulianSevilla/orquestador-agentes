@@ -106,7 +106,7 @@ export async function scanWorkspace(root, onProgress) {
   }
   paths.sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
   measurements.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
-  const node = nodeEvidence.engines || nodeEvidence.workflow ? nodeEvidence : null;
+  const node = nodeEvidence.engines || nodeEvidence.workflow || nodeEvidence.nvm ? nodeEvidence : null;
   return { paths, filesRead: read, filesSkipped: skipped, measurements, readme, nodeEvidence: node };
 }
 

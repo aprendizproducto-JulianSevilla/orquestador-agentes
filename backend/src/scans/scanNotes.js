@@ -52,7 +52,7 @@ export async function readLocalReadme(repositoryUrl) {
   }
 }
 
-const NODE_FILES = ["package.json", "backend/package.json", "frontend/package.json", ".github/workflows/ci.yml"];
+const NODE_FILES = ["package.json", "backend/package.json", "frontend/package.json", ".nvmrc", ".github/workflows/ci.yml"];
 
 /**
  * @param {string} repositoryUrl Local folder, never a GitHub URL.
@@ -70,5 +70,5 @@ export async function readLocalNodeEvidence(repositoryUrl) {
       // A missing manifest does not declare a Node version.
     }
   }
-  return evidence.engines || evidence.workflow ? evidence : null;
+  return evidence.engines || evidence.workflow || evidence.nvm ? evidence : null;
 }
