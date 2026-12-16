@@ -41,7 +41,9 @@ export function ChatColumn({
             </div>
           </div>
         ) : null}
-        {scan?.status === "FAILED" ? <p role="alert">El escaneo falló</p> : null}
+        {scan?.status === "FAILED" ? (
+        <p role="alert">{scan.errorMessage ? `El escaneo falló: ${scan.errorMessage}` : "El escaneo falló"}</p>
+      ) : null}
         <ChatThread messages={messages} />
         {sendError ? <p role="alert">{sendError}</p> : null}
         {!canWrite ? <p>Solo un administrador o un miembro puede escribir en el chat.</p> : null}

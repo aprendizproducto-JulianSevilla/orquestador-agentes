@@ -7,7 +7,7 @@ import { detectTarget } from "../src/chat/sourceTarget.js";
 describe("chat source detection", () => {
   it("reads a GitHub URL and a bare owner/repo, and leaves questions alone", async () => {
     const url = await detectTarget("https://github.com/acme/widget");
-    expect(url).toMatchObject({ kind: "github", owner: "acme", name: "widget", normalized: "https://github.com/acme/widget" });
+    expect(url).toMatchObject({ kind: "github", owner: "acme", name: "widget", branch: "", normalized: "https://github.com/acme/widget" });
     const short = await detectTarget("acme/widget");
     expect(short.normalized).toBe("https://github.com/acme/widget");
     expect(await detectTarget("¿Qué hace App?")).toBeNull();

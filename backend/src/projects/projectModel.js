@@ -12,7 +12,7 @@ const projectSchema = new mongoose.Schema(
     owner: { type: String, required: true },
     name: { type: String, required: true },
     repositoryUrl: { type: String, required: true },
-    branch: { type: String, required: true },
+    branch: { type: String, default: "" },
     tokenIv: { type: String },
     tokenCiphertext: { type: String },
     createdBy: { type: String, required: true },

@@ -34,6 +34,7 @@ describe("chat intake", () => {
     expect(chat.post).not.toHaveBeenCalled();
     const stored = await Project.findOne({ name: "widget" });
     expect(stored.owner).toBe("acme");
+    expect(stored.branch).toBe("");
   });
 
   it("asks the selected agent when the message is a question", async () => {

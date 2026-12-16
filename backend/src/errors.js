@@ -41,10 +41,11 @@ export class TokenUnreadableError extends Error {
 }
 
 export class CloneFailedError extends Error {
-  constructor(code) {
-    super(code);
+  constructor(code, detail = null) {
+    super(detail || code);
     this.name = "CloneFailedError";
     this.code = code;
+    this.detail = detail;
   }
 }
 

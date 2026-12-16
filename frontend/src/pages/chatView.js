@@ -131,6 +131,7 @@ export function normalizeScan(payload, projectId) {
     paths: payload.paths ?? [],
     stage: payload.stage ?? "",
     errorCode: payload.errorCode ?? null,
+    errorMessage: payload.errorMessage ?? null,
     finishedAt: payload.finishedAt ?? null,
     linesRead: payload.linesRead,
   };

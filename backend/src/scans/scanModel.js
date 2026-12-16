@@ -18,6 +18,7 @@ const scanSchema = new mongoose.Schema(
     filesSkipped: { type: Number, required: true },
     paths: { type: [String], default: [] },
     errorCode: { type: String },
+    errorMessage: { type: String },
     stage: { type: String },
     createdBy: { type: String },
     startedAt: { type: Date, required: true },
@@ -37,6 +38,7 @@ export function toScan(scan, { summary = false } = {}) {
     filesRead: scan.filesRead,
     filesSkipped: scan.filesSkipped,
     errorCode: scan.errorCode ?? null,
+    errorMessage: scan.errorMessage ?? null,
     startedAt: scan.startedAt.toISOString(),
     finishedAt: scan.finishedAt ? scan.finishedAt.toISOString() : null,
   };
@@ -58,5 +60,6 @@ export function toProgress(scan, includePaths) {
     stage: scan.stage ?? null,
     paths: withPaths ? (scan.paths ?? []) : null,
     errorCode: scan.errorCode ?? null,
+    errorMessage: scan.errorMessage ?? null,
   });
 }

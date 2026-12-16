@@ -139,7 +139,7 @@ describe("scan service", () => {
     const scans = createScanService({
       cipher: createTokenCipher(null),
       cloner: async () => {
-        throw new CloneFailedError("clone_failed");
+        throw new CloneFailedError("clone_failed", "El repositorio no existe en GitHub.");
       },
       hub: hub(),
       quality: createQualityService(),
@@ -148,5 +148,6 @@ describe("scan service", () => {
     const finished = await waitUntil(() => scans.latest(projectId));
     expect(finished.status).toBe("FAILED");
     expect(finished.errorCode).toBe("clone_failed");
+    expect(finished.errorMessage).toBe("El repositorio no existe en GitHub.");
   });
 });

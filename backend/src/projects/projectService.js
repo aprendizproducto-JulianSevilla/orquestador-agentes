@@ -11,7 +11,7 @@ import crypto from "node:crypto";
 import { recordAudit } from "../audit/auditService.js";
 import { forbidden, projectNotFound, validationError } from "../errors.js";
 import { canManageProjects } from "../users/authorization.js";
-import { normalizeBranch, parseGitHubRepositoryUrl } from "./githubUrl.js";
+import { normalizeBranchOptional, parseGitHubRepositoryUrl } from "./githubUrl.js";
 import { ensureInitialSession } from "../chat/chatSessionModel.js";
 import { Project, toProject } from "./projectModel.js";
 
@@ -26,7 +26,7 @@ export function createProjectService({ scans, chat, proposals, cipher, tasks }) 
         throw validationError(errors);
       }
       const repository = parseGitHubRepositoryUrl(body.repositoryUrl);
-      const branch = normalizeBranch(body.branch);
+      const branch = normalizeBranchOptional(body.branch);
       const token = normalizeToken(body.token);
       const id = crypto.randomUUID();
       let tokenIv;
@@ -90,9 +90,7 @@ function validateConnect(body) {
   } else if (repositoryUrl.length > 300) {
     errors.push({ field: "repositoryUrl", message: "La URL es demasiado larga." });
   }
-  if (!branch) {
-    errors.push({ field: "branch", message: "La rama es obligatoria." });
-  } else if (branch.length > 250) {
+  if (branch.length > 250) {
     errors.push({ field: "branch", message: "La rama es demasiado larga." });
   }
   if (token.trim().length > 500) {

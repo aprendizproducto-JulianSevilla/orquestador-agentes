@@ -1,6 +1,6 @@
 /**
  * Recognizes a chat message that names a repository or a local folder.
- * A GitHub URL and a bare owner/repo pair become a public repository on main.
+ * A GitHub URL and a bare owner/repo pair become a repository on the remote default branch.
  * A Windows or absolute path is a local folder only when that directory exists.
  * A normal question returns null so the chat answers from the current scan.
  * File names such as src/App.java stay questions, because they are not repositories.
@@ -35,7 +35,7 @@ export async function detectTarget(message) {
 function githubFromUrl(text) {
   try {
     const parsed = parseGitHubRepositoryUrl(text);
-    return { kind: "github", ...parsed, branch: "main" };
+    return { kind: "github", ...parsed, branch: "" };
   } catch {
     throw validationError([{ field: "message", message: "La URL de GitHub no es válida." }]);
   }
@@ -51,7 +51,7 @@ function githubFromShort(text) {
     owner: match[1],
     name: match[2],
     normalized: `https://github.com/${match[1]}/${match[2]}`,
-    branch: "main",
+    branch: "",
   };
 }
 

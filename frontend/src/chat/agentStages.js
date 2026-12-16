@@ -29,7 +29,9 @@ export function agentStages(scan, messages) {
 
 export function liveSteps(scan, messages) {
   const lines = [];
-  if (scan?.stage) {
+  if (scan?.status === "FAILED" && scan?.errorMessage) {
+    lines.push(`Clonado: ${scan.errorMessage}`);
+  } else if (scan?.stage) {
     lines.push(`Escaneo: ${scan.stage} (${scan.percent ?? 0}%)`);
   }
   for (const item of messages || []) {

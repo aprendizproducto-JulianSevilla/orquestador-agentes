@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeBranch, parseGitHubRepositoryUrl } from "../src/projects/githubUrl.js";
+import { normalizeBranch, normalizeBranchOptional, parseGitHubRepositoryUrl, usesExplicitBranch } from "../src/projects/githubUrl.js";
 
 describe("GitHub repository URL", () => {
   it("normalizes https GitHub URLs", () => {
@@ -23,5 +23,12 @@ describe("branch names", () => {
     expect(() => normalizeBranch("..")).toThrow(/no es válida/);
     expect(() => normalizeBranch("-main")).toThrow(/no es válida/);
     expect(() => normalizeBranch("")).toThrow(/obligatoria/);
+  });
+
+  it("allows an empty branch for the remote default on connect", () => {
+    expect(normalizeBranchOptional("")).toBe("");
+    expect(normalizeBranchOptional("  master ")).toBe("master");
+    expect(usesExplicitBranch("")).toBe(false);
+    expect(usesExplicitBranch("main")).toBe(true);
   });
 });

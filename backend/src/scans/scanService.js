@@ -15,7 +15,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { recordAudit } from "../audit/auditService.js";
-import { projectNotFound, scanInProgress, scanNotFound } from "../errors.js";
+import { CloneFailedError, projectNotFound, scanInProgress, scanNotFound } from "../errors.js";
 import { Project } from "../projects/projectModel.js";
 import { Scan, toScan } from "./scanModel.js";
 import { failureCode, openToken, percentFor, requireManager } from "./scanLimits.js";
@@ -143,12 +143,17 @@ export function createScanService({ cipher, cloner, hub, quality }) {
         return;
       }
       const token = await openToken(cipher, project);
-      await cloner({
+      const cloned = await cloner({
         directory: workspace,
         repositoryUrl: project.repositoryUrl,
         branch: project.branch,
         token,
       });
+      if (cloned?.branch && !String(project.branch || "").trim()) {
+        project.branch = cloned.branch;
+        project.updatedAt = new Date();
+        await project.save();
+      }
       if (stopped(scanId)) {
         return;
       }
@@ -182,7 +187,8 @@ export function createScanService({ cipher, cloner, hub, quality }) {
         await recordAudit(scan.createdBy, "SCAN_COMPLETED", "scan", scanId, `files=${walk.filesRead}`, null);
       });
     } catch (error) {
-      await fail(scanId, failureCode(error));
+      const detail = error instanceof CloneFailedError && error.detail ? error.detail : null;
+      await fail(scanId, failureCode(error), detail);
     } finally {
       if (workspace) {
         await fs.rm(workspace, { recursive: true, force: true });
@@ -221,7 +227,7 @@ export function createScanService({ cipher, cloner, hub, quality }) {
     });
   }
 
-  async function fail(scanId, code) {
+  async function fail(scanId, code, errorMessage = null) {
     await lock(async () => {
       if (cancelled.has(scanId)) {
         return;
@@ -232,11 +238,13 @@ export function createScanService({ cipher, cloner, hub, quality }) {
       }
       scan.status = "FAILED";
       scan.errorCode = code;
+      scan.errorMessage = errorMessage || undefined;
       scan.stage = "failed";
       scan.finishedAt = new Date();
       await scan.save();
       hub.publish(scan, false);
-      await recordAudit(scan.createdBy, "SCAN_FAILED", "scan", scanId, code, null);
+      const auditDetail = errorMessage ? errorMessage.slice(0, 80) : code;
+      await recordAudit(scan.createdBy, "SCAN_FAILED", "scan", scanId, auditDetail, null);
     });
   }
 

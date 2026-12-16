@@ -1,39 +1,45 @@
 /**
- * Clones one GitHub branch with isomorphic-git into a directory the caller provides.
- * When the repository field is an existing local folder, that folder is copied instead.
- * The caller deletes the destination. The local source folder is not removed.
- * Authentication uses the token as x-access-token when the project has one.
+ * Clones a GitHub repository with isomorphic-git or copies a local folder.
+ * When branch is empty, the remote default branch is cloned (no forced main).
+ * After clone, the checked-out branch name is read (abbrev-ref HEAD).
  * @param {{ directory: string, repositoryUrl: string, branch: string, token: string|null }} input Clone request.
- * @returns {Promise<void>} Resolves when the branch is checked out.
+ * @returns {Promise<{ branch: string|null }>} Resolved branch name when cloning from GitHub.
  */
 import fs from "node:fs";
 import git from "isomorphic-git";
 import http from "isomorphic-git/http/node";
 import { CloneFailedError } from "../errors.js";
+import { usesExplicitBranch } from "../projects/githubUrl.js";
+import { cloneErrorDetail } from "./cloneMessage.js";
 import { copyLocalWorkspace, isLocalDirectory } from "./localReader.js";
 
 export async function cloneRepository({ directory, repositoryUrl, branch, token }) {
   if (await isLocalDirectory(repositoryUrl)) {
     try {
       await copyLocalWorkspace(repositoryUrl, directory);
-      return;
-    } catch {
-      throw new CloneFailedError("clone_failed");
+      return { branch: null };
+    } catch (error) {
+      throw new CloneFailedError("clone_failed", cloneErrorDetail(error, token));
     }
   }
   try {
-    await git.clone({
+    const options = {
       fs,
       http,
       dir: directory,
       url: repositoryUrl,
-      ref: branch,
-      singleBranch: true,
       depth: 1,
       onAuth: token ? () => ({ username: "x-access-token", password: token }) : undefined,
-    });
+    };
+    if (usesExplicitBranch(branch)) {
+      options.ref = branch;
+      options.singleBranch = true;
+    }
+    await git.clone(options);
+    const checkedOut = await git.currentBranch({ fs, dir: directory, fullname: false });
+    return { branch: checkedOut || branch || null };
   } catch (error) {
-    throw new CloneFailedError(cloneErrorCode(error));
+    throw new CloneFailedError(cloneErrorCode(error), cloneErrorDetail(error, token));
   }
 }
 

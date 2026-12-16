@@ -28,6 +28,22 @@ export function parseGitHubRepositoryUrl(raw) {
   };
 }
 
+/** True when the project should clone the remote default branch. */
+export function usesExplicitBranch(branch) {
+  return branch != null && String(branch).trim() !== "" && String(branch).trim() !== "local";
+}
+
+/**
+ * @param {string|null|undefined} branch Branch from the form; empty uses the remote default.
+ * @returns {string} Stored branch or "" for default-on-clone.
+ */
+export function normalizeBranchOptional(branch) {
+  if (branch == null || String(branch).trim() === "") {
+    return "";
+  }
+  return normalizeBranch(branch);
+}
+
 export function normalizeBranch(branch) {
   if (branch == null || String(branch).trim() === "") {
     throw invalidRepository("La rama es obligatoria.");
