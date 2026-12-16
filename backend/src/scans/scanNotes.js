@@ -52,7 +52,9 @@ export async function readLocalReadme(repositoryUrl) {
   }
 }
 
-const NODE_FILES = ["package.json", "backend/package.json", "frontend/package.json", ".nvmrc", ".github/workflows/ci.yml"];
+const NODE_FILES = [
+  "package.json", "backend/package.json", ".nvmrc", ".node-version", ".github/workflows/ci.yml",
+];
 
 /**
  * @param {string} repositoryUrl Local folder, never a GitHub URL.

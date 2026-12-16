@@ -108,8 +108,8 @@ export function noteNodeFile(filePath, bytes, evidence) {
       evidence.workflow = match[1];
     }
   }
-  if (normalized === ".nvmrc" || normalized.endsWith("/.nvmrc")) {
-    const version = text.trim().replace(/^v/i, "");
+  if (/^\.(nvmrc|node-version)$/.test(normalized) || /\/\.(nvmrc|node-version)$/.test(normalized)) {
+    const version = text.trim().split(/\s+/)[0].replace(/^v/i, "");
     if (version) {
       evidence.nvm = version;
     }
