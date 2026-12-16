@@ -37,7 +37,7 @@ describe("ChatPage", () => {
     renderApp();
     expect(await screen.findByRole("heading", { name: "Chat" })).toBeInTheDocument();
     expect(await screen.findByText("ses_abc")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Coordinador" })).toBeEnabled();
+    expect(screen.getByLabelText("Ruta local, URL de GitHub o una pregunta")).toBeEnabled();
     expect(screen.getByPlaceholderText("Ruta local, URL de GitHub o una pregunta")).toBeEnabled();
     expect(screen.queryByRole("button", { name: "+ Nueva sesión" })).not.toBeInTheDocument();
   });
@@ -57,8 +57,9 @@ describe("ChatPage", () => {
     });
     renderApp();
     expect(await screen.findByText("src/App.java:1")).toBeInTheDocument();
-    expect(await screen.findByText(/Listo — Escaneo completado/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Coordinador" })).toBeDisabled();
+    const banners = await screen.findAllByText(/Listo — Escaneo completado/);
+    expect(banners.length).toBeGreaterThan(0);
+    expect(screen.getByLabelText("Ruta local, URL de GitHub o una pregunta")).toBeDisabled();
     expect(screen.getByRole("button", { name: "Enviar" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Limpiar chat" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "+ Nueva sesión" })).not.toBeInTheDocument();
@@ -88,7 +89,8 @@ describe("ChatPage", () => {
     });
     renderApp();
     const user = userEvent.setup();
-    expect(await screen.findByText(/Listo — Escaneo completado/)).toBeInTheDocument();
+    const banners = await screen.findAllByText(/Listo — Escaneo completado/);
+    expect(banners.length).toBeGreaterThan(0);
     await user.type(screen.getByLabelText("Ruta local, URL de GitHub o una pregunta"), "¿Qué hace App?");
     await user.click(screen.getByRole("button", { name: "Enviar" }));
     expect(await screen.findByText("src/App.java:1")).toBeInTheDocument();
@@ -108,7 +110,7 @@ describe("ChatPage", () => {
     });
     renderApp();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: "Descargar informe ejecutivo PDF" }));
+    await user.click(await screen.findByRole("button", { name: "Descargar Informe Ejecutivo PDF" }));
     expect(URL.createObjectURL).toHaveBeenCalled();
   });
 
@@ -147,7 +149,7 @@ describe("ChatPage", () => {
     stubChat(state);
     renderApp();
     const user = userEvent.setup();
-    expect(await screen.findByRole("heading", { name: "Chat — Revisión de seguridad" })).toBeInTheDocument();
+    expect(await screen.findByText("Chat — Revisión de seguridad")).toBeInTheDocument();
     expect(await screen.findByText(/Informe de seguridad/)).toBeInTheDocument();
     expect(screen.getAllByText("ses_a").length).toBeGreaterThan(0);
     expect(screen.getByText("2 sesiones guardadas")).toBeInTheDocument();
@@ -158,7 +160,7 @@ describe("ChatPage", () => {
     expect(screen.queryByRole("button", { name: /^Revisión de seguridad/ })).not.toBeInTheDocument();
     await user.clear(screen.getByLabelText("Buscar sesión"));
     await user.click(screen.getByRole("button", { name: "+ Nueva sesión" }));
-    expect(await screen.findByRole("heading", { name: "Chat — Nueva auditoría" })).toBeInTheDocument();
+    expect(await screen.findByText("Chat — Nueva auditoría")).toBeInTheDocument();
     expect(screen.getByText("3 sesiones guardadas")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Eliminar Nueva auditoría" }));
     expect(await screen.findByText("2 sesiones guardadas")).toBeInTheDocument();

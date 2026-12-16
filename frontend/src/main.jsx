@@ -12,6 +12,7 @@ import "./index.css";
 import "./screens.css";
 import "./board.css";
 import "./views.css";
+import "./shell.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {

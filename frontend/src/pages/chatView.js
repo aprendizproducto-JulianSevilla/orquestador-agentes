@@ -1,3 +1,5 @@
+import { criteriaScore } from "../chat/executiveParse.js";
+
 /**
  * Labels and scan helpers for the chat command center.
  * Coordinador, Analista, Dev, and QA are the focus values stored on each message.
@@ -50,9 +52,14 @@ export function readyText(scan, messages) {
   if (typeof scan?.filesRead === "number") {
     parts.push(`${scan.filesRead} archivos`);
   }
-  const criteria = criteriaEvaluated(messages);
-  if (criteria != null) {
-    parts.push(`${criteria} criterios evaluados`);
+  const score = criteriaScore(messages);
+  if (score) {
+    parts.push(`${score.passed}/${score.total} criterios`);
+  } else {
+    const criteria = criteriaEvaluated(messages);
+    if (criteria != null) {
+      parts.push(`${criteria} criterios evaluados`);
+    }
   }
   const suffix = parts.length > 0 ? ` (${parts.join(", ")})` : "";
   return `Listo — Escaneo completado${suffix}`;

@@ -8,13 +8,13 @@
  */
 import { useState } from "react";
 
-export function ChatSessionPanel({ sessions, activeId, onSelect, onCreate, onDelete, busy }) {
+export function ChatSessionPanel({ sessions, activeId, onSelect, onCreate, onDelete, busy, compact = false }) {
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const visible = sessions.filter((session) => `${session.title} ${session.id}`.toLowerCase().includes(needle));
 
   return (
-    <aside className="session-panel" aria-label="Sesiones">
+    <aside className={compact ? "session-panel session-panel-compact" : "session-panel"} aria-label="Sesiones">
       <button type="button" className="btn btn-charcoal session-create" onClick={onCreate} disabled={busy}>
         + Nueva sesión
       </button>
@@ -29,7 +29,7 @@ export function ChatSessionPanel({ sessions, activeId, onSelect, onCreate, onDel
         {visible.map((session) => (
           <li key={session.id} className={session.id === activeId ? "session-item active" : "session-item"}>
             <button type="button" className="session-open" onClick={() => onSelect(session.id)}>
-              <strong>{session.title}</strong>
+              <strong className="session-title">{session.title}</strong>
               <small>{session.id}</small>
               <small>{formatWhen(session.updatedAt)}</small>
             </button>

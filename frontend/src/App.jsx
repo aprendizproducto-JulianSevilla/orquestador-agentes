@@ -14,6 +14,7 @@ import { ReportPage } from "./pages/ReportPage.jsx";
 import { DuplicatesPage } from "./pages/DuplicatesPage.jsx";
 import { QualityPage } from "./pages/QualityPage.jsx";
 import { UsersPage } from "./pages/UsersPage.jsx";
+import { CiCdSettingsPage } from "./pages/CiCdSettingsPage.jsx";
 
 function RequireAuth() {
   const { user, loading } = useAuth();
@@ -39,6 +40,7 @@ function AppRoutes() {
           <Route path="duplicados" element={<DuplicatesPage />} />
           <Route path="registros" element={<LogsPage />} />
           <Route path="usuarios" element={<UsersPage />} />
+          <Route path="ajustes-cicd" element={<CiCdSettingsPage />} />
           <Route path="panel" element={<Navigate to="/chat" replace />} />
           <Route path="pipeline" element={<Navigate to="/chat" replace />} />
           <Route path="agentes" element={<Navigate to="/chat" replace />} />

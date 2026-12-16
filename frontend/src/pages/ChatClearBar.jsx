@@ -12,7 +12,7 @@ export function ChatClearBar({ pending, onConfirm }) {
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <button type="button" className="btn btn-outline-charcoal" onClick={() => setOpen(true)}>
+      <button type="button" className="btn btn-outline-charcoal chat-clear-btn" onClick={() => setOpen(true)}>
         Limpiar chat
       </button>
     );

@@ -91,7 +91,7 @@ describe("PanelPage", () => {
     renderApp("/");
 
     expect(await screen.findByRole("heading", { name: "Chat" })).toBeInTheDocument();
-    expect(linkNames()).toEqual(["Chat", "Informe", "Calidad", "Duplicados", "Registros", "Usuarios"]);
+    expect(linkNames()).toEqual(["Chat", "Informe", "Calidad", "Duplicados", "Registros", "Usuarios", "Ajustes CI/CD"]);
     expect(screen.queryByRole("link", { name: "Panel" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Pipeline" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Agentes" })).not.toBeInTheDocument();
@@ -114,7 +114,7 @@ describe("PanelPage", () => {
     renderApp("/chat");
 
     expect(await screen.findByRole("heading", { name: "Chat" })).toBeInTheDocument();
-    expect(linkNames()).toEqual(["Chat", "Informe", "Calidad", "Duplicados", "Registros"]);
+    expect(linkNames()).toEqual(["Chat", "Informe", "Calidad", "Duplicados", "Registros", "Ajustes CI/CD"]);
     expect(screen.queryByRole("link", { name: "Usuarios" })).not.toBeInTheDocument();
   });
 

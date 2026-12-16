@@ -97,6 +97,15 @@ export function stubChat(state) {
     if (url === "/api/projects/p1/chat") {
       return json(state.readerMessages || []);
     }
+    if (url === "/api/projects/p1/quality") {
+      if (state.quality === false) {
+        return json({ code: "quality_not_found", title: "Sin auditoría" }, 404);
+      }
+      return json(state.quality || { score: 80 });
+    }
+    if (url === "/api/projects/p1/quality/duplicates") {
+      return json(state.duplicates ?? { percent: 7.93, pending: false });
+    }
     throw new Error(`Unexpected ${method} ${url}`);
   }));
 }

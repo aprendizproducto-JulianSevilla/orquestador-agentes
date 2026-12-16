@@ -7,6 +7,7 @@
  * Form fields in the invitation stretch to the width of the card.
  * Relative activity times sit on the right of each event.
  * A person row keeps the name, the role selector, the status, and Quitar on one line.
+ * Chat uses the full width, truncates the session id, and wraps long scan links.
  */
 .btn {
   border-radius: 12px;
@@ -187,3 +188,14 @@
     grid-template-columns: 1fr;
   }
 }
+
+.chat-page { max-width: none; flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.chat-column { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+.chat-column .chat-layout { flex: 1; min-height: 0; }
+.chat-column .chat-layout > div:first-child { display: flex; flex-direction: column; min-height: 0; }
+.chat-column .composer { flex-shrink: 0; }
+.chat-layout .chat-log { flex: 1; min-height: 0; max-height: none; }
+.scan-drawer { min-width: 0; max-width: 16rem; }
+.scan-drawer .scan-card, .scan-drawer .scan-card :is(p, a, code) { overflow-wrap: anywhere; }
+.session-id-label { max-width: min(12rem, 30vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; color: var(--text-muted); }
+.chat-clear-btn { white-space: nowrap; flex-shrink: 0; }

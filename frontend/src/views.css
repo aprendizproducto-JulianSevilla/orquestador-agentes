@@ -6,6 +6,7 @@
  * Agent replies sit on the left.
  * The clear action sits beside the session id.
  * The session list is a fixed column beside the thread.
+ * The metrics drawer caps its width so nothing clips on the right edge.
  */
 
 .chat-layout,
@@ -18,8 +19,9 @@
 }
 
 .chat-layout {
-  grid-template-columns: 65fr 35fr;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 16rem);
   align-items: start;
+  min-width: 0;
 }
 
 .connect-choices,
@@ -59,6 +61,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+  min-width: 0;
 }
 
 .heading-actions,
@@ -66,11 +69,15 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .heading-actions p,
 .chat-confirm p,
-.session-count {
+.session-count,
+.session-id-label {
   margin: 0;
 }
 
@@ -80,7 +87,14 @@
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
   gap: 1rem;
-  align-items: start;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.chat-workspace > * {
+  min-width: 0;
 }
 
 .session-panel {

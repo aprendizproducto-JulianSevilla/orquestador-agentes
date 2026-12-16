@@ -9,7 +9,7 @@
  *
  * @returns {import("react").JSX.Element} The chat page.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { clearChatHistory, commandChat, createSession, deleteSession, listMessages, listSessionMessages, listSessions, postMessage, requestBriefing } from "../api/chat.js";
 import { construirReporte } from "../utils/informeEjecutivo.js";
@@ -18,8 +18,9 @@ import { downloadReport } from "../api/reports.js";
 import { latestScan, listProjects, openScanEvents, startScan } from "../api/projects.js";
 import { canManageProjects, canUseChat } from "../auth/roles.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
+import { useRegisterChatWorkspace } from "../chat/ChatWorkspaceContext.jsx";
+import { ChatDiagnosticsPanel } from "../components/ChatDiagnosticsPanel.jsx";
 import { ChatColumn } from "./ChatColumn.jsx";
-import { ChatSessionPanel } from "./ChatSessionPanel.jsx";
 import { isSourceMessage, needsBriefing, normalizeScan } from "./chatView.js";
 
 export function ChatPage() {
@@ -159,6 +160,18 @@ export function ChatPage() {
     },
   });
 
+  const workspaceApi = useMemo(() => (
+    project && canWrite ? {
+      sessions: sessions.data || [],
+      activeId: active?.id,
+      busy: openSession.isPending,
+      onSelect: setChosenSessionId,
+      onCreate: () => openSession.mutate(),
+      onDelete: (sessionId) => removeSession.mutate(sessionId),
+    } : null
+  ), [active?.id, canWrite, openSession.isPending, project, sessions.data]);
+  useRegisterChatWorkspace(workspaceApi);
+
   const downloadPdf = () => descargarPdf(construirReporte({
     messages: history.data || [],
     sessionId: active?.id || user?.sessionId || null,
@@ -166,26 +179,14 @@ export function ChatPage() {
   }));
 
   return (
-    <div className="chat-page">
+    <div className="chat-page orchestrator-page">
       {projects.isError ? <p role="alert">No se pudieron cargar los proyectos.</p> : null}
-      <div className={project && canWrite ? "chat-workspace" : ""}>
-        {project && canWrite ? (
-          <ChatSessionPanel
-            sessions={sessions.data || []}
-            activeId={active?.id}
-            busy={openSession.isPending}
-            onSelect={setChosenSessionId}
-            onCreate={() => openSession.mutate()}
-            onDelete={(sessionId) => removeSession.mutate(sessionId)}
-          />
-        ) : null}
+      <div className={project ? "orchestrator-workspace" : ""}>
         <ChatColumn
           title={active ? `Chat — ${active.title}` : "Chat"}
           sessionLabel={active?.id || user?.sessionId || "Sesión activa"}
           canWrite={canWrite}
           messages={history.data}
-          agent={agent}
-          onAgent={setAgent}
           scan={scan}
           running={running}
           draft={draft}
@@ -198,10 +199,18 @@ export function ChatPage() {
           clearing={clearChat.isPending}
           onDownloadPdf={project && scan?.status === "COMPLETED" ? downloadPdf : null}
           project={project}
-          canScan={canScan}
-          onScan={() => scanNow.mutate()}
-          onDownloadMarkdown={() => downloadReport(project.id, "markdown")}
         />
+        {project ? (
+          <ChatDiagnosticsPanel
+            project={project}
+            scan={scan}
+            messages={history.data}
+            canScan={canScan}
+            running={running}
+            onScan={() => scanNow.mutate()}
+            onDownloadMarkdown={() => downloadReport(project.id, "markdown")}
+          />
+        ) : null}
       </div>
     </div>
   );

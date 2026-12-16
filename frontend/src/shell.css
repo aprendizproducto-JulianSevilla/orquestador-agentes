@@ -1,0 +1,341 @@
+/*
+ * Executive shell: dark sidebar, three-column chat, and diagnostics column.
+ * The root height uses dynamic viewport units so the composer stays visible.
+ */
+.app-shell {
+  grid-template-columns: 250px minmax(0, 1fr);
+  height: 100dvh;
+}
+
+.sidebar-executive {
+  background: #1E293B;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1rem;
+  border-right: 1px solid #0f172a;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.brand-executive {
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: #ffffff;
+}
+
+.nav-executive {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-executive a,
+.nav-executive-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #cbd5e1;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  margin-bottom: 0.25rem;
+}
+
+.nav-executive a.active {
+  background: #0072CE;
+  color: #ffffff;
+}
+
+.sidebar-sessions {
+  flex: 0 0 auto;
+  margin: 0.75rem 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.session-panel-compact {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.session-panel-compact .session-list {
+  max-height: 180px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: transparent;
+  scrollbar-width: thin;
+}
+
+.session-panel-compact .session-item {
+  background: #334155;
+}
+
+.session-panel-compact .session-item.active {
+  background: #475569;
+  border-left-color: #0072CE;
+}
+
+.session-panel-compact .session-open,
+.session-panel-compact .session-item small {
+  color: #f1f5f9;
+}
+
+.session-panel-compact .session-search {
+  background: #334155;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
+.session-panel-compact .session-count {
+  color: #94a3b8;
+}
+
+.session-panel-compact .session-open {
+  min-width: 0;
+}
+
+.session-panel-compact .session-title,
+.session-panel-compact .session-open small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.engine-status {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin: 0.5rem 0;
+}
+
+.sidebar-user-executive .user-name {
+  color: #f8fafc;
+}
+
+.sidebar-user-executive .user-role {
+  color: #94a3b8;
+}
+
+.orchestrator-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1rem;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.diagnostics-panel {
+  min-width: 0;
+  max-width: 300px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.diagnostics-panel .surface-card {
+  overflow-wrap: anywhere;
+}
+
+.exec-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.exec-header-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.exec-header-main h1 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.exec-branch {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.exec-badge {
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+  background: #e2e8f0;
+}
+
+.exec-badge.pass {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.exec-badge.fail {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.exec-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.exec-pdf-btn {
+  white-space: nowrap;
+}
+
+.orchestration-lanes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.orchestration-lane {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.5rem 0.65rem;
+  background: var(--bg-surface);
+}
+
+.orchestration-lane-icon {
+  display: flex;
+  color: #0072CE;
+}
+
+.orchestration-lane.active {
+  border-color: #0072CE;
+  background: #E6F2FB;
+}
+
+.orchestration-badge {
+  font-size: 0.75rem;
+  margin-left: 0.35rem;
+}
+
+.agent-live-feed ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+}
+
+.compliance-ring {
+  width: 88px;
+  height: 88px;
+}
+
+.ring-track {
+  fill: none;
+  stroke: #e2e8f0;
+  stroke-width: 8;
+}
+
+.ring-fill {
+  fill: none;
+  stroke: #0072CE;
+  stroke-width: 8;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.diag-ring-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cicd-form label {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.cicd-form input[type="url"] {
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+
+.cicd-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.orchestrator-page .chat-column {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex-shrink: 0;
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.35rem;
+}
+
+.chat-column-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.chat-column-footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+  padding-top: 0.35rem;
+}
+
+.scan-banner-compact {
+  margin: 0 0 0.35rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.kpi-tests {
+  font-size: 1.25rem;
+}
+
+.chat-session-title {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+
+@media (max-width: 1100px) {
+  .orchestrator-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .diagnostics-panel {
+    max-width: none;
+  }
+}
