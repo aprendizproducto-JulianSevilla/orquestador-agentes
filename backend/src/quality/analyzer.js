@@ -8,7 +8,15 @@
  * @param {Array<object>|null|undefined} measurements Files already measured by the scanner.
  * @returns {{ score: number, findings: object[] }} Score and findings.
  */
-import { findingApplies, isExposedConfig, skipsMarkerRule, skipsSizeRule, sourceNeedsTest } from "./auditScope.js";
+import {
+  findingApplies,
+  isExposedConfig,
+  skipsCommentRule,
+  skipsDuplicateRule,
+  skipsLargeFileRule,
+  skipsMarkerRule,
+  sourceNeedsTest,
+} from "./auditScope.js";
 
 const HIGH_PENALTY = 15;
 const MEDIUM_PENALTY = 8;
@@ -23,7 +31,7 @@ export function analyze(measurements) {
   const paths = files.map((file) => file.path);
   const findings = [];
   for (const file of files) {
-    if (!skipsSizeRule(file.path) && file.lineCount > LARGE_FILE_LINES) {
+    if (!skipsLargeFileRule(file.path) && file.lineCount > LARGE_FILE_LINES) {
       findings.push(finding(file.path, "MEDIUM", "LARGE_FILE", `Tiene ${file.lineCount} líneas.`));
     }
     if (sourceNeedsTest(file.path, paths)) {
@@ -32,7 +40,7 @@ export function analyze(measurements) {
     if (!skipsMarkerRule(file.path) && file.todoLineCount > 0) {
       findings.push(finding(file.path, "LOW", "TODOS", todoDetail(file)));
     }
-    if (!skipsMarkerRule(file.path) && file.lineCount > COMMENT_FILE_LINES && file.commentLineCount * 20 < file.lineCount) {
+    if (!skipsCommentRule(file.path) && file.lineCount > COMMENT_FILE_LINES && file.commentLineCount * 20 < file.lineCount) {
       findings.push(finding(file.path, "LOW", "LOW_COMMENTS", "Menos del 5 % de las líneas son comentarios."));
     }
     if (isExposedConfig(filename(file.path))) {
@@ -48,7 +56,7 @@ export function analyze(measurements) {
 function duplicates(files) {
   const groups = new Map();
   for (const file of files) {
-    if (file.byteLength === 0 || skipsSizeRule(file.path)) {
+    if (file.byteLength === 0 || skipsDuplicateRule(file.path)) {
       continue;
     }
     const paths = groups.get(file.contentHash) ?? [];

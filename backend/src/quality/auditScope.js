@@ -1,6 +1,7 @@
 /**
  * Decides which files the static audit may score.
- * Generated files, tests, and docs skip the noisy rules.
+ * Comment ratio skips JSON, locks, markdown, plain text, and `.env.example`.
+ * Large files apply only under `src/`, `lib/`, or `app/`, not tests or docs.
  * A direct test is required only for services, pages, and the audit engines.
  * Routes, models, and api wrappers are covered by a test of the same domain.
  * Exposed configuration is a data file, not a source module.
@@ -8,6 +9,8 @@
 const SOURCE = /\.(js|jsx|py|java)$/i;
 const TEST_FILE = /\.(test|spec)\./i;
 const CONFIG_DATA = /\.(json|ya?ml|ini|properties)$/i;
+const SOURCE_TREE = /(^|\/)(src|lib|app)\//i;
+const MARKDOWN = /\.md$/i;
 const SECRET_WORD = /secret|credential|password/i;
 const CRITICAL = new Set(["analyzer.js", "scanner.js", "criteriaAuditor.js", "duplicatesAnalyzer.js"]);
 
@@ -29,15 +32,44 @@ export function isEnvironmentArtifact(filePath) {
 
 /**
  * @param {string} filePath Path relative to the scanned root.
- * @returns {boolean} True when size and missing-test rules do not apply.
+ * @returns {boolean} True when the large-file rule does not apply.
  */
+export function skipsLargeFileRule(filePath) {
+  const normalized = normalize(filePath);
+  if (isEnvironmentArtifact(filePath) || isTestFile(filePath) || isMarkdown(filePath)) {
+    return true;
+  }
+  return !SOURCE_TREE.test(normalized);
+}
+
 export function skipsSizeRule(filePath) {
+  return skipsLargeFileRule(filePath);
+}
+
+/**
+ * @param {string} filePath Path relative to the scanned root.
+ * @returns {boolean} True when duplicate detection should ignore this path.
+ */
+export function skipsDuplicateRule(filePath) {
   return isEnvironmentArtifact(filePath);
 }
 
 /**
  * @param {string} filePath Path relative to the scanned root.
- * @returns {boolean} True when comment and task-marker rules do not apply.
+ * @returns {boolean} True when the minimum comment-ratio rule does not apply.
+ */
+export function skipsCommentRule(filePath) {
+  return (
+    isEnvironmentArtifact(filePath)
+    || isTestFile(filePath)
+    || isDocFile(filePath)
+    || lacksCommentSyntax(filePath)
+  );
+}
+
+/**
+ * @param {string} filePath Path relative to the scanned root.
+ * @returns {boolean} True when task-marker rules do not apply.
  */
 export function skipsMarkerRule(filePath) {
   return isEnvironmentArtifact(filePath) || isTestFile(filePath) || isDocFile(filePath);
@@ -147,8 +179,10 @@ export function findingApplies(finding, paths = []) {
   if (!filePath || !kind) return true;
   if (kind === "EXPOSED_CONFIG") return isExposedConfig(filename(filePath));
   if (kind === "MISSING_TEST") return sourceNeedsTest(filePath, paths);
-  if (kind === "TODOS" || kind === "LOW_COMMENTS") return !skipsMarkerRule(filePath);
-  if (kind === "LARGE_FILE" || kind === "DUPLICATE") return !skipsSizeRule(filePath);
+  if (kind === "TODOS") return !skipsMarkerRule(filePath);
+  if (kind === "LOW_COMMENTS") return !skipsCommentRule(filePath);
+  if (kind === "LARGE_FILE") return !skipsLargeFileRule(filePath);
+  if (kind === "DUPLICATE") return !skipsDuplicateRule(filePath);
   return true;
 }
 
@@ -198,7 +232,33 @@ function isTestFile(filePath) {
 function isDocFile(filePath) {
   const normalized = normalize(filePath);
   const name = filename(normalized).toLowerCase();
-  return name === "readme.md" || normalized.startsWith("docs/") || normalized.includes("/docs/") || normalized.includes(".cursor/rules/");
+  return (
+    MARKDOWN.test(name)
+    || normalized.startsWith("docs/")
+    || normalized.includes("/docs/")
+    || normalized.includes(".cursor/rules/")
+  );
+}
+
+function isMarkdown(filePath) {
+  return MARKDOWN.test(filename(filePath).toLowerCase());
+}
+
+function lacksCommentSyntax(filePath) {
+  const name = filename(filePath).toLowerCase();
+  if (name === ".env.example" || name === ".env.sample" || name === ".env.template") {
+    return true;
+  }
+  if (/\.(json|txt)$/i.test(name)) {
+    return true;
+  }
+  if (name.endsWith(".lock") || name === "package-lock.json" || name === "pnpm-lock.yaml" || name === "yarn.lock") {
+    return true;
+  }
+  if (MARKDOWN.test(name)) {
+    return true;
+  }
+  return false;
 }
 
 function engineAllows22(value) {

@@ -54,16 +54,18 @@ describe("quality analyzer", () => {
     expect(result.score).toBe(100);
   });
 
-  it("flags password names and applies size, markers and comments to every file", () => {
+  it("flags password names; size and comments only on source under src, lib or app", () => {
     const noisy = { lineCount: 400, commentLineCount: 0, todoLineCount: 4 };
     const result = analyze([
       file("package-lock.json", noisy),
+      file("package.json", noisy),
       file(".env.example", noisy),
       file("src/auth/passwords.js", noisy),
       file("src/crypto/tokenCipher.js"),
       file("src/App.test.js", noisy),
       file("README.md", noisy),
-      file("vite.config.js"),
+      file("docs/guide.md", noisy),
+      file("vite.config.js", noisy),
       file("src/main.jsx"),
       file("src/Widget.js", { lineCount: 20, commentLineCount: 0, todoLineCount: 1 }),
       file(".env"),
@@ -72,10 +74,7 @@ describe("quality analyzer", () => {
     ]);
     const kinds = result.findings.map((item) => `${item.path}:${item.kind}`);
     expect(kinds).toEqual(expect.arrayContaining([
-      ".env.example:LARGE_FILE",
       "src/auth/passwords.js:LARGE_FILE",
-      "src/App.test.js:LARGE_FILE",
-      "README.md:LARGE_FILE",
       "src/Widget.js:TODOS",
       ".env:EXPOSED_CONFIG",
       "server.key:EXPOSED_CONFIG",
@@ -84,6 +83,11 @@ describe("quality analyzer", () => {
     expect(kinds).not.toContain("package-lock.json:LARGE_FILE");
     expect(kinds).not.toContain("package-lock.json:LOW_COMMENTS");
     expect(kinds).not.toContain("package-lock.json:TODOS");
+    expect(kinds).not.toContain("package.json:LARGE_FILE");
+    expect(kinds).not.toContain("package.json:LOW_COMMENTS");
+    expect(kinds).not.toContain(".env.example:LARGE_FILE");
+    expect(kinds).not.toContain(".env.example:LOW_COMMENTS");
+    expect(kinds).not.toContain("src/App.test.js:LARGE_FILE");
     expect(kinds).not.toContain("src/auth/passwords.js:EXPOSED_CONFIG");
     expect(kinds).not.toContain("src/auth/passwords.js:MISSING_TEST");
     expect(kinds).not.toContain("src/crypto/tokenCipher.js:MISSING_TEST");
@@ -93,8 +97,25 @@ describe("quality analyzer", () => {
     expect(kinds).not.toContain(".env.example:EXPOSED_CONFIG");
     expect(kinds).not.toContain("src/App.test.js:LOW_COMMENTS");
     expect(kinds).not.toContain("src/App.test.js:TODOS");
+    expect(kinds).not.toContain("README.md:LARGE_FILE");
     expect(kinds).not.toContain("README.md:LOW_COMMENTS");
     expect(kinds).not.toContain("README.md:TODOS");
+    expect(kinds).not.toContain("docs/guide.md:LARGE_FILE");
+    expect(kinds).not.toContain("docs/guide.md:LOW_COMMENTS");
+    expect(kinds).not.toContain("vite.config.js:LARGE_FILE");
+  });
+
+  it("does not flag package.json or README.md for comment ratio or line count", () => {
+    const hugeNoComments = { lineCount: 500, commentLineCount: 0, todoLineCount: 0 };
+    const result = analyze([
+      file("package.json", hugeNoComments),
+      file("README.md", hugeNoComments),
+      file("notes.txt", hugeNoComments),
+      file("yarn.lock", { ...hugeNoComments, lineCount: 8000 }),
+    ]);
+    const kinds = result.findings.map((item) => `${item.path}:${item.kind}`);
+    expect(kinds).toEqual([]);
+    expect(result.score).toBe(100);
   });
 
   it("uses penalties of 15, 8 and 3 and stops at zero", () => {
