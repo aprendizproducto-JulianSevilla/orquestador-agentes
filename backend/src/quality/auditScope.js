@@ -53,11 +53,11 @@ export function sourceNeedsTest(filePath, paths) {
   if (!SOURCE.test(name) || isTestFile(filePath) || isEnvironmentArtifact(filePath)) {
     return false;
   }
+  if (isThinWrapper(filePath)) {
+    return false;
+  }
   if (isCritical(name)) {
     return !hasDirectPartner(name, paths);
-  }
-  if (isThinWrapper(filePath)) {
-    return !domainCovered(filePath, paths);
   }
   return false;
 }
@@ -90,17 +90,19 @@ export function isExposedConfig(name) {
 export function noteNodeFile(filePath, bytes, evidence) {
   const normalized = normalize(filePath);
   const text = Buffer.isBuffer(bytes) ? bytes.toString("utf8") : String(bytes);
-  if (normalized.endsWith("package.json")) {
+  if (/^(package\.json|backend\/package\.json|frontend\/package\.json)$/.test(normalized)) {
     try {
-      const parsed = JSON.parse(text);
-      if (parsed?.engines?.node) {
-        evidence.engines = String(parsed.engines.node);
+      const node = JSON.parse(text)?.engines?.node;
+      if (node) {
+        evidence.enginesList = evidence.enginesList || [];
+        evidence.enginesList.push(String(node));
+        evidence.engines = evidence.enginesList.find((item) => engineAllows22(item)) || String(node);
       }
     } catch {
       // A package.json that is not JSON does not declare an engine.
     }
   }
-  if (normalized.includes(".github/workflows/") && /\.ya?ml$/i.test(normalized)) {
+  if (normalized === ".github/workflows/ci.yml") {
     const match = text.match(/node-version:\s*["']?(\d+(?:\.\d+)*)/);
     if (match) {
       evidence.workflow = match[1];
@@ -113,10 +115,11 @@ export function noteNodeFile(filePath, bytes, evidence) {
  * @returns {boolean|null} True, false, or null when nothing was declared.
  */
 export function node22Ok(evidence) {
-  if (!evidence?.engines && !evidence?.workflow) {
+  const engines = evidence?.enginesList?.length ? evidence.enginesList : evidence?.engines ? [evidence.engines] : [];
+  if (engines.length === 0 && !evidence?.workflow) {
     return null;
   }
-  if (engineAllows22(evidence.engines) || majorIs22(evidence.workflow)) {
+  if (engines.some((item) => engineAllows22(item)) || majorIs22(evidence?.workflow)) {
     return true;
   }
   return false;
@@ -151,29 +154,6 @@ function isThinWrapper(filePath) {
   const name = filename(filePath);
   const normalized = normalize(filePath);
   return name === "routes.js" || /Model\.js$/i.test(name) || /\/api\/[^/]+\.jsx?$/i.test(normalized);
-}
-
-function domainCovered(filePath, paths) {
-  const normalized = normalize(filePath);
-  const dir = normalized.includes("/") ? normalized.slice(0, normalized.lastIndexOf("/")) : "";
-  const folder = dir.split("/").pop() || "";
-  const folderStem = folder.replace(/s$/i, "").toLowerCase();
-  const stem = filename(filePath).replace(/\.jsx?$/i, "").replace(/(Model|Service)$/i, "").toLowerCase();
-  return paths.some((candidate) => {
-    if (!isTestFile(candidate)) {
-      return false;
-    }
-    const candidatePath = normalize(candidate);
-    const candidateName = filename(candidate);
-    if (dir && (candidatePath === dir || candidatePath.startsWith(`${dir}/`))) {
-      return true;
-    }
-    if (/^api\.(test|spec)\.(js|jsx)$/i.test(candidateName) && (filename(filePath) === "routes.js" || normalized.includes("/api/"))) {
-      return true;
-    }
-    const probe = candidateName.replace(/\.(test|spec)\.(js|jsx)$/i, "").toLowerCase();
-    return (folderStem && probe.includes(folderStem)) || (stem && probe.includes(stem));
-  });
 }
 
 function hasDirectPartner(name, paths) {

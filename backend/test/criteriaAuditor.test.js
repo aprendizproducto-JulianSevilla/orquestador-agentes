@@ -6,12 +6,14 @@
  * An engine below 22 leaves that criterion unmet.
  * A stored row is kept only when the current scope still accepts it.
  * Lockfiles, tests, and source modules named like secrets stay out of H1..Hn.
+ * Node 22 is read from the backend, the frontend, and the CI workflow.
  */
 import { describe, expect, it } from "vitest";
 
 function pdfWords(raw) {
   return [...raw.matchAll(/<([0-9A-Fa-f]+)>/g)].map((match) => Buffer.from(match[1], "hex").toString("latin1")).join("");
 }
+import { noteNodeFile, node22Ok } from "../src/quality/auditScope.js";
 import { auditCriteria } from "../src/reports/criteriaAuditor.js";
 import { dictamenMarkdown } from "../src/reports/dictamen.js";
 import { writePdf } from "../src/reports/pdf.js";
@@ -66,7 +68,7 @@ describe("criteria auditor", () => {
     expect(result.verdict).toBe("APROBADO/PASS");
     expect(result.criteriaTable).toEqual([]);
     expect(result.metrics.failed).toBe(0);
-    expect(result.motivo).toContain("no hay README.md");
+    expect(result.motivo).toBe("Todos los criterios y reglas de calidad evaluados cumplen.");
   });
 
   it("drops section titles and marks Node 22 from the engine", () => {
@@ -132,6 +134,18 @@ describe("criteria auditor", () => {
     expect(text).not.toContain("package-lock.json");
     expect(text).toContain("userService.js");
     expect(text).toContain("credentials.json");
+    expect(text).toContain("2 comprobación(es) no cumplen");
+    expect(text).not.toContain("routes.js");
+  });
+
+  it("reads Node 22 from the app manifests and ignores a lockfile", () => {
+    const evidence = {};
+    noteNodeFile("package-lock.json", JSON.stringify({ engines: { node: ">=18" } }), evidence);
+    expect(evidence.engines).toBeUndefined();
+    noteNodeFile("backend/package.json", JSON.stringify({ engines: { node: ">=22.0.0" } }), evidence);
+    noteNodeFile("frontend/package.json", JSON.stringify({ engines: { node: ">=22.0.0" } }), evidence);
+    noteNodeFile(".github/workflows/ci.yml", "node-version: \"22\"\n", evidence);
+    expect(node22Ok(evidence)).toBe(true);
   });
 });
 

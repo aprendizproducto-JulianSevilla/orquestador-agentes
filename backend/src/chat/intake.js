@@ -13,7 +13,7 @@ import { Project, toProject } from "../projects/projectModel.js";
 import { Scan } from "../scans/scanModel.js";
 import { QualityAudit } from "../quality/qualityService.js";
 import { peekDuplicateReport } from "../quality/duplicatesAnalyzer.js";
-import { peekScanNote, readLocalReadme } from "../scans/scanNotes.js";
+import { peekScanNote, readLocalNodeEvidence, readLocalReadme } from "../scans/scanNotes.js";
 import { buildAgentReport } from "./multiAgentAuditor.js";
 import { ChatMessage } from "./chatService.js";
 import { openSession, requireSession, touchSession } from "./chatSessionModel.js";
@@ -73,7 +73,7 @@ export function createChatIntake({ chat, scans }) {
         scan,
         audit: audit ? { score: audit.score, findings: audit.findings } : null,
         readme,
-        nodeEvidence: noted?.node || null,
+        nodeEvidence: noted?.node || await readLocalNodeEvidence(project.repositoryUrl),
         duplicates: peekDuplicateReport(scan._id),
       });
       const created = [];

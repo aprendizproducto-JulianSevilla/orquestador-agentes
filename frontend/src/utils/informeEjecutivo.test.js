@@ -89,7 +89,7 @@ describe("executive report", () => {
       "Solución: Añadir la pareja de prueba del archivo.",
       "### Pruebas",
       "Existen: ninguno",
-      "Faltan: ninguno",
+      "Faltan: package-lock.json, backend/src/users/routes.js, src/userService.js",
       "### Requisitos",
       "| ID | Descripción | Estado |",
       "| --- | --- | --- |",
@@ -110,5 +110,7 @@ describe("executive report", () => {
     expect(report.markdown).not.toContain("Orquestador de agentes");
     expect(report.markdown).toContain("Node.js 22 o superior");
     expect(report.markdown).toContain("1 criterios evaluados, 0 cumplen, 1 fallan.");
+    expect(report.markdown).toContain("1 comprobación(es) no cumplen");
+    expect(report.markdown).toContain("**Qué falta:** src/userService.js");
   });
 });

@@ -6,6 +6,7 @@
  */
 import fs from "node:fs/promises";
 import path from "node:path";
+import { noteNodeFile } from "../quality/auditScope.js";
 
 const notes = new Map();
 
@@ -49,4 +50,25 @@ export async function readLocalReadme(repositoryUrl) {
   } catch {
     return null;
   }
+}
+
+const NODE_FILES = ["package.json", "backend/package.json", "frontend/package.json", ".github/workflows/ci.yml"];
+
+/**
+ * @param {string} repositoryUrl Local folder, never a GitHub URL.
+ * @returns {Promise<{ engines?: string, workflow?: string }|null>} Node pins, without the file text.
+ */
+export async function readLocalNodeEvidence(repositoryUrl) {
+  if (!repositoryUrl || /^https?:\/\//i.test(repositoryUrl)) {
+    return null;
+  }
+  const evidence = {};
+  for (const relative of NODE_FILES) {
+    try {
+      noteNodeFile(relative, await fs.readFile(path.join(repositoryUrl, relative)), evidence);
+    } catch {
+      // A missing manifest does not declare a Node version.
+    }
+  }
+  return evidence.engines || evidence.workflow ? evidence : null;
 }

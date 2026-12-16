@@ -6,6 +6,7 @@
  * Lockfiles, tests, docs, and source modules are not repeated from an old dictamen.
  * Decorative README titles are left out of the requirements table.
  * A service missing its test stays. A route covered by the domain does not.
+ * The motive sentence follows the filtered failure count.
  *
  * @param {{ messages?: object[], sessionId?: string|null, projectName?: string, now?: Date }} input Chat thread.
  * @returns {{ archivo: string, markdown: string }} Download name and Markdown.
@@ -61,7 +62,7 @@ export function construirReporte({ messages = [], sessionId = null, projectName 
       `- **Fecha y hora:** ${fecha}`,
       `- **Sesión:** ${sessionId || "sin sesión"}`,
       `- **Veredicto final:** ${veredicto}`,
-      `- **Motivo:** ${linea(dictamen, "Motivo") || "El dictamen no incluyó un motivo."}`,
+      `- **Motivo:** ${motivoDe(metricas)}`,
       `- **Métricas:** ${metricas.total} criterios evaluados, ${metricas.cumplen} cumplen, ${metricas.fallan} fallan.`,
       "",
       "## Resumen de fallos detectados",
@@ -71,7 +72,7 @@ export function construirReporte({ messages = [], sessionId = null, projectName 
       "## Estado de pruebas automatizadas (QA)",
       "",
       `- **Qué existe:** ${pruebas.existen}`,
-      `- **Qué falta:** ${pruebas.faltan}`,
+      `- **Qué falta:** ${faltanDe(dictamen)}`,
       "",
       "## Tabla resumen de requisitos evaluados",
       "",
@@ -143,6 +144,23 @@ function requisitosDe(texto) {
     const estado = (cells[2] || "").toLowerCase();
     return { id: cells[0], descripcion: cells[1], cumple: estado.includes("cumple") && !estado.includes("incumple") };
   });
+}
+
+function motivoDe(metricas) {
+  return metricas.fallan > 0 ? `${metricas.fallan} comprobación(es) no cumplen` : "Todos los criterios y reglas de calidad evaluados cumplen.";
+}
+
+function faltanDe(texto) {
+  const crudo = pruebasDe(texto).faltan;
+  if (!crudo || /ninguno|no indicó|no describió/i.test(crudo)) return crudo;
+  const kept = crudo.split(",").map((item) => item.trim()).filter(faltaPrueba);
+  return kept.length ? kept.join(", ") : "ninguno";
+}
+
+function faltaPrueba(filePath) {
+  const name = filePath.split("/").pop() || filePath;
+  const wrapper = name === "routes.js" || /Model\.js$/i.test(name) || /\/api\/[^/]+\.jsx?$/i.test(filePath);
+  return !wrapper && !esArtefacto(filePath, name) && !esPrueba(name) && !esDoc(filePath) && esCritico(name);
 }
 
 function pruebasDe(texto) {

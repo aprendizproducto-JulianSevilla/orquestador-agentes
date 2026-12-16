@@ -18,7 +18,7 @@ import { QualityAudit } from "../quality/qualityService.js";
 import { Scan, toScan } from "../scans/scanModel.js";
 import { ChatMessage } from "../chat/chatService.js";
 import { ChangeProposal } from "../developer/changeProposalModel.js";
-import { peekScanNote, readLocalReadme } from "../scans/scanNotes.js";
+import { peekScanNote, readLocalNodeEvidence, readLocalReadme } from "../scans/scanNotes.js";
 import { auditCriteria } from "./criteriaAuditor.js";
 import { markdown } from "./markdown.js";
 import { writePdf } from "./pdf.js";
@@ -104,7 +104,7 @@ async function executiveFor(content) {
     scan,
     audit: quality ? { score: quality.score, findings: quality.findings.filter((item) => findingApplies(item, scan?.paths || [])) } : null,
     readme,
-    nodeEvidence: noted?.node || null,
+    nodeEvidence: noted?.node || await readLocalNodeEvidence(project?.repositoryUrl),
   });
 }
 

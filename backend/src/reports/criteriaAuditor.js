@@ -49,7 +49,7 @@ export function auditCriteria({ project, scan, audit, readme, nodeEvidence = nul
   const evaluated = criteria.length + findings.length;
   return {
     verdict: failed === 0 ? "APROBADO/PASS" : "REPROBADO/FAIL",
-    motivo: motive(project, criteria.length, failed, findings.length, readme),
+    motivo: motive(failed),
     metrics: { evaluated, passed: evaluated - failed, failed },
     findings,
     qaStatus: qaStatus(paths),
@@ -125,16 +125,10 @@ function observations(findings, paths) {
   ];
 }
 
-function motive(project, criteriaCount, failed, qualityCount, readme) {
-  const name = project ? `${project.owner}/${project.name}` : "el proyecto";
-  if (!readme?.text) {
-    return failed === 0
-      ? `${name}: no hay README.md con criterios y no hay hallazgos de calidad.`
-      : `${name}: no hay README.md con criterios. Hay ${qualityCount} hallazgo(s) de calidad.`;
-  }
-  return failed === 0
-    ? `${name}: ${criteriaCount} criterio(s) del README cumplen y no hay hallazgos de calidad.`
-    : `${name}: ${failed} comprobación(es) no cumplen, incluidas ${qualityCount} de calidad.`;
+function motive(failed) {
+  return failed > 0
+    ? `${failed} comprobación(es) no cumplen`
+    : "Todos los criterios y reglas de calidad evaluados cumplen.";
 }
 
 function isStructural(text) {

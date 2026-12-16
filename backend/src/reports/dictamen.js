@@ -9,13 +9,19 @@ import { findingApplies } from "../quality/auditScope.js";
 export function dictamenMarkdown({ project, executive, duplicates, paths = [] }) {
   const name = project ? `${project.owner}/${project.name}` : "el proyecto";
   const findings = (executive.findings || []).filter((item) => findingApplies(item, paths));
-  const failed = executive.metrics.failed > 0 || executive.verdict.startsWith("REPROBADO");
+  const missing = (executive.qaStatus?.missing || []).filter((filePath) => findingApplies({ path: filePath, kind: "MISSING_TEST" }, paths));
+  const criteriaFailed = (executive.criteriaTable || []).filter((row) => row.status !== "cumple").length;
+  const failedCount = criteriaFailed + findings.length;
+  const evaluated = (executive.criteriaTable || []).length + findings.length;
+  const motivo = failedCount > 0
+    ? `${failedCount} comprobación(es) no cumplen`
+    : "Todos los criterios y reglas de calidad evaluados cumplen.";
   const lines = [
     "## Informe ejecutivo",
     `Proyecto: ${name}`,
-    `Veredicto: ${failed ? "fail" : "pass"}`,
-    `Motivo: ${executive.motivo}`,
-    `Criterios: ${executive.metrics.evaluated} evaluados, ${executive.metrics.passed} cumplen, ${executive.metrics.failed} fallan.`,
+    `Veredicto: ${failedCount > 0 ? "fail" : "pass"}`,
+    `Motivo: ${motivo}`,
+    `Criterios: ${evaluated} evaluados, ${evaluated - failedCount} cumplen, ${failedCount} fallan.`,
     "",
     "### Fallos",
   ];
@@ -29,7 +35,7 @@ export function dictamenMarkdown({ project, executive, duplicates, paths = [] })
     lines.push(`Impacto: ${item.impact}`);
     lines.push(`Solución: ${item.solution}`);
   });
-  lines.push("", "### Pruebas", `Existen: ${list(executive.qaStatus.existing)}`, `Faltan: ${list(executive.qaStatus.missing)}`);
+  lines.push("", "### Pruebas", `Existen: ${list(executive.qaStatus?.existing)}`, `Faltan: ${list(missing)}`);
   lines.push("", "### Requisitos", "| ID | Descripción | Estado |", "| --- | --- | --- |");
   executive.criteriaTable.forEach((row) => {
     lines.push(`| ${row.id} | ${row.criterion} | ${row.status === "cumple" ? "cumple" : "incumple"} |`);
