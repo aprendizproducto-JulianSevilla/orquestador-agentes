@@ -8,6 +8,7 @@
  * @returns {Promise<Buffer>} PDF bytes.
  */
 import PDFDocument from "pdfkit";
+import { listExecutiveFailures } from "./executiveFailures.js";
 
 const NAVY = "#003366";
 const ACCENT = "#0072CE";
@@ -33,8 +34,8 @@ function paint(doc, report, executive, sessionId, generatedAt) {
   field(doc, "Veredicto final", executive.verdict);
   field(doc, "Motivo", executive.motivo);
   field(doc, "Métricas", `${executive.metrics.evaluated} evaluadas, ${executive.metrics.passed} cumplen, ${executive.metrics.failed} fallan`);
-  heading(doc, "Resumen de fallos detectados (H1..Hn)");
-  failures(doc, executive.findings);
+  heading(doc, "Resumen de fallos detectados");
+  failures(doc, listExecutiveFailures(executive));
   heading(doc, "Estado de pruebas automatizadas (QA)");
   qaBlock(doc, executive.qaStatus);
   heading(doc, "Tabla resumen de requisitos evaluados (C1..Cn)");
@@ -69,7 +70,7 @@ function field(doc, label, value) {
 
 function failures(doc, findings) {
   if (!findings.length) {
-    body(doc, "No hay fallos H en esta revisión.");
+    body(doc, "No se encontraron fallos.");
     return;
   }
   findings.forEach((item) => {

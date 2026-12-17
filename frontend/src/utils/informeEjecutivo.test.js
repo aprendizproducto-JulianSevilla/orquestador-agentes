@@ -54,6 +54,35 @@ describe("executive report", () => {
     expect(pdf).toContain("REPROBADO/FAIL");
   });
 
+  it("shows criterion failures when static findings are empty", () => {
+    const soloCriterio = [
+      "## Informe ejecutivo",
+      "Proyecto: gorilla/mux",
+      "Veredicto: fail",
+      "Motivo: 1 comprobación(es) no cumplen",
+      "Criterios: 2 evaluados, 1 cumplen, 1 fallan.",
+      "### Fallos",
+      "Ninguno.",
+      "### Pruebas",
+      "Existen: ninguno",
+      "Faltan: ninguno",
+      "### Requisitos",
+      "| ID | Descripción | Estado |",
+      "| --- | --- | --- |",
+      "| C1 | El informe vive en README.md | cumple |",
+      "| C11 | [Serving Single Page Applications](#serving-single-page-applications) | incumple |",
+      "### Observaciones",
+      "- Sin bloques.",
+    ].join("\n");
+    const report = construirReporte({
+      messages: [{ role: "ASSISTANT", agent: "COORDINATOR", content: soloCriterio }],
+      sessionId: "ses_mux",
+    });
+    expect(report.markdown).not.toContain("No se encontraron fallos.");
+    expect(report.markdown).toContain("### C11.");
+    expect(report.markdown).toContain("Serving Single Page Applications");
+  });
+
   it("drops lockfiles, source secrets, tests, and route gaps from an old dictamen", () => {
     const noisy = [
       "## Informe ejecutivo",

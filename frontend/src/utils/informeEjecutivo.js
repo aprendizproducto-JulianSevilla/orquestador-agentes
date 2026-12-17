@@ -33,8 +33,11 @@ export function construirReporte({ messages = [], sessionId = null, projectName 
   const proyecto = projectName || proyectoDe(messages, dictamen);
   const veredicto = veredictoDe(dictamen);
   const crudos = fallosDe(dictamen);
-  const fallos = crudos.filter(hallazgoVigente);
   const requisitos = requisitosDe(dictamen).filter((row) => !esTitulo(row.descripcion));
+  const fallos = uniqFallos([
+    ...crudos.filter(hallazgoVigente),
+    ...requisitos.filter((row) => !row.cumple).map(falloDeCriterio),
+  ]);
   const metricas = metricasDe(dictamen, requisitos, crudos.length - fallos.length);
   const pruebas = pruebasDe(dictamen);
   const observaciones = listaDe(dictamen);
@@ -117,14 +120,41 @@ function metricasDe(texto, requisitos, omitidos = 0) {
   return { total: requisitos.length, cumplen: requisitos.length - fallan, fallan };
 }
 
+function falloDeCriterio(row) {
+  return {
+    id: row.id,
+    titulo: `Criterio incumplido: ${row.descripcion}`,
+    severidad: "Media",
+    que: "El requisito del README no se verifica con el inventario del escaneo.",
+    donde: `README.md · ${row.id}`,
+    impacto: "El producto no demuestra un requisito documentado.",
+    solucion: "Implementar o corregir lo exigido, o actualizar el README hasta que el criterio cumpla.",
+  };
+}
+
+function uniqFallos(items) {
+  const seen = new Set();
+  const kept = [];
+  for (const item of items) {
+    const key = item.id || item.titulo;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    kept.push(item);
+  }
+  return kept;
+}
+
 function fallosDe(texto) {
   const seccion = bloque(texto, "Fallos", "Pruebas");
   return seccion.split(/^####\s+/m).slice(1).map((parte, index) => {
     const [cabeza, ...resto] = parte.split("\n");
     const cuerpo = resto.join("\n");
+    const idFromHead = cabeza?.match(/^(C\d+|H\d+)\./i)?.[1]?.toUpperCase();
     return {
-      id: `H${index + 1}`,
-      titulo: cabeza?.split("|")[0]?.replace(/^H\d+\.\s*/, "").trim() || `Fallo ${index + 1}`,
+      id: idFromHead || `H${index + 1}`,
+      titulo: cabeza?.split("|")[0]?.replace(/^(?:C|H)\d+\.\s*/, "").trim() || `Fallo ${index + 1}`,
       severidad: /alta/i.test(cabeza || "") ? "Alta" : /baja/i.test(cabeza || "") ? "Baja" : "Media",
       que: campo(cuerpo, "Qué"),
       donde: campo(cuerpo, "Dónde"),

@@ -5,10 +5,12 @@
  * Each rendered finding is checked again with the current audit scope.
  */
 import { findingApplies } from "../quality/auditScope.js";
+import { listExecutiveFailures } from "./executiveFailures.js";
 
 export function dictamenMarkdown({ project, executive, duplicates, paths = [] }) {
   const name = project ? `${project.owner}/${project.name}` : "el proyecto";
   const findings = (executive.findings || []).filter((item) => findingApplies(item, paths));
+  const failureCards = listExecutiveFailures({ findings, criteriaTable: executive.criteriaTable });
   const missing = (executive.qaStatus?.missing || []).filter((filePath) => findingApplies({ path: filePath, kind: "MISSING_TEST" }, paths));
   const criteriaFailed = (executive.criteriaTable || []).filter((row) => row.status !== "cumple").length;
   const failedCount = criteriaFailed + findings.length;
@@ -25,11 +27,11 @@ export function dictamenMarkdown({ project, executive, duplicates, paths = [] })
     "",
     "### Fallos",
   ];
-  if (findings.length === 0) {
+  if (failureCards.length === 0) {
     lines.push("Ninguno.");
   }
-  findings.forEach((item, index) => {
-    lines.push(`#### H${index + 1}. ${item.title} | ${severityLabel(item.severity)}`);
+  failureCards.forEach((item) => {
+    lines.push(`#### ${item.id}. ${item.title} | ${severityLabel(item.severity)}`);
     lines.push(`Qué: ${item.whatFailed}`);
     lines.push(`Dónde: \`${item.location}\``);
     lines.push(`Impacto: ${item.impact}`);

@@ -63,6 +63,25 @@ describe("criteria auditor", () => {
     expect(result.motivo).toContain("2 comprobación(es)");
   });
 
+  it("lists failed criteria in the dictamen when there are no static findings", () => {
+    const paths = ["README.md"];
+    const executive = auditCriteria({
+      project,
+      scan: { paths },
+      audit: { findings: [] },
+      readme: {
+        path: "README.md",
+        text: "# Requisitos\n- El informe vive en README.md\n- La CI vive en .github/workflows/ci.yml\n",
+      },
+    });
+    expect(executive.findings).toEqual([]);
+    expect(executive.criteriaTable[1]).toMatchObject({ id: "C2", status: "no cumple" });
+    const text = dictamenMarkdown({ project, executive, duplicates: null, paths });
+    expect(text).toContain("#### C2.");
+    expect(text).toContain("Criterio incumplido");
+    expect(text).not.toMatch(/### Fallos\nNinguno\./);
+  });
+
   it("does not invent criteria when the README is missing", () => {
     const result = auditCriteria({ project, scan: { paths: [] }, audit: null, readme: null });
     expect(result.verdict).toBe("APROBADO/PASS");
