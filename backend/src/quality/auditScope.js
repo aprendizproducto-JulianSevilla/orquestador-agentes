@@ -1,6 +1,6 @@
 /**
  * Decides which files the static audit may score.
- * Comment ratio skips JSON, locks, markdown, YAML, workflows, plain text, and `.env.example`.
+ * Binary and media assets skip every static rule. Comment ratio also skips TOML, INI, CFG and formats without comments.
  * Test detection is multi-language and shared by QA and the static analyzer.
  * Large files apply only under `src/`, `lib/`, or `app/`, not tests or docs.
  * A direct test is required only for services, pages, and the audit engines.
@@ -14,6 +14,9 @@ const SOURCE_TREE = /(^|\/)(src|lib|app)\//i;
 const TEST_TREE = /(^|\/)(test|tests|__tests__|spec)(\/|$)|(^|\/)src\/test\//i;
 const MARKDOWN = /\.md$/i;
 const YAML = /\.ya?ml$/i;
+const CONFIG_NO_COMMENTS = /\.(toml|ini|cfg|conf)$/i;
+const BINARY_MEDIA_EXT =
+  /\.(jpe?g|png|gif|webp|ico|svg|pdf|zip|tar|gz|woff2?|ttf|eot|mp3|mp4|bin|exe|dll|so|dylib)$/i;
 const SECRET_WORD = /secret|credential|password/i;
 const CRITICAL = new Set(["analyzer.js", "scanner.js", "criteriaAuditor.js", "duplicatesAnalyzer.js"]);
 
@@ -90,7 +93,7 @@ export function hasTestPartner(sourceFileName, paths) {
  */
 export function skipsLargeFileRule(filePath) {
   const normalized = normalize(filePath);
-  if (isEnvironmentArtifact(filePath) || isTestFile(filePath) || isMarkdown(filePath)) {
+  if (isBinaryOrMedia(filePath) || isEnvironmentArtifact(filePath) || isTestFile(filePath) || isMarkdown(filePath)) {
     return true;
   }
   return !SOURCE_TREE.test(normalized);
@@ -105,7 +108,7 @@ export function skipsSizeRule(filePath) {
  * @returns {boolean} True when duplicate detection should ignore this path.
  */
 export function skipsDuplicateRule(filePath) {
-  return isEnvironmentArtifact(filePath);
+  return isBinaryOrMedia(filePath) || isEnvironmentArtifact(filePath);
 }
 
 /**
@@ -114,7 +117,8 @@ export function skipsDuplicateRule(filePath) {
  */
 export function skipsCommentRule(filePath) {
   return (
-    isEnvironmentArtifact(filePath)
+    isBinaryOrMedia(filePath)
+    || isEnvironmentArtifact(filePath)
     || isTestFile(filePath)
     || isDocFile(filePath)
     || lacksCommentSyntax(filePath)
@@ -127,7 +131,8 @@ export function skipsCommentRule(filePath) {
  */
 export function skipsMarkerRule(filePath) {
   return (
-    isEnvironmentArtifact(filePath)
+    isBinaryOrMedia(filePath)
+    || isEnvironmentArtifact(filePath)
     || isTestFile(filePath)
     || isDocFile(filePath)
     || lacksCommentSyntax(filePath)
@@ -326,6 +331,10 @@ function isMarkdown(filePath) {
   return MARKDOWN.test(filename(filePath).toLowerCase());
 }
 
+function isBinaryOrMedia(filePath) {
+  return BINARY_MEDIA_EXT.test(filename(filePath).toLowerCase());
+}
+
 function lacksCommentSyntax(filePath) {
   const normalized = normalize(filePath);
   const name = filename(filePath).toLowerCase();
@@ -333,6 +342,9 @@ function lacksCommentSyntax(filePath) {
     return true;
   }
   if (YAML.test(name) || normalized.includes(".github/workflows/")) {
+    return true;
+  }
+  if (CONFIG_NO_COMMENTS.test(name)) {
     return true;
   }
   if (/\.(json|txt)$/i.test(name)) {

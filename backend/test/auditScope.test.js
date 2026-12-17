@@ -67,6 +67,19 @@ describe("static rule exclusions", () => {
     expect(result.findings.map((item) => item.kind)).toEqual([]);
   });
 
+  it("skips static rules on binary assets and TOML config (pallets/click style paths)", () => {
+    const noisy = { lineCount: 500, commentLineCount: 0, todoLineCount: 3, byteLength: 80_000, contentHash: "img" };
+    expect(skipsCommentRule("examples/imagepipe/example01.jpg")).toBe(true);
+    expect(skipsCommentRule("pyproject.toml")).toBe(true);
+    const result = analyze([
+      file("examples/imagepipe/example01.jpg", noisy),
+      file("pyproject.toml", { ...noisy, contentHash: "toml", byteLength: 400 }),
+      file("examples/imagepipe/example01-copy.jpg", { ...noisy, contentHash: "img" }),
+    ]);
+    expect(result.findings.map((item) => item.kind)).toEqual([]);
+    expect(result.score).toBe(100);
+  });
+
   it("skips large-file rule on tests and keeps it for src modules", () => {
     const noisy = { lineCount: 400, commentLineCount: 0 };
     expect(skipsLargeFileRule("container/smoke_test.py")).toBe(true);
