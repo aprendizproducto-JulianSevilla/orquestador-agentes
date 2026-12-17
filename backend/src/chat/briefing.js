@@ -5,6 +5,8 @@
  * Coverage counts source files that have a partner test, the same rule as the quality screen.
  * Citations use line 1 because the scan does not keep source text.
  */
+import { hasTestPartner, isTestFile } from "../quality/auditScope.js";
+
 const SOURCE = /\.(js|jsx|ts|tsx|py|java)$/i;
 const EXTENSIONS = {
   js: "JavaScript",
@@ -108,12 +110,11 @@ function letter(score) {
 }
 
 function coverageText(paths) {
-  const names = new Set(paths.map((filePath) => filePath.split(/[/\\]/).pop()));
-  const sources = paths.filter((filePath) => SOURCE.test(filePath) && !isTest(filePath));
+  const sources = paths.filter((filePath) => SOURCE.test(filePath) && !isTestFile(filePath));
   if (sources.length === 0) {
     return "Cobertura estimada: no hay archivos fuente indexados.";
   }
-  const passing = sources.filter((filePath) => hasPartner(filePath, names)).length;
+  const passing = sources.filter((filePath) => hasTestPartner(basename(filePath), paths)).length;
   const percent = Math.round((passing * 100) / sources.length);
   return `Cobertura estimada: ${passing} de ${sources.length} archivos fuente tienen una prueba (${percent}%).`;
 }
@@ -151,13 +152,7 @@ function cite(allowed, candidates) {
   return chosen.map((filePath) => ({ path: filePath, line: 1 }));
 }
 
-function isTest(filePath) {
-  const base = filePath.split(/[/\\]/).pop() || "";
-  return base.includes(".test.") || base.includes(".spec.") || base.startsWith("test_");
-}
-
-function hasPartner(filePath, names) {
-  const base = filePath.split(/[/\\]/).pop() || filePath;
-  const stem = base.replace(/\.(jsx|tsx|js|ts|py|java)$/i, "");
-  return [`${stem}.test.js`, `${stem}.test.jsx`, `${stem}.spec.js`, `${stem}Test.java`].some((name) => names.has(name));
+function basename(filePath) {
+  const parts = String(filePath).split(/[/\\]/);
+  return parts[parts.length - 1] || filePath;
 }

@@ -1,6 +1,7 @@
 /**
  * Decides which files the static audit may score.
- * Comment ratio skips JSON, locks, markdown, plain text, and `.env.example`.
+ * Comment ratio skips JSON, locks, markdown, YAML, workflows, plain text, and `.env.example`.
+ * Test detection is multi-language and shared by QA and the static analyzer.
  * Large files apply only under `src/`, `lib/`, or `app/`, not tests or docs.
  * A direct test is required only for services, pages, and the audit engines.
  * Routes, models, and api wrappers are covered by a test of the same domain.
@@ -10,7 +11,9 @@ const SOURCE = /\.(js|jsx|py|java)$/i;
 const TEST_FILE = /\.(test|spec)\./i;
 const CONFIG_DATA = /\.(json|ya?ml|ini|properties)$/i;
 const SOURCE_TREE = /(^|\/)(src|lib|app)\//i;
+const TEST_TREE = /(^|\/)(test|tests|__tests__|spec)(\/|$)|(^|\/)src\/test\//i;
 const MARKDOWN = /\.md$/i;
+const YAML = /\.ya?ml$/i;
 const SECRET_WORD = /secret|credential|password/i;
 const CRITICAL = new Set(["analyzer.js", "scanner.js", "criteriaAuditor.js", "duplicatesAnalyzer.js"]);
 
@@ -27,7 +30,58 @@ export function isEnvironmentArtifact(filePath) {
   if (/\.config\.(js|ts)$/i.test(name)) {
     return true;
   }
-  return /(^|\/)(test|__tests__)\//i.test(normalized);
+  return isUnderTestTree(normalized);
+}
+
+/**
+ * @param {string} filePath Path relative to the scanned root.
+ * @returns {boolean} True when the path is a test file or lives under a test directory.
+ */
+export function isTestFile(filePath) {
+  const normalized = normalize(filePath);
+  const name = filename(normalized);
+  const lower = name.toLowerCase();
+  if (isUnderTestTree(normalized)) {
+    return true;
+  }
+  if (TEST_FILE.test(lower)) {
+    return true;
+  }
+  if (lower.endsWith(".py") && (lower.startsWith("test_") || lower.endsWith("_test.py"))) {
+    return true;
+  }
+  if (lower.endsWith("_test.go")) {
+    return true;
+  }
+  if (/Tests?\.java$/i.test(name) || /Spec\.java$/i.test(name)) {
+    return true;
+  }
+  if (/Tests?\.kt$/i.test(name) || /Spec\.kt$/i.test(name)) {
+    return true;
+  }
+  if (/Tests?\.cs$/i.test(name)) {
+    return true;
+  }
+  if (lower.endsWith("_spec.rb") || lower.endsWith("_test.rb")) {
+    return true;
+  }
+  if (/Test\.php$/i.test(name)) {
+    return true;
+  }
+  if (lower.endsWith("_test.rs")) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * @param {string} sourceFileName Source file name, not a directory.
+ * @param {string[]} paths Every path in the same scan.
+ * @returns {boolean} True when a conventional test partner file is present.
+ */
+export function hasTestPartner(sourceFileName, paths) {
+  const names = new Set(paths.map((item) => filename(item)));
+  return partnerNames(sourceFileName).some((partner) => names.has(partner));
 }
 
 /**
@@ -72,7 +126,12 @@ export function skipsCommentRule(filePath) {
  * @returns {boolean} True when task-marker rules do not apply.
  */
 export function skipsMarkerRule(filePath) {
-  return isEnvironmentArtifact(filePath) || isTestFile(filePath) || isDocFile(filePath);
+  return (
+    isEnvironmentArtifact(filePath)
+    || isTestFile(filePath)
+    || isDocFile(filePath)
+    || lacksCommentSyntax(filePath)
+  );
 }
 
 /**
@@ -210,11 +269,36 @@ function partnerNames(name) {
     return testScripts(name.slice(0, -3));
   }
   if (lower.endsWith(".java")) {
-    return [`${name.slice(0, -5)}Test.java`];
+    const stem = name.slice(0, -5);
+    return [`${stem}Test.java`, `${stem}Tests.java`, `${stem}Spec.java`, ...testScripts(stem)];
   }
   if (lower.endsWith(".py")) {
     const stem = name.slice(0, -3);
     return [`test_${stem}.py`, `${stem}_test.py`];
+  }
+  if (lower.endsWith(".go")) {
+    const stem = name.slice(0, -3);
+    return [`${stem}_test.go`];
+  }
+  if (lower.endsWith(".kt")) {
+    const stem = name.slice(0, -3);
+    return [`${stem}Test.kt`, `${stem}Tests.kt`, `${stem}Spec.kt`];
+  }
+  if (lower.endsWith(".cs")) {
+    const stem = name.slice(0, -3);
+    return [`${stem}Test.cs`, `${stem}Tests.cs`];
+  }
+  if (lower.endsWith(".rb")) {
+    const stem = name.slice(0, -3);
+    return [`${stem}_spec.rb`, `${stem}_test.rb`];
+  }
+  if (lower.endsWith(".php")) {
+    const stem = name.slice(0, -4);
+    return [`${stem}Test.php`];
+  }
+  if (lower.endsWith(".rs")) {
+    const stem = name.slice(0, -3);
+    return [`${stem}_test.rs`];
   }
   return [];
 }
@@ -223,10 +307,8 @@ function testScripts(stem) {
   return [`${stem}.test.js`, `${stem}.spec.js`, `${stem}.test.jsx`, `${stem}.spec.jsx`];
 }
 
-function isTestFile(filePath) {
-  const name = filename(filePath);
-  const lower = name.toLowerCase();
-  return TEST_FILE.test(lower) || lower.startsWith("test_") || /Test\.java$/i.test(name) || /(^|\/)(test|__tests__)\//i.test(normalize(filePath));
+function isUnderTestTree(normalizedPath) {
+  return TEST_TREE.test(normalizedPath);
 }
 
 function isDocFile(filePath) {
@@ -245,8 +327,12 @@ function isMarkdown(filePath) {
 }
 
 function lacksCommentSyntax(filePath) {
+  const normalized = normalize(filePath);
   const name = filename(filePath).toLowerCase();
   if (name === ".env.example" || name === ".env.sample" || name === ".env.template") {
+    return true;
+  }
+  if (YAML.test(name) || normalized.includes(".github/workflows/")) {
     return true;
   }
   if (/\.(json|txt)$/i.test(name)) {

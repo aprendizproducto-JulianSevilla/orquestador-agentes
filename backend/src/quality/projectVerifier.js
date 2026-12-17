@@ -5,6 +5,7 @@
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { isTestFile } from "./auditScope.js";
 
 const PENALTIES = { high: 15, medium: 8, low: 3 };
 
@@ -24,7 +25,7 @@ export async function verifyProject({ root, paths = [], nodeVersion = process.ve
     nodeDeclared: Boolean(engines),
     nodeOk: engines ? nodeSatisfies(nodeVersion, engines) : null,
     hasTestScript: testScript.length > 0,
-    hasTests: paths.some((item) => isTestPath(item)),
+    hasTests: paths.some((item) => isTestFile(item)),
     hasWorkflow: paths.some((item) => item.includes(".github/workflows/") && /\.ya?ml$/i.test(item)),
     penalties: PENALTIES,
   };
@@ -55,8 +56,3 @@ function nodeSatisfies(version, range) {
   return true;
 }
 
-function isTestPath(filePath) {
-  const name = filePath.split(/[/\\]/).pop() || "";
-  const lower = name.toLowerCase();
-  return lower.includes(".test.") || lower.includes(".spec.") || lower.startsWith("test_") || /Test\.java$/i.test(name);
-}

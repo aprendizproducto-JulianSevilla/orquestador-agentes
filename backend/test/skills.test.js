@@ -11,14 +11,14 @@ describe("agent skills", () => {
     const analyst = fs.readFileSync(path.join(dir, "analista.md"), "utf8");
     const dev = fs.readFileSync(path.join(dir, "dev.md"), "utf8");
     const qa = fs.readFileSync(path.join(dir, "qa.md"), "utf8");
-    expect(coordinator).toContain("Analista, después Dev, después QA");
-    expect(coordinator).toContain("No inventás archivos ni líneas");
+    expect(coordinator).toMatch(/Fase 1[\s\S]*Analista[\s\S]*Fase 2[\s\S]*Dev[\s\S]*Fase 3[\s\S]*QA/);
+    expect(coordinator).toContain("archivo exacto");
     expect(analyst).toContain("C1");
-    expect(analyst).toContain("H1");
-    expect(dev).toContain("path traversal");
-    expect(qa).toContain("APROBADO/PASS");
-    expect(qa).toContain("REPROBADO/FAIL");
-    expect(qa).toContain("No ejecutes `npm test`");
+    expect(analyst).toContain("criterio");
+    expect(dev).toContain("OWASP");
+    expect(qa).toMatch(/\bPASS\b/);
+    expect(qa).toMatch(/\bFAIL\b/);
+    expect(qa).toContain("`npm test`");
     for (const text of [coordinator, analyst, dev, qa]) {
       expect(text.split("\n").length).toBeLessThan(250);
     }

@@ -4,6 +4,8 @@
  * Coverage counts source files that have a partner test. The letter follows the score bands.
  * Citations keep at most three paths that the scan actually read.
  */
+import { hasTestPartner, isTestFile } from "../quality/auditScope.js";
+
 const SOURCE = /\.(js|jsx|py|java)$/i;
 const EXTENSIONS = {
   js: "JavaScript", jsx: "JavaScript", ts: "TypeScript", tsx: "TypeScript",
@@ -72,12 +74,11 @@ export function folderTable(paths) {
 }
 
 export function coverageText(paths) {
-  const names = new Set(paths.map((filePath) => filename(filePath)));
-  const sources = paths.filter((filePath) => SOURCE.test(filePath) && !isTest(filename(filePath)));
+  const sources = paths.filter((filePath) => SOURCE.test(filePath) && !isTestFile(filePath));
   if (sources.length === 0) {
     return "Cobertura: no hay archivos fuente .js, .jsx, .py o .java.";
   }
-  const passing = sources.filter((filePath) => hasPartner(filename(filePath), names)).length;
+  const passing = sources.filter((filePath) => hasTestPartner(filename(filePath), paths)).length;
   return `Cobertura: ${passing} de ${sources.length} archivos fuente tienen prueba.`;
 }
 
@@ -124,23 +125,6 @@ function countsOf(paths, key) {
     counts.set(name, (counts.get(name) || 0) + 1);
   }
   return counts;
-}
-
-function hasPartner(name, names) {
-  const lower = name.toLowerCase();
-  const stem = name.replace(/\.(jsx|js|py|java)$/i, "");
-  if (lower.endsWith(".java")) {
-    return names.has(`${stem}Test.java`);
-  }
-  if (lower.endsWith(".py")) {
-    return names.has(`test_${stem}.py`) || names.has(`${stem}_test.py`);
-  }
-  return [`${stem}.test.js`, `${stem}.spec.js`, `${stem}.test.jsx`, `${stem}.spec.jsx`].some((item) => names.has(item));
-}
-
-function isTest(name) {
-  const lower = name.toLowerCase();
-  return lower.includes(".test.") || lower.includes(".spec.") || lower.startsWith("test_") || /Test\.java$/i.test(name);
 }
 
 function filename(filePath) {

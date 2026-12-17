@@ -7,7 +7,7 @@
  * The README text is not stored. Callers pass the text they already read.
  */
 import { criteriaFrom, lineOf, meets } from "../chat/auditFormat.js";
-import { findingApplies, node22Ok, sourceNeedsTest } from "../quality/auditScope.js";
+import { findingApplies, isTestFile, node22Ok, sourceNeedsTest } from "../quality/auditScope.js";
 
 const TITLES = {
   LARGE_FILE: "Archivo demasiado grande",
@@ -70,7 +70,7 @@ function criterionStatus(text, paths, findings, nodeEvidence) {
   if (/\bci\b|workflow|github actions/.test(lower) && !hasWorkflow(paths)) {
     return "no cumple";
   }
-  if (/prueba|\btests?\b/.test(lower) && !paths.some((item) => isTest(filename(item)))) {
+  if (/prueba|\btests?\b/.test(lower) && !paths.some((item) => isTestFile(item))) {
     return "no cumple";
   }
   if (/calidad|hallazgo/.test(lower) && findings.some((item) => item.severity === "HIGH")) {
@@ -101,8 +101,7 @@ function qaStatus(paths) {
   const existing = [];
   const missing = [];
   for (const filePath of paths) {
-    const name = filename(filePath);
-    if (isTest(name)) {
+    if (isTestFile(filePath)) {
       existing.push(filePath);
     } else if (sourceNeedsTest(filePath, paths)) {
       missing.push(filePath);
@@ -142,11 +141,6 @@ function isStructural(text) {
 
 function isNode22(text) {
   return /node\.js\s*22/i.test(String(text));
-}
-
-function isTest(name) {
-  const lower = name.toLowerCase();
-  return lower.includes(".test.") || lower.includes(".spec.") || lower.startsWith("test_") || /Test\.java$/i.test(name);
 }
 
 function filename(filePath) {
