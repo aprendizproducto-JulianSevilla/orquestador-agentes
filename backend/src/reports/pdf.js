@@ -9,6 +9,7 @@
  */
 import PDFDocument from "pdfkit";
 import { listExecutiveFailures } from "./executiveFailures.js";
+import { sanitizePdfText } from "./pdfText.js";
 
 const NAVY = "#003366";
 const ACCENT = "#0072CE";
@@ -30,7 +31,7 @@ function paint(doc, report, executive, sessionId, generatedAt) {
   banner(doc);
   field(doc, "Proyecto", `${report.owner}/${report.name} · rama ${report.branch}`);
   field(doc, "Fecha/hora", generatedAt.toLocaleString("es", { dateStyle: "short", timeStyle: "short" }));
-  field(doc, "Sesión", sessionId || "—");
+  field(doc, "Sesión", sessionId || "-");
   field(doc, "Veredicto final", executive.verdict);
   field(doc, "Motivo", executive.motivo);
   field(doc, "Métricas", `${executive.metrics.evaluated} evaluadas, ${executive.metrics.passed} cumplen, ${executive.metrics.failed} fallan`);
@@ -58,14 +59,14 @@ function banner(doc) {
 
 function heading(doc, title) {
   doc.moveDown(0.6);
-  doc.font("Helvetica-Bold").fontSize(13).fillColor(ACCENT).text(title, { width: width(doc) });
+  doc.font("Helvetica-Bold").fontSize(13).fillColor(ACCENT).text(sanitizePdfText(title), { width: width(doc) });
   doc.fillColor(INK);
   doc.moveDown(0.2);
 }
 
 function field(doc, label, value) {
-  doc.font("Helvetica-Bold").fontSize(11).text(`${label}: `, { continued: true, width: width(doc) });
-  doc.font("Helvetica").text(value || "—", { width: width(doc) });
+  doc.font("Helvetica-Bold").fontSize(11).text(`${sanitizePdfText(label)}: `, { continued: true, width: width(doc) });
+  doc.font("Helvetica").text(sanitizePdfText(value) || "-", { width: width(doc) });
 }
 
 function failures(doc, findings) {
@@ -92,11 +93,11 @@ function criteria(doc, rows) {
     body(doc, "No hay criterios en el README.");
     return;
   }
-  rows.forEach((row) => body(doc, `${row.id}: ${row.criterion} — ${row.status}`));
+  rows.forEach((row) => body(doc, `${row.id}: ${row.criterion} - ${row.status}`));
 }
 
 function body(doc, line) {
-  doc.font("Helvetica").fontSize(10).fillColor(INK).text(line, { width: width(doc) });
+  doc.font("Helvetica").fontSize(10).fillColor(INK).text(sanitizePdfText(line), { width: width(doc) });
 }
 
 function list(values) {

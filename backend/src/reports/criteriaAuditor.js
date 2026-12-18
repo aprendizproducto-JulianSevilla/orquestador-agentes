@@ -8,6 +8,7 @@
  */
 import { criteriaFrom, lineOf, meets } from "../chat/auditFormat.js";
 import { findingApplies, isTestFile, node22Ok, sourceNeedsTest } from "../quality/auditScope.js";
+import { executiveMetrics } from "./executiveFailures.js";
 
 const TITLES = {
   LARGE_FILE: "Archivo demasiado grande",
@@ -44,13 +45,13 @@ export function auditCriteria({ project, scan, audit, readme, nodeEvidence = nul
     status: criterionStatus(item.text, paths, stored, nodeEvidence),
   }));
   const findings = stored.map((item, index) => toFinding(item, index));
-  const criteriaFailed = criteria.filter((item) => item.status !== "cumple").length;
-  const failed = criteriaFailed + findings.length;
-  const evaluated = criteria.length + findings.length;
+  const executive = { findings, criteriaTable: criteria };
+  const metrics = executiveMetrics(executive);
+  const failed = metrics.failed;
   return {
     verdict: failed === 0 ? "APROBADO/PASS" : "REPROBADO/FAIL",
     motivo: motive(failed),
-    metrics: { evaluated, passed: evaluated - failed, failed },
+    metrics,
     findings,
     qaStatus: qaStatus(paths),
     criteriaTable: criteria,

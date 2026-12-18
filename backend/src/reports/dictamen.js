@@ -5,16 +5,15 @@
  * Each rendered finding is checked again with the current audit scope.
  */
 import { findingApplies } from "../quality/auditScope.js";
-import { listExecutiveFailures } from "./executiveFailures.js";
+import { executiveMetrics, listExecutiveFailures } from "./executiveFailures.js";
 
 export function dictamenMarkdown({ project, executive, duplicates, paths = [] }) {
   const name = project ? `${project.owner}/${project.name}` : "el proyecto";
   const findings = (executive.findings || []).filter((item) => findingApplies(item, paths));
   const failureCards = listExecutiveFailures({ findings, criteriaTable: executive.criteriaTable });
   const missing = (executive.qaStatus?.missing || []).filter((filePath) => findingApplies({ path: filePath, kind: "MISSING_TEST" }, paths));
-  const criteriaFailed = (executive.criteriaTable || []).filter((row) => row.status !== "cumple").length;
-  const failedCount = criteriaFailed + findings.length;
-  const evaluated = (executive.criteriaTable || []).length + findings.length;
+  const { evaluated, failed: failedCount } = executiveMetrics({ findings, criteriaTable: executive.criteriaTable });
+  const passedCount = (executive.criteriaTable || []).filter((row) => row.status === "cumple").length;
   const motivo = failedCount > 0
     ? `${failedCount} comprobación(es) no cumplen`
     : "Todos los criterios y reglas de calidad evaluados cumplen.";
@@ -23,7 +22,7 @@ export function dictamenMarkdown({ project, executive, duplicates, paths = [] })
     `Proyecto: ${name}`,
     `Veredicto: ${failedCount > 0 ? "fail" : "pass"}`,
     `Motivo: ${motivo}`,
-    `Criterios: ${evaluated} evaluados, ${evaluated - failedCount} cumplen, ${failedCount} fallan.`,
+    `Criterios: ${evaluated} evaluados, ${passedCount} cumplen, ${failedCount} fallan.`,
     "",
     "### Fallos",
   ];
