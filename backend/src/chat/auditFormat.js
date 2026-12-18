@@ -1,6 +1,6 @@
 /**
  * Formatea rutas del escaneo, criterios del README y líneas de hallazgos para el informe del agente.
- * Los recuentos usan las rutas almacenadas. Un criterio cumple el escaneo cuando todo archivo nombrado está presente.
+ * Los recuentos usan las rutas almacenadas. Un criterio cumple el escaneo cuando cada archivo nombrado está presente.
  * La cobertura cuenta archivos fuente con prueba pareja. La letra sigue las bandas de puntuación.
  * Las citas conservan como máximo tres rutas que el escaneo leyó realmente.
  */
@@ -37,7 +37,7 @@ export function criteriaFrom(readme) {
 /**
  * @param {string} text Texto del criterio.
  * @param {string[]} paths Rutas relativas escaneadas.
- * @returns {boolean} True cuando todo archivo nombrado en el texto fue escaneado.
+ * @returns {boolean} True cuando cada archivo nombrado en el texto fue escaneado.
  */
 export function meets(text, paths) {
   const named = text.match(/[\w./-]+\.(?:js|jsx|py|java|md|yml|yaml|json)/gi) || [];

@@ -7,7 +7,7 @@
  * Los campos del formulario de invitación ocupan el ancho de la tarjeta.
  * Los tiempos relativos de actividad quedan a la derecha de cada evento.
  * Una fila de persona mantiene nombre, selector de rol, estado y Quitar en una línea.
- * Chat usa todo el ancho, trunca el id de sesión y envuelve enlaces largos de scan.
+ * Chat usa el ancho completo, trunca el id de sesión y envuelve enlaces largos de scan.
  */
 .btn {
   border-radius: 12px;

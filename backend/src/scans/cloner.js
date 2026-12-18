@@ -12,6 +12,7 @@ import { usesExplicitBranch } from "../projects/githubUrl.js";
 import { cloneErrorDetail } from "./cloneMessage.js";
 import { copyLocalWorkspace, isLocalDirectory } from "./localReader.js";
 
+/** Devuelve onAuth para isomorphic-git cuando hay token de GitHub. */
 function onAuthFactory(token) {
   return token ? () => ({ username: "x-access-token", password: token }) : undefined;
 }
@@ -30,6 +31,7 @@ export async function resolveRemoteDefaultBranch(repositoryUrl, token) {
   return head.replace(/^refs\/heads\//, "");
 }
 
+/** Ejecuta git.clone con singleBranch cuando hay ref concreta. */
 async function runClone(directory, repositoryUrl, ref, token) {
   const options = {
     fs,
@@ -59,6 +61,10 @@ function missingRefError(error) {
   return /could not find/i.test(String(error?.message || ""));
 }
 
+/**
+ * Clona GitHub o copia una carpeta local en directory.
+ * Con rama vacía usa la rama por defecto del remoto; con main fallida reintenta esa rama por defecto.
+ */
 export async function cloneRepository({ directory, repositoryUrl, branch, token }) {
   if (await isLocalDirectory(repositoryUrl)) {
     try {

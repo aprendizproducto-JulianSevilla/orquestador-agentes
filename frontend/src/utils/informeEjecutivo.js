@@ -11,6 +11,7 @@
  * @param {{ messages?: object[], sessionId?: string|null, projectName?: string, now?: Date }} input Hilo de chat.
  * @returns {{ archivo: string, markdown: string }} Nombre de descarga y Markdown.
  */
+/** Arma el informe cuando el coordinador ya cerró veredicto; si no, devuelve plantilla SIN VEREDICTO. */
 export function construirReporte({ messages = [], sessionId = null, projectName = "", now = new Date() } = {}) {
   const dictamen = dictamenDe(messages);
   const fecha = now.toLocaleString("es-CO", { hour12: false });
@@ -120,6 +121,7 @@ function metricasDe(texto, requisitos, omitidos = 0) {
   return { total: requisitos.length, cumplen: requisitos.length - fallan, fallan };
 }
 
+/** Convierte una fila Incumple de la tabla en tarjeta de fallo para el resumen. */
 function falloDeCriterio(row) {
   return {
     id: row.id,

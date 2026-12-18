@@ -5,7 +5,7 @@
  * VITE_API_URL antepone /api, /oauth2 y /login/oauth2 cuando la UI vive en otro host.
  * Un valor vacío mantiene el proxy de Vite y las cookies del mismo origen.
  * @param {string} path Ruta de API que comienza con /api.
- * @param {object} [options] Método, cuerpo y cabeceras extra.
+ * @param {object} [options] Verbo HTTP, cuerpo y cabeceras extra.
  * @returns {Promise<any>} JSON parseado o null si la respuesta está vacía.
  */
 const API_BASE = String(import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
