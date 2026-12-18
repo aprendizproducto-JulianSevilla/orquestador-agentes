@@ -1,8 +1,8 @@
 /**
- * Client calls that read the report and download it as Markdown or PDF.
- * The download uses the filename from the Content-Disposition header when it is present.
- * @param {string} projectId Project id.
- * @returns {Promise<object>} Report JSON or a blob download.
+ * Llamadas de cliente que leen el informe y lo descargan en Markdown o PDF.
+ * La descarga usa el nombre de archivo de la cabecera Content-Disposition cuando está presente.
+ * @param {string} projectId Id del proyecto.
+ * @returns {Promise<object>} JSON del informe o descarga blob.
  */
 import { api, apiCredentials, apiUrl } from "./http.js";
 

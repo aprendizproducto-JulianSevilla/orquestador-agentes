@@ -1,9 +1,9 @@
 /**
- * Loads filtered audit events and the minutes estimated for each agent.
- * Empty filters ask for every agent and every level.
+ * Carga eventos de auditoría filtrados y los minutos estimados por agente.
+ * Filtros vacíos piden todos los agentes y todos los niveles.
  *
- * @param {{ agent?: string, level?: string, q?: string }} filters Screen filters.
- * @returns {Promise<object>} Events and timeByAgent.
+ * @param {{ agent?: string, level?: string, q?: string }} filters Filtros de la pantalla.
+ * @returns {Promise<object>} Eventos y timeByAgent.
  */
 import { api } from "./http.js";
 

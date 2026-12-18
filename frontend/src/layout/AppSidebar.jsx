@@ -1,10 +1,10 @@
 /**
- * Fixed executive sidebar for the authenticated shell.
- * Renders primary routes with icons, optional saved chat sessions on `/chat`,
- * a static Node.js engine label, and the signed-in user block with logout.
- * Session search and list UI come from ChatSessionPanel in compact mode.
+ * Barra lateral ejecutiva fija del shell autenticado.
+ * Muestra rutas principales con iconos, sesiones de chat guardadas opcionales en `/chat`,
+ * una etiqueta estática del motor Node.js y el bloque del usuario con logout.
+ * La búsqueda y lista de sesiones provienen de ChatSessionPanel en modo compacto.
  *
- * @returns {import("react").JSX.Element} The dark left navigation column.
+ * @returns {import("react").JSX.Element} Columna de navegación izquierda oscura.
  */
 import { NavLink, useLocation } from "react-router-dom";
 import "./AppSidebar.css";
@@ -14,7 +14,7 @@ import { useChatWorkspace } from "../chat/ChatWorkspaceContext.jsx";
 import { NavIcon } from "../components/ShellIcons.jsx";
 import { ChatSessionPanel } from "../pages/ChatSessionPanel.jsx";
 
-/** Primary routes; `admin` entries hide unless the role may manage projects. */
+/** Rutas principales; las entradas `admin` se ocultan si el rol no puede gestionar proyectos. */
 const LINKS = [
   { to: "/chat", label: "Chat" },
   { to: "/informe", label: "Informe" },
@@ -64,7 +64,7 @@ export function AppSidebar() {
           />
         </div>
       ) : null}
-      {/* Placeholder until a health endpoint drives live connectivity */}
+      {/* Marcador de posición hasta que un endpoint de salud indique conectividad en vivo */}
       <p className="engine-status" role="status">Conectado · Node.js 22</p>
       <div className="sidebar-user-executive">
         <p className="user-name">{user.displayName}</p>

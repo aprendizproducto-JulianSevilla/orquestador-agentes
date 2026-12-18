@@ -1,8 +1,8 @@
 /**
- * HTTP routes for the independent chat threads of one project.
- * List and messages are newest-activity first for the list, chronological for the thread.
- * Create, rename, and delete require a member or an administrator and the CSRF header.
- * @returns {import('express').Router} Router mounted under the project.
+ * Rutas HTTP de los hilos de chat independientes de un proyecto.
+ * El listado ordena por actividad reciente; los mensajes del hilo van en orden cronológico.
+ * Crear, renombrar y borrar exigen rol MEMBER o ADMIN y la cabecera CSRF.
+ * @returns {import('express').Router} Router montado bajo el proyecto.
  */
 import { Router } from "express";
 import { sendJson } from "../errors.js";

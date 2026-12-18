@@ -1,12 +1,12 @@
 /**
- * Summarizes the home panel from stored projects, scans, audits, and proposals.
- * Counts are read from MongoDB. Missing data stays null instead of a guessed number.
- * The active project is the most recently connected repository.
- * Agent rows describe the latest scan, the proposal queue, and the latest quality score.
- * Activity is the newest audit events, including the events a scan writes.
+ * Resume el panel principal desde proyectos, scans, audits y propuestas almacenados.
+ * Los conteos se leen de MongoDB. Los datos ausentes quedan null, no un número estimado.
+ * El proyecto activo es el repositorio conectado más recientemente.
+ * Las filas de agente describen el último scan, la cola de propuestas y la última puntuación de calidad.
+ * La actividad son los eventos de audit más recientes, incluidos los que escribe un scan.
  *
- * @param {Date} [now] Clock used to decide which scans finished today.
- * @returns {Promise<object>} Project, KPIs, agent rows, and activity.
+ * @param {Date} [now] Reloj para decidir qué scans terminaron hoy.
+ * @returns {Promise<object>} Proyecto, KPIs, filas de agente y actividad.
  */
 import { labelFor } from "../audit/auditLog.js";
 import { AuditEvent } from "../audit/auditService.js";

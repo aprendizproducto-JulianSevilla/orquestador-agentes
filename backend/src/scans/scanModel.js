@@ -1,9 +1,9 @@
 /**
- * Mongoose model for one repository scan.
- * toScan is the API body. toProgress is the Server-Sent Event payload.
- * A summary omits the path list so history stays small.
- * @param {object} scan Stored scan.
- * @returns {object} Fields the client is allowed to see.
+ * Modelo Mongoose de un scan de repositorio.
+ * toScan es el cuerpo de la API. toProgress es el payload de Server-Sent Events.
+ * Un summary omite la lista de paths para que el historial sea pequeño.
+ * @param {object} scan Scan almacenado.
+ * @returns {object} Campos que el cliente puede ver.
  */
 import mongoose from "mongoose";
 import { omitNulls } from "../errors.js";

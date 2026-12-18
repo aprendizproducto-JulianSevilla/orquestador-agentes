@@ -1,10 +1,10 @@
 /**
- * Formats an instant as a short Spanish relative time.
- * The text is "hace un momento", "hace N min", "hace N h", or "hace N d".
+ * Formatea un instante como tiempo relativo breve en español.
+ * El texto es "hace un momento", "hace N min", "hace N h" o "hace N d".
  *
- * @param {string} iso ISO timestamp from the API.
- * @param {number} [now] Current time in milliseconds.
- * @returns {string} Relative time in Spanish.
+ * @param {string} iso Marca de tiempo ISO de la API.
+ * @param {number} [now] Tiempo actual en milisegundos.
+ * @returns {string} Tiempo relativo en español.
  */
 export function relativeTime(iso, now = Date.now()) {
   const minutes = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60000));

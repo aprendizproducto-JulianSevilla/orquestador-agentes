@@ -1,6 +1,6 @@
 /**
- * Center column: sticky executive header, scrollable thread, docked composer.
- * Agent focus pills were removed; orchestration cards represent the four roles.
+ * Columna central: cabecera ejecutiva fija, hilo con scroll y compositor anclado.
+ * Se quitaron las pastillas de enfoque de agente; las tarjetas de orquestación representan los cuatro roles.
  */
 import { AgentLiveFeed } from "../components/AgentLiveFeed.jsx";
 import { AgentOrchestrationDiagram } from "../components/AgentOrchestrationDiagram.jsx";

@@ -1,8 +1,8 @@
 /**
- * Configuration for Analista, Desarrollador, and QA, plus the project access.
- * Each card saves on its own. The token field never displays a stored secret.
+ * Configuración de Analista, Desarrollador y QA, más el acceso al proyecto.
+ * Cada tarjeta guarda por separado. El campo de token nunca muestra un secreto almacenado.
  *
- * @returns {import("react").JSX.Element} The agents page.
+ * @returns {import("react").JSX.Element} Página de agentes.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { loadAgents, saveAgents } from "../api/agents.js";

@@ -1,8 +1,8 @@
 /**
- * Writes the single coordinator dictamen from measured criteria, findings, and duplicate blocks.
- * Status words stay cumple or incumple so the executive report can parse them.
- * A missing duplicate report is stated. No percentage is estimated.
- * Each rendered finding is checked again with the current audit scope.
+ * Escribe el dictamen único del coordinador a partir de criterios medidos, hallazgos y bloques duplicados.
+ * Las palabras de estado siguen siendo cumple o incumple para que el informe ejecutivo pueda analizarlas.
+ * Si falta el informe de duplicados, se indica. No se estima ningún porcentaje.
+ * Cada hallazgo renderizado se vuelve a comprobar con el alcance de auditoría actual.
  */
 import { findingApplies } from "../quality/auditScope.js";
 import { executiveMetrics, listExecutiveFailures } from "./executiveFailures.js";

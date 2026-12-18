@@ -1,14 +1,14 @@
 /**
- * Starts a scan, clones the branch into a temporary directory, and records quality.
- * Only an administrator can start a scan. A second scan waits until the first leaves RUNNING.
- * The clone, the progress hub, and the quality service are injected.
- * executeScan removes the temporary directory in a finally block.
- * A clone failure marks the scan FAILED and keeps the error code.
- * File contents are measured and then discarded. MongoDB stores paths and counts.
- * @param {object} deps Cipher, cloner, progress hub, and quality service.
- * @returns {object} start, latest, history, events, discardProject, and markInterrupted.
- * A project token is opened only for the clone and is not written to the scan.
- * The quality record uses the measurements and not the file bytes.
+ * Inicia un scan, clona la rama en un directorio temporal y registra la calidad.
+ * Solo un administrador puede iniciar un scan. Un segundo scan espera hasta que el primero salga de RUNNING.
+ * Se inyectan el cloner, el progress hub y el quality service.
+ * executeScan elimina el directorio temporal en un bloque finally.
+ * Un fallo de clone marca el scan como FAILED y conserva el error code.
+ * El contenido de los archivos se mide y luego se descarta. MongoDB guarda paths y conteos.
+ * @param {object} deps Cipher, cloner, progress hub y quality service.
+ * @returns {object} start, latest, history, events, discardProject y markInterrupted.
+ * Un token del proyecto se abre solo para el clone y no se escribe en el scan.
+ * El registro de calidad usa las mediciones y no los bytes del archivo.
  */
 import crypto from "node:crypto";
 import fs from "node:fs/promises";

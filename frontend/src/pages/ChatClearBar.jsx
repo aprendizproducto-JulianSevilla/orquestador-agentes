@@ -1,10 +1,10 @@
 /**
- * Asks before deleting the messages of the open chat.
- * Cancel keeps the thread. Confirm calls the given action.
- * The parent shows this only when the person can write and the thread has messages.
+ * Pide confirmación antes de borrar los mensajes del chat abierto.
+ * Cancelar mantiene el hilo. Confirmar ejecuta la acción indicada.
+ * El padre solo lo muestra cuando la persona puede escribir y el hilo tiene mensajes.
  *
- * @param {{ pending: boolean, onConfirm: () => void }} props Clear action.
- * @returns {import("react").JSX.Element} The button or the confirmation.
+ * @param {{ pending: boolean, onConfirm: () => void }} props Acción de limpiar.
+ * @returns {import("react").JSX.Element} Botón o confirmación.
  */
 import { useState } from "react";
 

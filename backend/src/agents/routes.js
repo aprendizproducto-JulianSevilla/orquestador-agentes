@@ -1,9 +1,9 @@
 /**
- * HTTP routes for agent configuration.
- * Reading is open to any signed-in person. Saving checks the administrator role in the service.
+ * Rutas HTTP de configuración de agentes.
+ * Leer está abierto a cualquier usuario con sesión. Guardar comprueba el rol de administrador en el service.
  *
- * @param {object} agents Agent service created with the application.
- * @returns {import("express").Router} Router mounted at /api/agents.
+ * @param {object} agents Agent service creado con la aplicación.
+ * @returns {import("express").Router} Router montado en /api/agents.
  */
 import { Router } from "express";
 import { sendJson } from "../errors.js";

@@ -1,9 +1,9 @@
 /**
- * Local stand-in for the language model used until a real provider is configured.
- * It cites up to three scanned paths whose names appear in the question.
- * Every citation uses line 1 because the scan does not keep source text.
- * @param {{ agent: string, message: string, paths: string[], history: object[] }} request Chat turn.
- * @returns {{ content: string, citations: Array<{ path: string, line: number }> }} Reply and citations.
+ * Sustituto local del modelo de lenguaje hasta configurar un proveedor real.
+ * Cita hasta tres rutas escaneadas cuyos nombres aparecen en la pregunta.
+ * Toda cita usa la línea 1 porque el escaneo no conserva texto fuente.
+ * @param {{ agent: string, message: string, paths: string[], history: object[] }} request Turno de chat.
+ * @returns {{ content: string, citations: Array<{ path: string, line: number }> }} Respuesta y citas.
  */
 const MAX_CITATIONS = 3;
 const LINE = 1;

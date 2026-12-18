@@ -1,9 +1,9 @@
 /**
- * Side card for the repository being discussed in the chat.
- * Language bars come from the extensions of the indexed paths. Line totals stay blank when the scan did not store them.
+ * Tarjeta lateral del repositorio que se discute en el chat.
+ * Las barras de idioma salen de las extensiones de las rutas indexadas. Los totales de líneas quedan en blanco si el scan no los guardó.
  *
- * @param {{ project: object, scan: object|null, canScan: boolean, onScan: () => void, onDownload: () => void }} props Project and latest scan.
- * @returns {import("react").JSX.Element} The scan card.
+ * @param {{ project: object, scan: object|null, canScan: boolean, onScan: () => void, onDownload: () => void }} props Proyecto y último scan.
+ * @returns {import("react").JSX.Element} Tarjeta del scan.
  */
 import { Link } from "react-router-dom";
 import { relativeTime } from "../format/relativeTime.js";

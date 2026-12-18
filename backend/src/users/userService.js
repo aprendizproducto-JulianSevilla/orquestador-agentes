@@ -1,12 +1,12 @@
 /**
- * Invites people, lists who still has access, and changes or removes a role.
- * Only an administrator may call these operations.
- * An invitation stores a password hash and never returns it.
- * The caller cannot remove their own access, and the last administrator stays.
- * A disabled account can be invited again. An active email cannot be duplicated.
- * The stored password is a hash. The response only contains the public profile.
+ * Invita personas, lista quién conserva acceso y cambia o quita un rol.
+ * Solo un administrador puede llamar estas operaciones.
+ * Una invitación guarda un hash de contraseña y nunca lo devuelve.
+ * El llamador no puede quitarse su propio acceso y el último administrador se mantiene.
+ * Una cuenta deshabilitada puede invitarse de nuevo. Un email activo no se duplica.
+ * La contraseña almacenada es un hash. La respuesta solo incluye el perfil público.
  *
- * @returns {object} list, invite, updateRole, and remove.
+ * @returns {object} list, invite, updateRole y remove.
  */
 import crypto from "node:crypto";
 import mongoose from "mongoose";

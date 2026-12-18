@@ -1,15 +1,15 @@
 /**
- * Lists, creates, and moves pipeline tasks for the active project.
- * Listing also links change proposals that do not have a task yet.
- * With no project, or when that link step cannot run, the board is empty and still succeeds.
- * Approve and reject update a linked proposal when it is still pending.
- * Nothing here pushes a branch. Applying a change stays on the proposal flow.
- * A reader may look. Creating and moving a task requires a member or an administrator.
- * Pause and reassign stay on the task. They do not change a linked proposal.
- * The iteration text advances when adjustments are requested, and it never passes the limit.
+ * Lista, crea y mueve tareas del pipeline del proyecto activo.
+ * Al listar también enlaza change proposals que aún no tienen tarea.
+ * Sin proyecto, o si no puede ejecutarse el enlace, el tablero queda vacío y aun así responde bien.
+ * approve y reject actualizan la propuesta enlazada si sigue pending.
+ * Aquí no se hace push de ramas. Aplicar cambios sigue en el flujo de propuestas.
+ * Un reader puede consultar. Crear y mover tareas requiere member o administrador.
+ * pause y reassign actúan sobre la tarea y no cambian la propuesta enlazada.
+ * El texto de iteración avanza al pedir ajustes y nunca supera el límite.
  *
- * @param {object} deps Developer service used when a task approves or rejects its proposal.
- * @returns {object} list, create, act, and discardProject.
+ * @param {object} deps Developer service usado cuando una tarea aprueba o rechaza su propuesta.
+ * @returns {object} list, create, act y discardProject.
  */
 import crypto from "node:crypto";
 import { recordAudit } from "../audit/auditService.js";

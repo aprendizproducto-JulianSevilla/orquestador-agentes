@@ -1,10 +1,10 @@
 /**
- * Derives the quality screen from the stored score, findings, and indexed paths.
- * The letter uses the score bands. Coverage counts source files that have a partner test.
- * Debt turns each finding into minutes: a high finding is 4 hours, a medium one is 1 hour, and a low one is 15 minutes.
+ * Deriva la pantalla de calidad a partir del score, hallazgos y rutas indexadas almacenados.
+ * La letra usa las bandas del score. La cobertura cuenta archivos fuente con prueba asociada.
+ * La deuda convierte cada hallazgo en minutos: alto 4 h, medio 1 h y bajo 15 min.
  *
- * @param {number} score Analyzer score from 0 to 100.
- * @returns {string} Letter from A to E.
+ * @param {number} score Puntuación del analizador de 0 a 100.
+ * @returns {string} Letra de A a E.
  */
 const SOURCE = /\.(js|jsx|ts|tsx|py|java)$/i;
 

@@ -1,8 +1,8 @@
 /**
- * Client calls for projects and scans, including the scan event stream.
- * openScanEvents subscribes to Server-Sent Events and closes the stream on return.
- * @param {string} projectId Project id.
- * @returns {Promise<object>} The resource returned by the API.
+ * Llamadas de cliente para proyectos y scans, incluido el flujo de eventos del scan.
+ * openScanEvents se suscribe a Server-Sent Events y cierra el flujo al retornar.
+ * @param {string} projectId Id del proyecto.
+ * @returns {Promise<object>} Recurso devuelto por la API.
  */
 import { ApiError, api, apiCredentials, apiUrl } from "./http.js";
 

@@ -1,8 +1,8 @@
 /**
- * Loads the current user and exposes login, logout, and the CSRF refresh.
- * useAuth throws when a page renders outside the provider.
- * @param {{ children: import('react').ReactNode }} props Child routes.
- * @returns {import('react').JSX.Element} The provider.
+ * Carga el usuario actual y expone login, logout y la renovación del CSRF.
+ * useAuth lanza error si una página se renderiza fuera del proveedor.
+ * @param {{ children: import('react').ReactNode }} props Rutas hijas.
+ * @returns {import('react').JSX.Element} El proveedor.
  */
 import { createContext, useContext } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

@@ -1,7 +1,7 @@
 /**
- * Placeholder for a section that is not available in this phase.
- * @param {{ title: string, phase: string }} props Heading and phase name.
- * @returns {import('react').JSX.Element} A short explanation.
+ * Marcador de posición para una sección no disponible en esta fase.
+ * @param {{ title: string, phase: string }} props Título y nombre de la fase.
+ * @returns {import('react').JSX.Element} Breve explicación.
  */
 export function LaterPhase({ title, phase }) {
   return (

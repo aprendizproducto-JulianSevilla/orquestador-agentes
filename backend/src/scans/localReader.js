@@ -1,17 +1,17 @@
 /**
- * Copies an existing server folder into the scan workspace.
- * The copy skips the same names the scanner skips: node_modules, .git, dist, .env, .key, and .pem.
- * The caller's folder stays in place. The scan deletes only the temporary copy.
- * Symbolic links are left behind so the copy cannot walk outside the folder.
- * File bytes are copied for measurement and are not written to MongoDB.
+ * Copia una carpeta existente del servidor al workspace del scan.
+ * La copia omite los mismos nombres que el scanner: node_modules, .git, dist, .env, .key y .pem.
+ * La carpeta del llamador no se mueve. El scan borra solo la copia temporal.
+ * Los enlaces simbólicos no se siguen para que la copia no salga de la carpeta.
+ * Los bytes se copian para medición y no se escriben en MongoDB.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isExcludedDirectory, isExcludedFile } from "./exclusions.js";
 
 /**
- * @param {string} value Repository field or a path typed in the chat.
- * @returns {Promise<boolean>} True when the value is an existing directory.
+ * @param {string} value Campo repository o ruta escrita en el chat.
+ * @returns {Promise<boolean>} True cuando el valor es un directorio existente.
  */
 export async function isLocalDirectory(value) {
   if (!value || /^https?:\/\//i.test(String(value))) {
@@ -26,9 +26,9 @@ export async function isLocalDirectory(value) {
 }
 
 /**
- * @param {string} source Existing directory on this machine.
- * @param {string} destination Empty directory created for this scan.
- * @returns {Promise<void>} Resolves when the allowed files are copied.
+ * @param {string} source Directorio existente en esta máquina.
+ * @param {string} destination Directorio vacío creado para este scan.
+ * @returns {Promise<void>} Se resuelve cuando se copian los archivos permitidos.
  */
 export async function copyLocalWorkspace(source, destination) {
   const root = await fs.realpath(source);

@@ -1,10 +1,10 @@
 /**
- * HTTP routes that list, post, and clear chat messages for one project.
- * Briefing writes the role replies after a scan finishes.
- * DELETE removes the thread and leaves the project and its scans.
- * @param {object} chat Chat service created with the application.
- * @param {object} intake Intake that builds the briefing from the scan.
- * @returns {import('express').Router} Router mounted under the project.
+ * Rutas HTTP para listar, publicar y vaciar mensajes de chat de un proyecto.
+ * Tras un escaneo terminado, briefing escribe las respuestas de cada rol.
+ * DELETE borra el hilo y deja intactos el proyecto y sus escaneos.
+ * @param {object} chat Servicio de chat creado con la aplicación.
+ * @param {object} intake Intake que arma el briefing a partir del escaneo.
+ * @returns {import('express').Router} Router montado bajo el proyecto.
  */
 import { Router } from "express";
 import { sendJson } from "../errors.js";

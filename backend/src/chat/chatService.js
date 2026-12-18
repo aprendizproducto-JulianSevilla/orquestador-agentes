@@ -1,15 +1,15 @@
 /**
- * Stores chat messages for a project and asks the language model for a reply.
- * A message is accepted only after a completed scan and only from a member or an administrator.
- * Citations are kept when the path was part of that scan and the line is 1.
- * The user message and the assistant reply are stored as separate documents.
- * @param {{ llm?: { complete: Function } }} [options] Model adapter. Tests pass their own.
- * @returns {object} list, post, clearHistory, discardProject, and countByAgent.
- * post records CHAT_MESSAGE and returns the assistant message.
- * clearHistory removes the thread for a writer and records CHAT_CLEARED.
- * discardProject removes every message when the project is deleted.
- * The history sent to the model is limited to the latest messages.
- * Validation rejects an unknown agent and a message that is empty or too long.
+ * Almacena mensajes de chat de un proyecto y pide una respuesta al modelo de lenguaje.
+ * Un mensaje solo se acepta tras un escaneo completado y solo de un miembro o un administrador.
+ * Las citas se conservan cuando la ruta formó parte de ese escaneo y la línea es 1.
+ * El mensaje del usuario y la respuesta del asistente se guardan como documentos separados.
+ * @param {{ llm?: { complete: Function } }} [options] Adaptador del modelo. Las pruebas pasan el suyo.
+ * @returns {object} list, post, clearHistory, discardProject y countByAgent.
+ * post registra CHAT_MESSAGE y devuelve el mensaje del asistente.
+ * clearHistory elimina el hilo para quien escribe y registra CHAT_CLEARED.
+ * discardProject borra todos los mensajes cuando se elimina el proyecto.
+ * El historial enviado al modelo se limita a los mensajes más recientes.
+ * La validación rechaza un agente desconocido y un mensaje vacío o demasiado largo.
  */
 import crypto from "node:crypto";
 import mongoose from "mongoose";
@@ -115,11 +115,11 @@ export function createChatService({ llm = { complete: mockComplete } } = {}) {
     },
 
     /**
-     * Deletes every message. The project and its scans stay.
-     * @param {object} user Signed-in member or administrator.
-     * @param {string} projectId Project whose thread is cleared.
-     * @param {string|null} ipAddress Client address stored on the audit event.
-     * @returns {Promise<void>} Resolves after the messages are gone.
+     * Elimina todos los mensajes. El proyecto y sus escaneos permanecen.
+     * @param {object} user Miembro o administrador con sesión iniciada.
+     * @param {string} projectId Proyecto cuyo hilo se limpia.
+     * @param {string|null} ipAddress Dirección del cliente guardada en el evento de auditoría.
+     * @returns {Promise<void>} Se resuelve cuando ya no quedan mensajes.
      */
     async clearHistory(user, projectId, ipAddress, sessionId) {
       requireWriter(user);

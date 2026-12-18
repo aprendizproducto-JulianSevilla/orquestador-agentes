@@ -1,18 +1,18 @@
 /**
- * Turns the latest quality audit into proposals and applies an approved one.
- * Generating twice for the same finding does not create a second proposal.
- * A reader cannot generate, decide, or apply. A member or an administrator can.
- * Without a stored token the proposal is marked applied and nothing is pushed.
- * With a token, only the work branch is published and the temporary clone is removed.
- * workBranchName uses fix/qa- and falls back to agent/dev- when that name is unsafe.
- * @param {string} proposalId Proposal id, used as the branch suffix.
- * @param {string} baseBranch Branch configured on the project.
- * @returns {string} A branch name that is not main and not the base branch.
- * decide accepts APPROVED or REJECTED and only from PENDING.
- * apply accepts only APPROVED and records the work branch in the audit event.
- * discardProject removes every proposal when the project is deleted.
- * The publisher and the cipher are injected so tests never call GitHub.
- * An unreadable token becomes a conflict the client can show.
+ * Convierte el último quality audit en propuestas y aplica una aprobada.
+ * Generar dos veces para el mismo hallazgo no crea una segunda propuesta.
+ * Un reader no puede generate, decide ni apply. Un member o un administrador sí.
+ * Sin token almacenado la propuesta se marca applied y no se hace push.
+ * Con token, solo se publica la work branch y se elimina el clone temporal.
+ * workBranchName usa fix/qa- y recurre a agent/dev- cuando ese nombre no es seguro.
+ * @param {string} proposalId Id de la propuesta, usado como sufijo de la rama.
+ * @param {string} baseBranch Rama configurada en el proyecto.
+ * @returns {string} Nombre de rama que no es main ni la base branch.
+ * decide acepta APPROVED o REJECTED y solo desde PENDING.
+ * apply acepta solo APPROVED y registra la work branch en el evento de audit.
+ * discardProject elimina todas las propuestas al borrar el proyecto.
+ * Se inyectan el publisher y el cipher para que las pruebas no llamen a GitHub.
+ * Un token ilegible se convierte en un conflict que el cliente puede mostrar.
  */
 import crypto from "node:crypto";
 import fs from "node:fs/promises";

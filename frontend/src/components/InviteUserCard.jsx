@@ -1,9 +1,9 @@
 /**
- * Form that invites a person with an email, a role, and an initial password.
- * Only an administrator can submit it. The password is sent once and is not shown again.
+ * Formulario que invita a una persona con correo, rol y contraseña inicial.
+ * Solo un administrador puede enviarlo. La contraseña se envía una vez y no se vuelve a mostrar.
  *
- * @param {{ canManage: boolean, onInvited: () => void }} props Who may submit, and a refresh callback.
- * @returns {import("react").JSX.Element} The invitation card.
+ * @param {{ canManage: boolean, onInvited: () => void }} props Quién puede enviar y callback de actualización.
+ * @returns {import("react").JSX.Element} Tarjeta de invitación.
  */
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";

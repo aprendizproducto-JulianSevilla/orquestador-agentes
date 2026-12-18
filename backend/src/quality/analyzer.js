@@ -1,12 +1,12 @@
 /**
- * Scores a scan from file measurements. Source text is never stored.
- * A high finding costs 15 points, a medium finding costs 8, and a low finding costs 3.
- * Generated files, tests, and docs skip the rules that were false positives.
- * Only a critical service, page, or audit engine needs its own test file.
- * Exposed configuration is a data file, not a source module such as passwords.js.
+ * Puntúa un escaneo a partir de mediciones de archivos. El texto fuente nunca se almacena.
+ * Un hallazgo alto resta 15 puntos, uno medio 8 y uno bajo 3.
+ * Archivos generados, pruebas y documentación omiten las reglas que eran falsos positivos.
+ * Solo un servicio crítico, una página o un motor de auditoría necesita su propio archivo de prueba.
+ * La configuración expuesta es un archivo de datos, no un módulo fuente como passwords.js.
  *
- * @param {Array<object>|null|undefined} measurements Files already measured by the scanner.
- * @returns {{ score: number, findings: object[] }} Score and findings.
+ * @param {Array<object>|null|undefined} measurements Archivos ya medidos por el escáner.
+ * @returns {{ score: number, findings: object[] }} Puntuación y hallazgos.
  */
 import {
   findingApplies,

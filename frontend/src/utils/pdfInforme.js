@@ -1,10 +1,10 @@
 /**
- * Builds a Certicámara PDF from the executive Markdown.
- * The header bar is navy #003366 and the accent rule is #0072CE.
- * Text uses WinAnsi. The download name replaces the Markdown extension.
- * Pages stop at forty. A long table uses the smaller size.
- * Parentheses in the text are escaped so the content stream stays valid.
- * The first band is 0 0.2 0.4 and the rule below it is 0 0.447 0.808.
+ * Construye un PDF Certicámara a partir del Markdown ejecutivo.
+ * La barra superior es azul marino #003366 y la regla de acento #0072CE.
+ * El texto usa WinAnsi. El nombre de descarga reemplaza la extensión Markdown.
+ * Las páginas se limitan a cuarenta. Una tabla larga usa el tamaño menor.
+ * Los paréntesis en el texto se escapan para que el flujo de contenido siga válido.
+ * La primera franja es 0 0.2 0.4 y la regla inferior 0 0.447 0.808.
  */
 const EXTRA = {
   á: 0xe1, é: 0xe9, í: 0xed, ó: 0xf3, ú: 0xfa, ñ: 0xf1, ü: 0xfc,

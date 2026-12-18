@@ -1,7 +1,7 @@
 /**
- * Wraps an async route so a rejected promise reaches the error handler.
- * @param {Function} handler Route that may return a promise.
- * @returns {Function} Express middleware.
+ * Envuelve una ruta async para que una promesa rechazada llegue al manejador de errores.
+ * @param {Function} handler Ruta que puede devolver una promesa.
+ * @returns {Function} Middleware de Express.
  */
 export function asyncHandler(handler) {
   return (req, res, next) => {

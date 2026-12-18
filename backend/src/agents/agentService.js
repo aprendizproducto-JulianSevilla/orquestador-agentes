@@ -1,11 +1,11 @@
 /**
- * Reads and saves the three agent roles and the scan exclusions.
- * Missing documents fall back to the built-in defaults. A save writes only what changed.
- * A GitHub token sent here is sealed on the active project and is never returned.
- * Only an administrator may save. Any signed-in person may read.
+ * Lee y guarda los tres roles de agente y las exclusiones de scan.
+ * Los documentos ausentes usan los valores por defecto integrados. Un save escribe solo lo que cambió.
+ * Un token de GitHub enviado aquí se sella en el proyecto activo y no se devuelve.
+ * Solo un administrador puede guardar. Cualquier usuario con sesión puede leer.
  *
- * @param {object} deps Token cipher used when a new token is stored.
- * @returns {object} read and save.
+ * @param {object} deps Token cipher usado al almacenar un token nuevo.
+ * @returns {object} read y save.
  */
 import { recordAudit } from "../audit/auditService.js";
 import { forbidden, HttpError, validationError } from "../errors.js";

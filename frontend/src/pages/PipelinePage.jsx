@@ -1,9 +1,9 @@
 /**
- * Kanban board for the active project's tasks.
- * Columns are Análisis, Desarrollo, QA, and Completado.
- * Opening a card shows the detail. Nueva tarea creates a task in Análisis.
+ * Tablero kanban de las tareas del proyecto activo.
+ * Las columnas son Análisis, Desarrollo, QA y Completado.
+ * Al abrir una tarjeta se ve el detalle. Nueva tarea crea una tarea en Análisis.
  *
- * @returns {import("react").JSX.Element} The pipeline page.
+ * @returns {import("react").JSX.Element} Página del pipeline.
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

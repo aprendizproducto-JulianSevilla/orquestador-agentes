@@ -1,9 +1,9 @@
 /**
- * Quality view for the newest project.
- * The letter comes from the stored score. Coverage counts indexed source files that have a partner test.
- * Vulnerabilities are the exposed-configuration findings. Debt uses the minutes recorded in the metrics helper.
+ * Vista de calidad del proyecto más reciente.
+ * La letra sale del score almacenado. La cobertura cuenta archivos fuente indexados con prueba asociada.
+ * Las vulnerabilidades son hallazgos de configuración expuesta. La deuda usa los minutos del helper de métricas.
  *
- * @returns {import("react").JSX.Element} The quality page.
+ * @returns {import("react").JSX.Element} Página de calidad.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { listProjects, latestScan, startScan } from "../api/projects.js";

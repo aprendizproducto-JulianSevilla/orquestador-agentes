@@ -1,8 +1,8 @@
 /**
- * HTTP route for the log screen.
- * Any signed-in person may filter the stored audit events. The query does not write.
+ * Ruta HTTP de la pantalla de registros.
+ * Cualquier usuario con sesión puede filtrar los eventos de audit almacenados. La consulta no escribe.
  *
- * @returns {import("express").Router} Router mounted at /api/audit.
+ * @returns {import("express").Router} Router montado en /api/audit.
  */
 import { Router } from "express";
 import { sendJson } from "../errors.js";

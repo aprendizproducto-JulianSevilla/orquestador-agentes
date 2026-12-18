@@ -1,8 +1,8 @@
 /**
- * Audit log with agent and level filters, a text search, and minutes per agent.
- * Events and the bars come from GET /api/audit. Minutes are estimated from stored times.
+ * Registro de auditoría con filtros de agente y nivel, búsqueda de texto y minutos por agente.
+ * Eventos y barras provienen de GET /api/audit. Los minutos se estiman desde tiempos almacenados.
  *
- * @returns {import("react").JSX.Element} The logs page.
+ * @returns {import("react").JSX.Element} Página de registros.
  */
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";

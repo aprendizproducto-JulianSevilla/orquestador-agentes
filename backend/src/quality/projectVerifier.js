@@ -1,7 +1,7 @@
 /**
- * Checks project configuration without running its scripts.
- * Node engines, a test script, test files, and a CI workflow are read from disk or from the scan paths.
- * Quality penalties stay at 15, 8, and 3. The repository's npm test is never spawned.
+ * Comprueba la configuración del proyecto sin ejecutar sus scripts.
+ * Los motores Node, un script de prueba, archivos de test y un workflow de CI se leen del disco o de las rutas del escaneo.
+ * Las penalizaciones de calidad se mantienen en 15, 8 y 3. Nunca se lanza npm test del repositorio.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -10,8 +10,8 @@ import { isTestFile } from "./auditScope.js";
 const PENALTIES = { high: 15, medium: 8, low: 3 };
 
 /**
- * @param {{ root?: string, paths?: string[], nodeVersion?: string }} input Local folder or scanned paths.
- * @returns {Promise<object>} Static checks. executed is always false.
+ * @param {{ root?: string, paths?: string[], nodeVersion?: string }} input Carpeta local o rutas escaneadas.
+ * @returns {Promise<object>} Comprobaciones estáticas. executed es siempre false.
  */
 export async function verifyProject({ root, paths = [], nodeVersion = process.versions.node } = {}) {
   const manifest = root ? await readManifest(root) : null;

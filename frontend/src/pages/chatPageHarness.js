@@ -1,7 +1,7 @@
 /**
- * Shared fetch stub for the chat page tests.
- * Sessions, threads, and scans stay in the state object the page refetches.
- * A reader never receives the session list from this stub.
+ * Stub compartido de fetch para las pruebas de la página de chat.
+ * Sesiones, hilos y scans viven en el objeto de estado que la página vuelve a consultar.
+ * Quien solo lee nunca recibe la lista de sesiones desde este stub.
  */
 import { vi } from "vitest";
 
@@ -27,7 +27,7 @@ export function json(body, status = 200) {
 }
 
 /**
- * @param {object} state Mutable projects, sessions, threads, scan, and reply.
+ * @param {object} state Proyectos, sesiones, hilos, scan y respuesta mutables.
  * @returns {void}
  */
 export function stubChat(state) {

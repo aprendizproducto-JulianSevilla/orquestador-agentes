@@ -1,9 +1,9 @@
 /**
- * KPI numbers and the three agent status cards.
- * A missing QA score or cycle time is shown as a dash, not as zero.
+ * Cifras KPI y las tres tarjetas de estado de agentes.
+ * Un score de QA o tiempo de ciclo ausente se muestra como guión, no como cero.
  *
- * @param {{ kpis: object, agents: Array<object> }} props Values from the panel summary.
- * @returns {import("react").JSX.Element} The metric rows.
+ * @param {{ kpis: object, agents: Array<object> }} props Valores del resumen del panel.
+ * @returns {import("react").JSX.Element} Filas de métricas.
  */
 const BADGES = {
   ANALYST: "badge-analyst",

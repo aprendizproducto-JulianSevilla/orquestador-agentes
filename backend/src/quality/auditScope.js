@@ -1,11 +1,11 @@
 /**
- * Decides which files the static audit may score.
- * Binary and media assets skip every static rule. Comment ratio also skips TOML, INI, CFG and formats without comments.
- * Test detection is multi-language and shared by QA and the static analyzer.
- * Large files apply only under `src/`, `lib/`, or `app/`, not tests or docs.
- * A direct test is required only for services, pages, and the audit engines.
- * Routes, models, and api wrappers are covered by a test of the same domain.
- * Exposed configuration is a data file, not a source module.
+ * Decide qué archivos puede puntuar la auditoría estática.
+ * Los activos binarios y multimedia omiten toda regla estática. El ratio de comentarios también omite TOML, INI, CFG y formatos sin comentarios.
+ * La detección de pruebas es multilenguaje y la comparten QA y el analizador estático.
+ * Los archivos grandes aplican solo bajo `src/`, `lib/` o `app/`, no pruebas ni documentación.
+ * Una prueba directa solo se exige para servicios, páginas y motores de auditoría.
+ * Rutas, modelos y envoltorios api quedan cubiertos por una prueba del mismo dominio.
+ * La configuración expuesta es un archivo de datos, no un módulo fuente.
  */
 const SOURCE = /\.(js|jsx|py|java)$/i;
 const TEST_FILE = /\.(test|spec)\./i;
@@ -21,8 +21,8 @@ const SECRET_WORD = /secret|credential|password/i;
 const CRITICAL = new Set(["analyzer.js", "scanner.js", "criteriaAuditor.js", "duplicatesAnalyzer.js"]);
 
 /**
- * @param {string} filePath Path relative to the scanned root.
- * @returns {boolean} True for lockfiles, config, entrypoints, and test helpers.
+ * @param {string} filePath Ruta relativa a la raíz escaneada.
+ * @returns {boolean} True para lockfiles, configuración, puntos de entrada y helpers de prueba.
  */
 export function isEnvironmentArtifact(filePath) {
   const normalized = normalize(filePath);
@@ -37,8 +37,8 @@ export function isEnvironmentArtifact(filePath) {
 }
 
 /**
- * @param {string} filePath Path relative to the scanned root.
- * @returns {boolean} True when the path is a test file or lives under a test directory.
+ * @param {string} filePath Ruta relativa a la raíz escaneada.
+ * @returns {boolean} True cuando la ruta es un archivo de prueba o está bajo un directorio de pruebas.
  */
 export function isTestFile(filePath) {
   const normalized = normalize(filePath);
@@ -78,9 +78,9 @@ export function isTestFile(filePath) {
 }
 
 /**
- * @param {string} sourceFileName Source file name, not a directory.
- * @param {string[]} paths Every path in the same scan.
- * @returns {boolean} True when a conventional test partner file is present.
+ * @param {string} sourceFileName Nombre del archivo fuente, no un directorio.
+ * @param {string[]} paths Todas las rutas del mismo escaneo.
+ * @returns {boolean} True cuando existe un archivo de prueba pareja convencional.
  */
 export function hasTestPartner(sourceFileName, paths) {
   const names = new Set(paths.map((item) => filename(item)));
@@ -88,8 +88,8 @@ export function hasTestPartner(sourceFileName, paths) {
 }
 
 /**
- * @param {string} filePath Path relative to the scanned root.
- * @returns {boolean} True when the large-file rule does not apply.
+ * @param {string} filePath Ruta relativa a la raíz escaneada.
+ * @returns {boolean} True cuando la regla de archivo grande no aplica.
  */
 export function skipsLargeFileRule(filePath) {
   const normalized = normalize(filePath);
@@ -104,16 +104,16 @@ export function skipsSizeRule(filePath) {
 }
 
 /**
- * @param {string} filePath Path relative to the scanned root.
- * @returns {boolean} True when duplicate detection should ignore this path.
+ * @param {string} filePath Ruta relativa a la raíz escaneada.
+ * @returns {boolean} True cuando la detección de duplicados debe ignorar esta ruta.
  */
 export function skipsDuplicateRule(filePath) {
   return isBinaryOrMedia(filePath) || isEnvironmentArtifact(filePath);
 }
 
 /**
- * @param {string} filePath Path relative to the scanned root.
- * @returns {boolean} True when the minimum comment-ratio rule does not apply.
+ * @param {string} filePath Ruta relativa a la raíz escaneada.
+ * @returns {boolean} True cuando la regla de ratio mínimo de comentarios no aplica.
  */
 export function skipsCommentRule(filePath) {
   return (
@@ -126,8 +126,8 @@ export function skipsCommentRule(filePath) {
 }
 
 /**
- * @param {string} filePath Path relative to the scanned root.
- * @returns {boolean} True when task-marker rules do not apply.
+ * @param {string} filePath Ruta relativa a la raíz escaneada.
+ * @returns {boolean} True cuando las reglas de marcadores de tareas no aplican.
  */
 export function skipsMarkerRule(filePath) {
   return (
@@ -140,9 +140,9 @@ export function skipsMarkerRule(filePath) {
 }
 
 /**
- * @param {string} filePath Path relative to the scanned root.
- * @param {string[]} paths Every path in the same scan.
- * @returns {boolean} True when this source file still needs a test.
+ * @param {string} filePath Ruta relativa a la raíz escaneada.
+ * @param {string[]} paths Todas las rutas del mismo escaneo.
+ * @returns {boolean} True cuando a este archivo fuente aún le falta una prueba.
  */
 export function sourceNeedsTest(filePath, paths) {
   const name = filename(filePath);
@@ -159,8 +159,8 @@ export function sourceNeedsTest(filePath, paths) {
 }
 
 /**
- * @param {string} name File name, not a directory.
- * @returns {boolean} True for config or data whose name is a secret.
+ * @param {string} name Nombre de archivo, no un directorio.
+ * @returns {boolean} True para configuración o datos cuyo nombre es un secreto.
  */
 export function isExposedConfig(name) {
   const lower = name.toLowerCase();
@@ -178,10 +178,10 @@ export function isExposedConfig(name) {
 }
 
 /**
- * Records Node engine and CI node-version without keeping the file text.
- * @param {string} filePath Relative path.
- * @param {Buffer|string} bytes File bytes already read for the scan.
- * @param {{ engines?: string, workflow?: string, nvm?: string }} evidence Mutable note.
+ * Registra el motor Node y node-version de CI sin conservar el texto del archivo.
+ * @param {string} filePath Ruta relativa.
+ * @param {Buffer|string} bytes Bytes del archivo ya leídos para el escaneo.
+ * @param {{ engines?: string, workflow?: string, nvm?: string }} evidence Nota mutable.
  */
 export function noteNodeFile(filePath, bytes, evidence) {
   const normalized = normalize(filePath);
@@ -195,7 +195,7 @@ export function noteNodeFile(filePath, bytes, evidence) {
         evidence.engines = evidence.enginesList.find((item) => engineAllows22(item)) || String(node);
       }
     } catch {
-      // A package.json that is not JSON does not declare an engine.
+      // Un package.json que no es JSON no declara un motor.
     }
   }
   if (normalized === ".github/workflows/ci.yml") {
@@ -213,8 +213,8 @@ export function noteNodeFile(filePath, bytes, evidence) {
 }
 
 /**
- * @param {{ engines?: string, workflow?: string, nvm?: string }|null|undefined} evidence Captured Node pins.
- * @returns {boolean|null} True, false, or null when nothing was declared.
+ * @param {{ engines?: string, workflow?: string, nvm?: string }|null|undefined} evidence Pins de Node capturados.
+ * @returns {boolean|null} True, false o null cuando no se declaró nada.
  */
 export function node22Ok(evidence) {
   const engines = evidence?.enginesList?.length ? evidence.enginesList : evidence?.engines ? [evidence.engines] : [];
@@ -236,7 +236,7 @@ const KIND_FROM_TITLE = {
   "Contenido duplicado": "DUPLICATE",
 };
 
-/** Keeps a stored finding only when the current scope still accepts that path and kind. */
+/** Conserva un hallazgo almacenado solo cuando el alcance actual sigue aceptando esa ruta y ese kind. */
 export function findingApplies(finding, paths = []) {
   const filePath = finding?.path || String(finding?.location || "").replace(/:\d+$/, "");
   const kind = finding?.kind || KIND_FROM_TITLE[finding?.title] || "";

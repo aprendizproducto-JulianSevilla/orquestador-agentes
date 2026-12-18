@@ -1,7 +1,7 @@
 /**
- * Lists, opens, renames, and deletes the chat threads of one project.
- * A reader cannot use these actions. Messages stay inside their thread.
- * Deleting a thread removes its messages and leaves the project and the scans.
+ * Lista, abre, renombra y elimina los hilos de chat de un proyecto.
+ * Un usuario READER no puede usar estas acciones. Los mensajes pertenecen a su hilo.
+ * Borrar un hilo elimina sus mensajes; el proyecto y los escaneos no se tocan.
  */
 import crypto from "node:crypto";
 import { recordAudit } from "../audit/auditService.js";

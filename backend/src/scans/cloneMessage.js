@@ -1,8 +1,8 @@
 /**
- * Turns raw clone errors into a short Spanish-safe string without secrets.
- * @param {string} message Raw git or isomorphic-git message.
- * @param {string|null} token Project token if one was used for auth.
- * @returns {string} Sanitized detail for SSE and audit rows.
+ * Convierte errores crudos de clone en una cadena breve segura en español sin secretos.
+ * @param {string} message Mensaje crudo de git o isomorphic-git.
+ * @param {string|null} token Token del proyecto si se usó para auth.
+ * @returns {string} Detalle saneado para SSE y filas de audit.
  */
 export function sanitizeCloneMessage(message, token) {
   let text = String(message || "").trim().replace(/\s+/g, " ");
@@ -17,9 +17,9 @@ export function sanitizeCloneMessage(message, token) {
 }
 
 /**
- * @param {unknown} error Clone failure from isomorphic-git.
- * @param {string|null} token Optional decrypted token.
- * @returns {string} Sanitized message.
+ * @param {unknown} error Fallo de clone de isomorphic-git.
+ * @param {string|null} token Token descifrado opcional.
+ * @returns {string} Mensaje saneado.
  */
 export function cloneErrorDetail(error, token) {
   const parts = [];

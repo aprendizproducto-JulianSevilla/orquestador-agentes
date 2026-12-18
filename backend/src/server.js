@@ -1,6 +1,6 @@
 /**
- * Process entry. Boots the app with the loaded configuration and listens.
- * @returns {void} The process stays up while the server listens.
+ * Punto de entrada del proceso. Arranca la app con la configuración cargada y escucha.
+ * @returns {void} El proceso sigue activo mientras el servidor escucha.
  */
 import { boot } from "./app.js";
 import { config } from "./config.js";

@@ -1,10 +1,10 @@
 /**
- * Stores the analyzer result for one scan and returns the latest audit.
- * record does not keep source text, only the score and the findings.
- * latest fails when the project is unknown or no audit exists yet.
- * @returns {object} record, latest, and discardProject.
- * discardProject removes every audit when the project is deleted.
- * Counts of high, medium, and low findings are stored next to the score.
+ * Almacena el resultado del analizador de un escaneo y devuelve la última auditoría.
+ * record no conserva texto fuente, solo la puntuación y los hallazgos.
+ * latest falla cuando el proyecto es desconocido o aún no hay auditoría.
+ * @returns {object} record, latest y discardProject.
+ * discardProject elimina toda auditoría cuando se borra el proyecto.
+ * Los recuentos de hallazgos altos, medios y bajos se guardan junto a la puntuación.
  */
 import crypto from "node:crypto";
 import mongoose from "mongoose";

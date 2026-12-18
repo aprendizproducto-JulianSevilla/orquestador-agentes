@@ -1,11 +1,11 @@
 /**
- * Lists connected repositories and the form that connects a new one.
- * Only an administrator sees the form and the delete confirmation.
- * Each repository is rendered by a project card that owns its scan.
- * The form clears the URL, branch, and token after a successful connection.
- * Delete asks for confirmation before the project and its history are removed.
+ * Lista repositorios conectados y el formulario para conectar uno nuevo.
+ * Solo un administrador ve el formulario y la confirmación de eliminación.
+ * Cada repositorio lo renderiza una tarjeta de proyecto que gestiona su scan.
+ * El formulario limpia URL, rama y token tras una conexión exitosa.
+ * Eliminar pide confirmación antes de quitar el proyecto y su historial.
  *
- * @returns {import("react").JSX.Element} The projects page.
+ * @returns {import("react").JSX.Element} Página de proyectos.
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

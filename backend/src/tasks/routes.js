@@ -1,9 +1,9 @@
 /**
- * HTTP routes for the pipeline board.
- * Listing is open to any signed-in person. Creating and moving a task checks the role in the service.
+ * Rutas HTTP del tablero del pipeline.
+ * Listar está abierto a cualquier usuario con sesión. Crear y mover comprueban el rol en el service.
  *
- * @param {object} tasks Task service created with the application.
- * @returns {import("express").Router} Router mounted at /api/tasks.
+ * @param {object} tasks Task service creado con la aplicación.
+ * @returns {import("express").Router} Router montado en /api/tasks.
  */
 import { Router } from "express";
 import { sendJson } from "../errors.js";

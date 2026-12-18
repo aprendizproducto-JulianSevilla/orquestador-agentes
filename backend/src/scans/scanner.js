@@ -1,13 +1,13 @@
 /**
- * Walks a cloned workspace and measures each file that the scan is allowed to read.
- * Directories named node_modules, .git, and dist are skipped, and so are .env, .key, and .pem files.
- * The result keeps paths, sizes, and counts. File contents are not returned.
- * A line counts as a comment when it starts with a comment mark, and as unfinished work
- * when a task marker stands alone as a word.
+ * Recorre un workspace clonado y mide cada archivo que el scan puede leer.
+ * Se omiten directorios node_modules, .git y dist, y archivos .env, .key y .pem.
+ * El resultado conserva paths, tamaños y conteos. No se devuelve el contenido de los archivos.
+ * Una línea cuenta como comentario si empieza con marca de comentario, y como trabajo pendiente
+ * cuando un marcador de tarea aparece solo como palabra.
  *
- * @param {string} root Absolute path of the temporary clone.
- * @param {(progress: object) => Promise<void>|void} [onProgress] Called while files are counted and read.
- * @returns {Promise<{ paths: string[], filesRead: number, filesSkipped: number, measurements: object[] }>} Scan totals.
+ * @param {string} root Ruta absoluta del clone temporal.
+ * @param {(progress: object) => Promise<void>|void} [onProgress] Se invoca mientras se cuentan y leen archivos.
+ * @returns {Promise<{ paths: string[], filesRead: number, filesSkipped: number, measurements: object[] }>} Totales del scan.
  */
 import crypto from "node:crypto";
 import fs from "node:fs/promises";

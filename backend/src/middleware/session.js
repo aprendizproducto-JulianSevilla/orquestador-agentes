@@ -1,16 +1,16 @@
 /**
- * Loads the session cookie, attaches the current user, and checks CSRF on writes.
- * establishSession replaces any previous session and sets the httpOnly cookie.
- * An expired or unknown cookie is treated as anonymous.
- * CSRF compares the XSRF-TOKEN cookie with the X-XSRF-TOKEN header.
- * The client address is stored for audit events and is not trusted from a forwarded header by default.
- * @param {import('express').Request} req Request that receives req.user and req.session.
- * @param {import('express').Response} res Response that receives the cookies.
- * @param {string} userId Account that owns the new session.
- * @returns {Promise<object>} The stored session.
- * discardSession deletes the server session and clears the cookie.
- * saveSession persists OAuth state on the anonymous session.
- * A disabled account is loaded as anonymous even if the cookie is still present.
+ * Carga la cookie de sesión, adjunta el usuario actual y comprueba CSRF en escrituras.
+ * establishSession sustituye cualquier sesión previa y fija la cookie httpOnly.
+ * Una cookie caducada o desconocida se trata como anónima.
+ * CSRF compara la cookie XSRF-TOKEN con la cabecera X-XSRF-TOKEN.
+ * La dirección del cliente se guarda para eventos de audit y por defecto no se confía en cabeceras reenviadas.
+ * @param {import('express').Request} req Petición que recibe req.user y req.session.
+ * @param {import('express').Response} res Respuesta que recibe las cookies.
+ * @param {string} userId Cuenta dueña de la nueva sesión.
+ * @returns {Promise<object>} Sesión almacenada.
+ * discardSession borra la sesión en servidor y limpia la cookie.
+ * saveSession persiste el state OAuth en la sesión anónima.
+ * Una cuenta deshabilitada se carga como anónima aunque la cookie siga presente.
  */
 import crypto from "node:crypto";
 import mongoose from "mongoose";

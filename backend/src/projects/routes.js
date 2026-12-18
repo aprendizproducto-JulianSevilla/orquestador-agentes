@@ -1,7 +1,7 @@
 /**
- * HTTP routes that list, connect, and delete projects.
- * @param {object} projects Project service created with the application.
- * @returns {import('express').Router} Router mounted at /api/projects.
+ * Rutas HTTP para listar, conectar y eliminar proyectos.
+ * @param {object} projects Project service creado con la aplicación.
+ * @returns {import('express').Router} Router montado en /api/projects.
  */
 import { Router } from "express";
 import { sendJson } from "../errors.js";

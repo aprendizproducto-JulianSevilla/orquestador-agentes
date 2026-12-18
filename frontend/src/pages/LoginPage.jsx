@@ -1,10 +1,10 @@
 /**
- * Password login for an invited person.
- * A failed login shows the problem message and keeps the form usable.
- * The submit button is the primary action on the card.
- * @returns {import('react').JSX.Element} The login page.
- * Query parameter error= explains a rejected GitHub return.
- * Submitting sends the email and password to the session endpoint.
+ * Inicio de sesión con contraseña para una persona invitada.
+ * Un login fallido muestra el mensaje del problema y deja el formulario usable.
+ * El botón de envío es la acción principal de la tarjeta.
+ * @returns {import('react').JSX.Element} Página de login.
+ * El parámetro de consulta error= explica un retorno rechazado de GitHub.
+ * Al enviar se mandan correo y contraseña al endpoint de sesión.
  */
 import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";

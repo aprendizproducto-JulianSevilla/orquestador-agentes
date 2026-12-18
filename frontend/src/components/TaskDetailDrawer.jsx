@@ -1,10 +1,10 @@
 /**
- * Detail of one pipeline task: handoff history and the approval actions.
- * Approve, request changes, and reject call the task action endpoint.
- * The approval card is shown only when the task is waiting for a decision.
+ * Detalle de una tarea del pipeline: historial de traspasos y acciones de aprobación.
+ * Aprobar, pedir cambios y rechazar llaman al endpoint de acción de la tarea.
+ * La tarjeta de aprobación solo aparece cuando la tarea espera decisión.
  *
- * @param {{ task: object, canAct: boolean, onAct: Function, onClose: Function }} props Selected task.
- * @returns {import("react").JSX.Element} The two-column detail.
+ * @param {{ task: object, canAct: boolean, onAct: Function, onClose: Function }} props Tarea seleccionada.
+ * @returns {import("react").JSX.Element} Detalle en dos columnas.
  */
 import { agentLabel, AGENT_BADGES } from "../agents/labels.js";
 import { relativeTime } from "../format/relativeTime.js";

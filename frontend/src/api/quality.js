@@ -1,7 +1,7 @@
 /**
- * Client call that reads the latest quality audit.
- * @param {string} projectId Project id.
- * @returns {Promise<object>} Score and findings.
+ * Llamada de cliente que lee la última auditoría de calidad.
+ * @param {string} projectId Id del proyecto.
+ * @returns {Promise<object>} Puntuación y hallazgos.
  */
 import { ApiError, api } from "./http.js";
 

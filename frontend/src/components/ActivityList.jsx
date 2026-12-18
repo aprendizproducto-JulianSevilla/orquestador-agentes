@@ -1,9 +1,9 @@
 /**
- * Recent audit and scan events with a relative time.
- * The list is empty until the server has stored an event.
+ * Eventos recientes de auditoría y scan con tiempo relativo.
+ * La lista está vacía hasta que el servidor haya guardado un evento.
  *
- * @param {{ activity: Array<{ id: string, at: string, label: string }> }} props Events from the panel.
- * @returns {import("react").JSX.Element} The activity card.
+ * @param {{ activity: Array<{ id: string, at: string, label: string }> }} props Eventos del panel.
+ * @returns {import("react").JSX.Element} Tarjeta de actividad.
  */
 import { Link } from "react-router-dom";
 import { relativeTime } from "../format/relativeTime.js";

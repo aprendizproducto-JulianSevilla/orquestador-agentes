@@ -1,8 +1,8 @@
 /**
- * Remembers the README text from a scan for the chat audit and the PDF.
- * The text stays in memory. MongoDB keeps paths and counts, not the file.
- * A local project can be read again from its folder when the note is already gone.
- * Only README.md is kept, and only the first 12000 characters.
+ * Recuerda el texto del README de un scan para el audit del chat y el PDF.
+ * El texto permanece en memoria. MongoDB guarda paths y conteos, no el archivo.
+ * Un proyecto local puede leerse de nuevo desde su carpeta cuando la nota ya no existe.
+ * Solo se conserva README.md y solo los primeros 12000 caracteres.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -11,8 +11,8 @@ import { noteNodeFile } from "../quality/auditScope.js";
 const notes = new Map();
 
 /**
- * @param {string} scanId Scan that just measured the workspace.
- * @param {{ path: string, text: string }|null|undefined} readme README captured in memory.
+ * @param {string} scanId Scan que acaba de medir el workspace.
+ * @param {{ path: string, text: string }|null|undefined} readme README capturado en memoria.
  */
 export function keepScanNote(scanId, source) {
   const readme = source?.text ? source : source?.readme;
@@ -23,8 +23,8 @@ export function keepScanNote(scanId, source) {
 }
 
 /**
- * @param {string} scanId Scan whose note should be read once.
- * @returns {{ readme: { path: string, text: string } }|null} The note, then removed.
+ * @param {string} scanId Scan cuya nota debe leerse una vez.
+ * @returns {{ readme: { path: string, text: string } }|null} La nota y luego se elimina.
  */
 export function peekScanNote(scanId) {
   return notes.get(String(scanId)) || null;
@@ -37,8 +37,8 @@ export function takeScanNote(scanId) {
 }
 
 /**
- * @param {string} repositoryUrl Project field, which may be a local directory.
- * @returns {Promise<{ path: string, text: string }|null>} README from that folder.
+ * @param {string} repositoryUrl Campo del proyecto, que puede ser un directorio local.
+ * @returns {Promise<{ path: string, text: string }|null>} README de esa carpeta.
  */
 export async function readLocalReadme(repositoryUrl) {
   if (!repositoryUrl || /^https?:\/\//i.test(repositoryUrl)) {
@@ -57,8 +57,8 @@ const NODE_FILES = [
 ];
 
 /**
- * @param {string} repositoryUrl Local folder, never a GitHub URL.
- * @returns {Promise<{ engines?: string, workflow?: string }|null>} Node pins, without the file text.
+ * @param {string} repositoryUrl Carpeta local, nunca una URL de GitHub.
+ * @returns {Promise<{ engines?: string, workflow?: string }|null>} Pins de Node, sin el texto del archivo.
  */
 export async function readLocalNodeEvidence(repositoryUrl) {
   if (!repositoryUrl || /^https?:\/\//i.test(repositoryUrl)) {

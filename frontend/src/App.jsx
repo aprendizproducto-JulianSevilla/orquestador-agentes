@@ -1,8 +1,8 @@
 /**
- * Application routes. A signed-out person sees the login page.
- * Chat, the report, quality, logs, and users sit under the shell.
- * The home path opens Chat. Retired paths go to Chat or the report.
- * @returns {import('react').JSX.Element} The router.
+ * Rutas de la aplicación. Quien no ha iniciado sesión ve la página de login.
+ * Chat, informe, calidad, registros y usuarios viven bajo el shell.
+ * La ruta raíz abre Chat. Las rutas retiradas redirigen a Chat o al informe.
+ * @returns {import('react').JSX.Element} El enrutador.
  */
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthProvider.jsx";

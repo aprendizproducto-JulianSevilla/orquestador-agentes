@@ -1,9 +1,9 @@
 /**
- * Dialog that connects a GitHub repository and can start its first scan.
- * Probar conexión checks the URL shape. A local folder is refused in this stage.
+ * Diálogo que conecta un repositorio de GitHub y puede iniciar su primer scan.
+ * Probar conexión valida la forma de la URL. Una carpeta local se rechaza en esta etapa.
  *
- * @param {{ onClose: () => void, onCreated: () => void }} props Close and refresh callbacks.
- * @returns {import("react").JSX.Element} The dialog.
+ * @param {{ onClose: () => void, onCreated: () => void }} props Callbacks de cierre y actualización.
+ * @returns {import("react").JSX.Element} El diálogo.
  */
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";

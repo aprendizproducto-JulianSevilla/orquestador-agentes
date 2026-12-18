@@ -1,8 +1,8 @@
 /**
- * Role helpers used by the pages to show or hide actions.
- * Only an administrator manages projects. A member may also approve changes and chat.
- * @param {string} role Current user role.
- * @returns {boolean} Whether the action is allowed.
+ * Utilidades de rol que las páginas usan para mostrar u ocultar acciones.
+ * Solo un administrador gestiona proyectos. Un miembro también puede aprobar cambios y usar el chat.
+ * @param {string} role Rol del usuario actual.
+ * @returns {boolean} Si la acción está permitida.
  */
 const ROLE_LABELS = {
   ADMIN: "Administrador",

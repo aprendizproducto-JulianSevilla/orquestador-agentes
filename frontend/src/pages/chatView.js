@@ -1,11 +1,11 @@
 import { criteriaScore } from "../chat/executiveParse.js";
 
 /**
- * Labels and scan helpers for the chat command center.
- * Coordinador, Analista, Dev, and QA are the focus values stored on each message.
- * A source message is a GitHub URL, an owner/repo pair, or an absolute folder path.
- * Stage text follows the live scan percent. The scan payload keeps only fields the API sends.
- * A finished scan names the files read and the criteria counted in the thread.
+ * Etiquetas y utilidades de scan para el centro de mando del chat.
+ * Coordinador, Analista, Dev y QA son los valores de enfoque guardados en cada mensaje.
+ * Un mensaje fuente es una URL de GitHub, un par owner/repo o una ruta absoluta de carpeta.
+ * El texto de etapa sigue el porcentaje del scan en vivo. El payload del scan solo conserva campos que envía la API.
+ * Un scan terminado indica archivos leídos y criterios contados en el hilo.
  */
 export const FOCUS = [
   { value: "COORDINATOR", label: "Coordinador", badge: "badge-coordinator" },
@@ -17,16 +17,16 @@ export const FOCUS = [
 const SOURCE_FILE = /\.(js|jsx|mjs|cjs|ts|tsx|py|java|css|md|json|yml|yaml|html|xml|txt)$/i;
 
 /**
- * @param {string} agent Stored agent id, including older ANALYST messages.
- * @returns {{ label: string, badge: string }} Visible role.
+ * @param {string} agent Id de agente almacenado, incluidos mensajes antiguos ANALYST.
+ * @returns {{ label: string, badge: string }} Rol visible.
  */
 export function roleMeta(agent) {
   return FOCUS.find((item) => item.value === agent) || FOCUS[0];
 }
 
 /**
- * @param {object|null} scan Latest scan payload.
- * @returns {string} Live status shown in the banner.
+ * @param {object|null} scan Último payload del scan.
+ * @returns {string} Estado en vivo mostrado en el banner.
  */
 export function stageText(scan) {
   const percent = scan?.percent ?? 0;
@@ -43,9 +43,9 @@ export function stageText(scan) {
 }
 
 /**
- * @param {object|null} scan Latest scan payload.
- * @param {object[]|undefined} messages Messages of the open thread.
- * @returns {string} Completed status with the counts the payload actually has.
+ * @param {object|null} scan Último payload del scan.
+ * @param {object[]|undefined} messages Mensajes del hilo abierto.
+ * @returns {string} Estado completado con los conteos que el payload tiene en realidad.
  */
 export function readyText(scan, messages) {
   const parts = [];
@@ -72,8 +72,8 @@ function criteriaEvaluated(messages) {
 }
 
 /**
- * @param {object[]|undefined} messages Thread in chronological order.
- * @returns {boolean} True when the last source message has no coordinator reply yet.
+ * @param {object[]|undefined} messages Hilo en orden cronológico.
+ * @returns {boolean} true cuando el último mensaje fuente aún no tiene respuesta del coordinador.
  */
 export function needsBriefing(messages) {
   const list = messages || [];
@@ -85,8 +85,8 @@ export function needsBriefing(messages) {
 }
 
 /**
- * @param {object[]|undefined} messages Thread in chronological order.
- * @returns {string|null} QA message that closes a source analysis.
+ * @param {object[]|undefined} messages Hilo en orden cronológico.
+ * @returns {string|null} Mensaje de QA que cierra un análisis fuente.
  */
 export function verdictMessageId(messages) {
   const list = messages || [];
@@ -116,9 +116,9 @@ export function isSourceMessage(message) {
 }
 
 /**
- * @param {object} payload Progress event or scan document.
- * @param {string} projectId Project the scan belongs to.
- * @returns {object} Scan fields the page renders.
+ * @param {object} payload Evento de progreso o documento de scan.
+ * @param {string} projectId Proyecto al que pertenece el scan.
+ * @returns {object} Campos de scan que renderiza la página.
  */
 export function normalizeScan(payload, projectId) {
   return {

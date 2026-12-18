@@ -1,7 +1,7 @@
 /**
- * HTTP routes that start a scan, read the latest one, list history, and stream events.
- * @param {object} scans Scan service created with the application.
- * @returns {import('express').Router} Router mounted under the project.
+ * Rutas HTTP para iniciar un scan, leer el último, listar historial y transmitir eventos.
+ * @param {object} scans Scan service creado con la aplicación.
+ * @returns {import('express').Router} Router montado bajo el proyecto.
  */
 import { Router } from "express";
 import { sendJson } from "../errors.js";

@@ -1,7 +1,7 @@
 /**
- * HTTP routes that return the report JSON and the Markdown or PDF download.
- * reportRouter takes no arguments and calls the report service directly.
- * @returns {import('express').Router} Router mounted under the project.
+ * Rutas HTTP que devuelven el JSON del informe y la descarga en Markdown o PDF.
+ * reportRouter no recibe argumentos y llama al servicio de informes directamente.
+ * @returns {import('express').Router} Router montado bajo el proyecto.
  */
 import { Router } from "express";
 import { asyncHandler } from "../middleware/asyncHandler.js";

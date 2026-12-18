@@ -1,7 +1,7 @@
 /**
- * HTTP route that returns the latest quality audit for a project.
- * @param {object} quality Quality service created with the application.
- * @returns {import('express').Router} Router mounted under the project.
+ * Ruta HTTP que devuelve la última auditoría de calidad de un proyecto.
+ * @param {object} quality Servicio de calidad creado con la aplicación.
+ * @returns {import('express').Router} Router montado bajo el proyecto.
  */
 import { Router } from "express";
 import { projectNotFound, sendJson } from "../errors.js";

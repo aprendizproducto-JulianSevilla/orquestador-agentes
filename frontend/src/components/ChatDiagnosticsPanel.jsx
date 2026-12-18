@@ -1,5 +1,5 @@
 /**
- * Right column: compliance ring, tests, duplication, and criteria checklist.
+ * Columna derecha: anillo de cumplimiento, pruebas, duplicación y lista de criterios.
  */
 import { useQuery } from "@tanstack/react-query";
 import { getDuplicates, getQuality } from "../api/quality.js";

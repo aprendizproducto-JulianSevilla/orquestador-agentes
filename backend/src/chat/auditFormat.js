@@ -1,8 +1,8 @@
 /**
- * Formats scan paths, README criteria, and finding lines for the agent report.
- * Counts use the stored paths. A criterion meets the scan when every named file is present.
- * Coverage counts source files that have a partner test. The letter follows the score bands.
- * Citations keep at most three paths that the scan actually read.
+ * Formatea rutas del escaneo, criterios del README y líneas de hallazgos para el informe del agente.
+ * Los recuentos usan las rutas almacenadas. Un criterio cumple el escaneo cuando todo archivo nombrado está presente.
+ * La cobertura cuenta archivos fuente con prueba pareja. La letra sigue las bandas de puntuación.
+ * Las citas conservan como máximo tres rutas que el escaneo leyó realmente.
  */
 import { hasTestPartner, isTestFile } from "../quality/auditScope.js";
 
@@ -13,8 +13,8 @@ const EXTENSIONS = {
 };
 
 /**
- * @param {{ path?: string, text?: string }|null} readme README captured for this scan.
- * @returns {object[]} Up to 12 headings or list items with their line numbers.
+ * @param {{ path?: string, text?: string }|null} readme README capturado para este escaneo.
+ * @returns {object[]} Hasta 12 encabezados o elementos de lista con su número de línea.
  */
 export function criteriaFrom(readme) {
   if (!readme?.text) {
@@ -35,9 +35,9 @@ export function criteriaFrom(readme) {
 }
 
 /**
- * @param {string} text Criterion text.
- * @param {string[]} paths Scanned relative paths.
- * @returns {boolean} True when every file named in the text was scanned.
+ * @param {string} text Texto del criterio.
+ * @param {string[]} paths Rutas relativas escaneadas.
+ * @returns {boolean} True cuando todo archivo nombrado en el texto fue escaneado.
  */
 export function meets(text, paths) {
   const named = text.match(/[\w./-]+\.(?:js|jsx|py|java|md|yml|yaml|json)/gi) || [];

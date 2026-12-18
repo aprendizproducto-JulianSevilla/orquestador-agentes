@@ -1,5 +1,5 @@
 /**
- * Visual lanes for Coordinador, Analista, Dev, and QA.
+ * Carriles visuales para Coordinador, Analista, Dev y QA.
  */
 import { agentStages } from "../chat/agentStages.js";
 import { AgentLaneIcon } from "./ShellIcons.jsx";

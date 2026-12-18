@@ -1,8 +1,8 @@
 /**
- * Explains the three roles that the invitation form can assign.
- * The text matches what the services actually allow.
+ * Explica los tres roles que el formulario de invitación puede asignar.
+ * El texto coincide con lo que los servicios permiten en la práctica.
  *
- * @returns {import("react").JSX.Element} The role guide card.
+ * @returns {import("react").JSX.Element} Tarjeta guía de roles.
  */
 export function RoleGuide() {
   return (

@@ -1,9 +1,9 @@
 /**
- * Client calls for the pipeline board.
- * loadTasks returns the active project and its tasks, including linked proposals.
+ * Llamadas de cliente para el tablero del pipeline.
+ * loadTasks devuelve el proyecto activo y sus tareas, incluidas las propuestas vinculadas.
  *
- * @param {object} body Title, description, agents, and whether approval is required.
- * @returns {Promise<object>} The task or the board.
+ * @param {object} body Título, descripción, agentes y si requiere aprobación.
+ * @returns {Promise<object>} La tarea o el tablero.
  */
 import { api } from "./http.js";
 

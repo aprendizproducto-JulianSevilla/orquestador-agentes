@@ -1,7 +1,7 @@
 /**
- * Merges static audit findings (H) and failed README criteria (C) for the failure summary.
- * @param {{ findings?: object[], criteriaTable?: object[] }} executive Executive audit payload.
- * @returns {object[]} Failure cards in display order.
+ * Combina hallazgos estáticos de auditoría (H) y criterios del README incumplidos (C) para el resumen de fallos.
+ * @param {{ findings?: object[], criteriaTable?: object[] }} executive Carga de auditoría ejecutiva.
+ * @returns {object[]} Tarjetas de fallo en orden de visualización.
  */
 export function listExecutiveFailures(executive) {
   const findings = executive?.findings ?? [];
@@ -12,9 +12,9 @@ export function listExecutiveFailures(executive) {
 }
 
 /**
- * Header metrics: evaluated comprobaciones are README criteria plus quality findings.
- * Failed count follows unique failure cards (H plus incumplidos C), without summing both formulas.
- * @param {{ findings?: object[], criteriaTable?: object[] }} executive Executive audit payload.
+ * Métricas de cabecera: las comprobaciones evaluadas son criterios del README más hallazgos de calidad.
+ * El recuento de fallos sigue las tarjetas de fallo únicas (H más C incumplidos), sin sumar ambas fórmulas.
+ * @param {{ findings?: object[], criteriaTable?: object[] }} executive Carga de auditoría ejecutiva.
  * @returns {{ evaluated: number, passed: number, failed: number }}
  */
 export function executiveMetrics(executive) {

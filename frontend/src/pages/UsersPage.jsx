@@ -1,8 +1,8 @@
 /**
- * Two-column screen for inviting people and reviewing who has access.
- * The left column is the invitation and the role guide. The right column is the list.
+ * Pantalla en dos columnas para invitar personas y revisar quién tiene acceso.
+ * La columna izquierda es la invitación y la guía de roles; la derecha, la lista.
  *
- * @returns {import("react").JSX.Element} The users page.
+ * @returns {import("react").JSX.Element} Página de usuarios.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { listUsers } from "../api/users.js";

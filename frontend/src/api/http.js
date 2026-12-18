@@ -1,12 +1,12 @@
 /**
- * fetch wrapper that sends cookies and the CSRF header on writes.
- * A problem+json body becomes ApiError with the server message.
- * JSON is parsed only when the response declares it.
- * VITE_API_URL prefixes /api, /oauth2, and /login/oauth2 when the UI is on another host.
- * An empty value keeps the Vite proxy and same-origin cookies.
- * @param {string} path API path beginning with /api.
- * @param {object} [options] Method, body, and extra headers.
- * @returns {Promise<any>} Parsed JSON, or null for an empty response.
+ * Envoltorio de fetch que envía cookies y la cabecera CSRF en escrituras.
+ * Un cuerpo problem+json se convierte en ApiError con el mensaje del servidor.
+ * El JSON se parsea solo cuando la respuesta lo declara.
+ * VITE_API_URL antepone /api, /oauth2 y /login/oauth2 cuando la UI vive en otro host.
+ * Un valor vacío mantiene el proxy de Vite y las cookies del mismo origen.
+ * @param {string} path Ruta de API que comienza con /api.
+ * @param {object} [options] Método, cuerpo y cabeceras extra.
+ * @returns {Promise<any>} JSON parseado o null si la respuesta está vacía.
  */
 const API_BASE = String(import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 

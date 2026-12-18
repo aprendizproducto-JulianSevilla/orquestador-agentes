@@ -1,8 +1,8 @@
 /**
- * Small scan helpers shared by the scan service.
- * Percent grows while files are read and stops at 95 until the audit is stored.
- * A missing token key and a bad token keep their own error codes.
- * Only an administrator may start a scan.
+ * Ayudantes pequeños de scan compartidos por el scan service.
+ * El porcentaje crece mientras se leen archivos y se detiene en 95 hasta guardar el audit.
+ * Una clave de token ausente y un token inválido conservan sus propios error codes.
+ * Solo un administrador puede iniciar un scan.
  */
 import { CloneFailedError, TokenKeyMissingError, TokenUnreadableError, forbidden } from "../errors.js";
 import { canManageProjects } from "../users/authorization.js";

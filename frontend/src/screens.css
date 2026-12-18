@@ -1,13 +1,13 @@
 /*
- * Layout for the panel, the user screen, and the shared action buttons.
- * Cards use the institutional gray surface. Primary actions are navy and secondary actions are white.
- * Agent badges keep a blue pastel so Coordinador, Dev, and QA stay distinct.
- * The user screen is two columns on a wide viewport and one column on a narrow one.
- * KPI values stay large. The progress meter is a thin accent bar.
- * Form fields in the invitation stretch to the width of the card.
- * Relative activity times sit on the right of each event.
- * A person row keeps the name, the role selector, the status, and Quitar on one line.
- * Chat uses the full width, truncates the session id, and wraps long scan links.
+ * Layout del panel, pantalla de usuarios y botones de acción compartidos.
+ * Las tarjetas usan la superficie gris institucional. Acciones primarias azul marino y secundarias blancas.
+ * Los badges de agente mantienen azul pastel para distinguir Coordinador, Dev y QA.
+ * La pantalla de usuarios es dos columnas en viewport ancho y una en estrecho.
+ * Los valores KPI permanecen grandes. El medidor de progreso es una barra de acento delgada.
+ * Los campos del formulario de invitación ocupan el ancho de la tarjeta.
+ * Los tiempos relativos de actividad quedan a la derecha de cada evento.
+ * Una fila de persona mantiene nombre, selector de rol, estado y Quitar en una línea.
+ * Chat usa todo el ancho, trunca el id de sesión y envuelve enlaces largos de scan.
  */
 .btn {
   border-radius: 12px;

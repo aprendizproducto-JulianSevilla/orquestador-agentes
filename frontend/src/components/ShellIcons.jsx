@@ -1,14 +1,14 @@
 /**
- * Inline SVG icons for the shell navigation and multi-agent orchestration lanes.
- * Icons inherit `currentColor` so the sidebar and lane cards can theme strokes
- * without separate asset files or icon fonts.
+ * Iconos SVG en línea para la navegación del shell y las carriles de orquestación multiagente.
+ * Los iconos heredan `currentColor` para que la barra lateral y las tarjetas de carril tematicen trazos
+ * sin archivos de assets ni fuentes de iconos aparte.
  *
  * @module ShellIcons
  */
 
-/* --- Sidebar navigation (20×20 stroke icons) --- */
+/* --- Navegación lateral (iconos de trazo 20×20) --- */
 
-/** Chat command center */
+/** Centro de mando del chat */
 export function IconChat() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -17,7 +17,7 @@ export function IconChat() {
   );
 }
 
-/** Executive report */
+/** Informe ejecutivo */
 export function IconReport() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -26,7 +26,7 @@ export function IconReport() {
   );
 }
 
-/** Static quality audit */
+/** Auditoría de calidad estática */
 export function IconQuality() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -35,7 +35,7 @@ export function IconQuality() {
   );
 }
 
-/** Duplication metrics */
+/** Métricas de duplicación */
 export function IconDuplicates() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -44,7 +44,7 @@ export function IconDuplicates() {
   );
 }
 
-/** Audit log stream */
+/** Flujo del registro de auditoría */
 export function IconLogs() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -53,7 +53,7 @@ export function IconLogs() {
   );
 }
 
-/** User administration */
+/** Administración de usuarios */
 export function IconUsers() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -62,7 +62,7 @@ export function IconUsers() {
   );
 }
 
-/** CI/CD integration settings */
+/** Ajustes de integración CI/CD */
 export function IconCicd() {
   return (
     <svg aria-hidden viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -71,7 +71,7 @@ export function IconCicd() {
   );
 }
 
-/* --- Orchestration lanes (24×24; keys match agentStages ids) --- */
+/* --- Carriles de orquestación (24×24; claves coinciden con ids de agentStages) --- */
 
 const AGENT_ICONS = {
   COORDINATOR: (
@@ -97,14 +97,14 @@ const AGENT_ICONS = {
 };
 
 /**
- * Icon beside a lane label in AgentOrchestrationDiagram.
- * @param {{ laneKey: string }} props Agent id from agentStages.
+ * Icono junto a la etiqueta de carril en AgentOrchestrationDiagram.
+ * @param {{ laneKey: string }} props Id de agente de agentStages.
  */
 export function AgentLaneIcon({ laneKey }) {
   return AGENT_ICONS[laneKey] || AGENT_ICONS.COORDINATOR;
 }
 
-/* --- Route → icon map for AppSidebar NavLink --- */
+/* --- Mapa ruta → icono para NavLink de AppSidebar --- */
 
 const NAV_ICON = {
   "/chat": IconChat,
@@ -117,8 +117,8 @@ const NAV_ICON = {
 };
 
 /**
- * Picks the navigation glyph for a router path.
- * @param {{ to: string }} props NavLink `to` value.
+ * Elige el glifo de navegación para una ruta del router.
+ * @param {{ to: string }} props Valor `to` del NavLink.
  */
 export function NavIcon({ to }) {
   const Icon = NAV_ICON[to];

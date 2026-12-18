@@ -1,9 +1,9 @@
 /**
- * HTTP route for the home panel summary.
- * Any signed-in person may read it. The session middleware already requires a user.
+ * Ruta HTTP del resumen del panel principal.
+ * Cualquier usuario con sesión puede leerlo. El middleware de sesión ya exige un usuario.
  *
- * @param {object} [panel] Panel service. Tests can pass a stand-in.
- * @returns {import("express").Router} Router mounted at /api/panel.
+ * @param {object} [panel] Panel service. Las pruebas pueden pasar un suplente.
+ * @returns {import("express").Router} Router montado en /api/panel.
  */
 import { Router } from "express";
 import { sendJson } from "../errors.js";

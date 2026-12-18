@@ -1,9 +1,9 @@
 /**
- * Parses an https GitHub repository URL into owner, name, and a normalized URL.
- * A `/tree/<rama>` segment in the URL sets branchFromUrl when present.
- * SSH URLs, query strings, and parent-directory segments are rejected.
- * @param {string} value URL entered in the connection form.
- * @returns {{ owner: string, name: string, normalized: string, branchFromUrl: string|null }} Parsed repository.
+ * Analiza una URL https de repositorio GitHub en owner, name y URL normalizada.
+ * Un segmento `/tree/<rama>` en la URL fija branchFromUrl cuando está presente.
+ * Se rechazan URLs SSH, query strings y segmentos con directorio padre.
+ * @param {string} value URL introducida en el formulario de conexión.
+ * @returns {{ owner: string, name: string, normalized: string, branchFromUrl: string|null }} Repositorio analizado.
  */
 import { invalidRepository } from "../errors.js";
 
@@ -37,14 +37,14 @@ export function parseGitHubRepositoryUrl(raw) {
   };
 }
 
-/** True when the project should clone the remote default branch. */
+/** True cuando el proyecto debe clonar la rama por defecto del remoto. */
 export function usesExplicitBranch(branch) {
   return branch != null && String(branch).trim() !== "" && String(branch).trim() !== "local";
 }
 
 /**
- * @param {string|null|undefined} branch Branch from the form; empty uses the remote default.
- * @returns {string} Stored branch or "" for default-on-clone.
+ * @param {string|null|undefined} branch Rama del formulario; vacío usa la por defecto del remoto.
+ * @returns {string} Rama almacenada o "" para default-on-clone.
  */
 export function normalizeBranchOptional(branch) {
   if (branch == null || String(branch).trim() === "") {

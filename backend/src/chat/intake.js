@@ -1,9 +1,9 @@
 /**
- * Accepts a chat command that either starts a scan or asks the selected agent.
- * A GitHub URL, owner/repo, or an existing local folder is saved as the project and scanned.
- * The briefing writes Coordinador, Analista, Dev, and QA from the scan, the audit, and the README.
- * A question still needs a completed scan and does not invent an analysis.
- * The local folder is stored as the repository path. The scan copies it and deletes only the copy.
+ * Acepta un comando de chat que inicia un escaneo o pregunta al agente seleccionado.
+ * Una URL de GitHub, owner/repo o una carpeta local existente se guarda como proyecto y se escanea.
+ * El briefing escribe Coordinador, Analista, Dev y QA a partir del escaneo, la auditoría y el README.
+ * Una pregunta sigue necesitando un escaneo completado y no inventa un análisis.
+ * La carpeta local se guarda como ruta del repositorio. El escaneo la copia y borra solo la copia.
  */
 import crypto from "node:crypto";
 import { recordAudit } from "../audit/auditService.js";
@@ -23,8 +23,8 @@ import { detectTarget } from "./sourceTarget.js";
 const AGENTS = new Set(["COORDINATOR", "ANALYST", "DEVELOPER", "QA"]);
 
 /**
- * @param {{ chat: object, scans: object }} deps Chat and scan services.
- * @returns {object} command and briefing.
+ * @param {{ chat: object, scans: object }} deps Servicios de chat y de escaneo.
+ * @returns {object} command y briefing.
  */
 export function createChatIntake({ chat, scans }) {
   return {

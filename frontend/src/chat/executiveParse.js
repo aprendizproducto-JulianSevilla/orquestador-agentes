@@ -1,5 +1,5 @@
 /**
- * Reads the coordinator dictamen from the thread without inventing counts.
+ * Lee el dictamen del coordinador desde el hilo sin inventar conteos.
  */
 
 export function coordinatorText(messages) {
@@ -37,7 +37,7 @@ export function criteriaRows(messages) {
   }).filter(Boolean);
 }
 
-/** QA note for the diagnostics card; 100 when dictamen lists no missing tests. */
+/** Nota de QA para la tarjeta de diagnósticos; 100 cuando el dictamen no lista pruebas faltantes. */
 export function qaDisplayScore(messages, qualityRecord) {
   const text = coordinatorText(messages);
   const faltan = text.match(/### Pruebas[\s\S]*?Faltan:\s*([^\n]+)/i)?.[1]?.trim().toLowerCase() || "";

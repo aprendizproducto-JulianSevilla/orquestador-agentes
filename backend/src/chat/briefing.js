@@ -1,9 +1,9 @@
 /**
- * Builds the three chat replies from a finished scan and its quality audit.
- * Counts, letters, and file names come from those records.
- * A missing audit does not invent a score.
- * Coverage counts source files that have a partner test, the same rule as the quality screen.
- * Citations use line 1 because the scan does not keep source text.
+ * Construye las tres respuestas de chat a partir de un escaneo finalizado y su auditoría de calidad.
+ * Recuentos, letras y nombres de archivo provienen de esos registros.
+ * Si falta la auditoría, no se inventa una puntuación.
+ * La cobertura cuenta archivos fuente con prueba pareja, la misma regla que la pantalla de calidad.
+ * Las citas usan la línea 1 porque el escaneo no conserva texto fuente.
  */
 import { hasTestPartner, isTestFile } from "../quality/auditScope.js";
 
@@ -20,8 +20,8 @@ const EXTENSIONS = {
 };
 
 /**
- * @param {{ project: object, scan: object, audit: object|null }} input Stored project, scan, and audit.
- * @returns {Array<{ agent: string, content: string, citations: object[] }>} Coordinador, Dev, and QA.
+ * @param {{ project: object, scan: object, audit: object|null }} input Proyecto, escaneo y auditoría almacenados.
+ * @returns {Array<{ agent: string, content: string, citations: object[] }>} Coordinador, Dev y QA.
  */
 export function buildBriefing({ project, scan, audit }) {
   const paths = scan.paths || [];

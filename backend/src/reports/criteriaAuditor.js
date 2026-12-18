@@ -1,10 +1,10 @@
 /**
- * Builds the executive criteria audit from a README and a finished scan.
- * Criteria are verifiable list items. Section titles are not criteria.
- * Node.js 22 cumple when engines.node, .nvmrc, .node-version, or ci.yml pins 22.
- * A criterion fails when a named file is absent, or when CI, tests, or quality do not match the sentence.
- * Quality findings become H1..Hn. The verdict passes only when failedCount is 0.
- * The README text is not stored. Callers pass the text they already read.
+ * Construye la auditoría ejecutiva de criterios a partir de un README y un escaneo finalizado.
+ * Los criterios son elementos de lista verificables. Los títulos de sección no son criterios.
+ * Node.js 22 cumple cuando engines.node, .nvmrc, .node-version o ci.yml fijan 22.
+ * Un criterio falla cuando falta un archivo nombrado, o cuando CI, pruebas o calidad no coinciden con la frase.
+ * Los hallazgos de calidad pasan a H1..Hn. El veredicto aprueba solo cuando failedCount es 0.
+ * El texto del README no se almacena. Quien llama pasa el texto que ya leyó.
  */
 import { criteriaFrom, lineOf, meets } from "../chat/auditFormat.js";
 import { findingApplies, isTestFile, node22Ok, sourceNeedsTest } from "../quality/auditScope.js";
@@ -33,8 +33,8 @@ const SOLUTION = {
 };
 
 /**
- * @param {{ project: object|null, scan: object|null, audit: object|null, readme: object|null }} input Scan context.
- * @returns {object} Verdict, metrics, findings, QA files, criteria, and observations.
+ * @param {{ project: object|null, scan: object|null, audit: object|null, readme: object|null }} input Contexto del escaneo.
+ * @returns {object} Veredicto, métricas, hallazgos, archivos de QA, criterios y observaciones.
  */
 export function auditCriteria({ project, scan, audit, readme, nodeEvidence = null }) {
   const paths = scan?.paths || [];
@@ -61,7 +61,7 @@ export function auditCriteria({ project, scan, audit, readme, nodeEvidence = nul
 
 function criterionStatus(text, paths, findings, nodeEvidence) {
   if (isNode22(text)) {
-    // package.json, backend/package.json, .nvmrc, .node-version, or ci.yml node-version: 22.
+    // package.json, backend/package.json, .nvmrc, .node-version o ci.yml node-version: 22.
     return node22Ok(nodeEvidence) === false ? "no cumple" : "cumple";
   }
   if (!meets(text, paths)) {

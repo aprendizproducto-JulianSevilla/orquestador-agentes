@@ -1,14 +1,14 @@
 /**
- * Builds the progress report from the latest scan, the quality score, and the proposals.
- * Analysis weighs 25, development weighs 50, and QA weighs 25.
- * Development stays at 0 in this phase, as the report contract requires.
- * Proposals still feed the pending list. They do not move the percent.
- * downloadReport returns Markdown or PDF and records REPORT_EXPORTED.
- * @param {string} projectId Project the report belongs to.
- * @returns {Promise<object>} Areas, percents, done, pending, risks, and scan history.
- * An anonymous caller cannot download the file.
- * High findings are listed as risks. Other severities stay in the pending list.
- * The history summaries omit file paths.
+ * Construye el informe de progreso a partir del último escaneo, la puntuación de calidad y las propuestas.
+ * El análisis pesa 25, el desarrollo 50 y QA 25.
+ * El desarrollo permanece en 0 en esta fase, como exige el contrato del informe.
+ * Las propuestas siguen alimentando la lista de pendientes. No mueven el porcentaje.
+ * downloadReport devuelve Markdown o PDF y registra REPORT_EXPORTED.
+ * @param {string} projectId Proyecto al que pertenece el informe.
+ * @returns {Promise<object>} Áreas, porcentajes, hecho, pendiente, riesgos e historial de escaneos.
+ * Un llamador anónimo no puede descargar el archivo.
+ * Los hallazgos altos se listan como riesgos. Otras severidades quedan en la lista de pendientes.
+ * Los resúmenes del historial omiten rutas de archivos.
  */
 import { recordAudit } from "../audit/auditService.js";
 import { forbidden, projectNotFound } from "../errors.js";

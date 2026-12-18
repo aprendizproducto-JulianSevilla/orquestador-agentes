@@ -1,10 +1,10 @@
 /**
- * Client calls for the agent configuration screen.
- * saveAgents sends instructions, models, exclusions, and an optional new token.
- * The response never includes the token value.
+ * Llamadas de cliente para la pantalla de configuración de agentes.
+ * saveAgents envía instrucciones, modelos, exclusiones y un token nuevo opcional.
+ * La respuesta nunca incluye el valor del token.
  *
- * @param {object} body Agents, patterns, and an optional token.
- * @returns {Promise<object>} The stored configuration.
+ * @param {object} body Agentes, patrones y un token opcional.
+ * @returns {Promise<object>} Configuración almacenada.
  */
 import { api } from "./http.js";
 

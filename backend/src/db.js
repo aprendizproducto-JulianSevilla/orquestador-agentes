@@ -1,7 +1,7 @@
 /**
- * Opens and closes the Mongoose connection used by the server and the tests.
- * @param {string} uri MongoDB connection string.
- * @returns {Promise<void>} Resolves when the connection is ready or closed.
+ * Abre y cierra la conexión Mongoose usada por el servidor y las pruebas.
+ * @param {string} uri Cadena de conexión a MongoDB.
+ * @returns {Promise<void>} Se resuelve cuando la conexión está lista o cerrada.
  */
 import mongoose from "mongoose";
 

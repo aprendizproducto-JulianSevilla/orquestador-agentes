@@ -1,9 +1,9 @@
 /**
- * One agent role: model, instructions, tools, access, and the iteration limit.
- * Guardar cambios sends only this role. Tools stay as stored chips.
+ * Un rol de agente: modelo, instrucciones, herramientas, acceso y límite de iteraciones.
+ * Guardar cambios envía solo este rol. Las herramientas permanecen como chips almacenados.
  *
- * @param {{ agent: object, canSave: boolean, onSave: Function }} props Role configuration.
- * @returns {import("react").JSX.Element} The agent card.
+ * @param {{ agent: object, canSave: boolean, onSave: Function }} props Configuración del rol.
+ * @returns {import("react").JSX.Element} Tarjeta del agente.
  */
 import { useState } from "react";
 import { AGENT_BADGES, agentLabel } from "../agents/labels.js";

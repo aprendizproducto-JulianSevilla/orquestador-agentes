@@ -1,12 +1,12 @@
 /**
- * Links each change proposal to one pipeline task.
- * Stage, status, and the diff summary are taken from the proposal and its patch.
- * QA counts use the audit findings and the proposals that are still pending.
- * A proposal that already has a task is updated in place. Handoffs already stored stay.
+ * Enlaza cada change proposal con una tarea del pipeline.
+ * stage, status y el resumen del diff salen de la propuesta y su patch.
+ * Los conteos de QA usan los hallazgos del audit y las propuestas que siguen pending.
+ * Una propuesta que ya tiene tarea se actualiza in situ. Los handoffs guardados se conservan.
  *
- * @param {string} projectId Active project.
- * @param {string} branch Base branch of that project.
- * @returns {Promise<void>} Resolves when every proposal has a task.
+ * @param {string} projectId Proyecto activo.
+ * @param {string} branch Base branch de ese proyecto.
+ * @returns {Promise<void>} Se resuelve cuando cada propuesta tiene tarea.
  */
 import crypto from "node:crypto";
 import { ChangeProposal } from "../developer/changeProposalModel.js";

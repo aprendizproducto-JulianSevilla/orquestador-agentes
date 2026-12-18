@@ -1,8 +1,8 @@
 /**
- * Mongoose model for a connected GitHub repository.
- * toProject tells the client whether a token exists and never returns the ciphertext.
- * @param {object} project Stored project.
- * @returns {object} Public project fields.
+ * Modelo Mongoose de un repositorio GitHub conectado.
+ * toProject indica al cliente si existe un token y nunca devuelve el ciphertext.
+ * @param {object} project Proyecto almacenado.
+ * @returns {object} Campos públicos del proyecto.
  */
 import mongoose from "mongoose";
 

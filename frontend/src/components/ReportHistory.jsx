@@ -1,9 +1,9 @@
 /**
- * Earlier scans as a line of files read and a short table.
- * The letter and the point delta are omitted when that scan has no stored score.
+ * Scans anteriores como línea de archivos leídos y tabla breve.
+ * La letra y el delta de puntos se omiten cuando ese scan no tiene score almacenado.
  *
- * @param {{ scans: object[], branch: string, grade: string }} props History rows.
- * @returns {import("react").JSX.Element} The history section.
+ * @param {{ scans: object[], branch: string, grade: string }} props Filas del historial.
+ * @returns {import("react").JSX.Element} Sección de historial.
  */
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 

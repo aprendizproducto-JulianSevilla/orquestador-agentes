@@ -1,9 +1,9 @@
 /**
- * Groups indexed paths by language using the file extension.
- * Unknown extensions are counted as Otros. Shares are rounded and adjusted so they sum to 100.
+ * Agrupa rutas indexadas por idioma según la extensión del archivo.
+ * Extensiones desconocidas cuentan como Otros. Los porcentajes se redondean y ajustan para sumar 100.
  *
- * @param {string[]} paths Repository paths from a scan.
- * @returns {Array<{ name: string, percent: number }>} Language shares.
+ * @param {string[]} paths Rutas del repositorio de un scan.
+ * @returns {Array<{ name: string, percent: number }>} Participación por idioma.
  */
 const NAMES = {
   js: "JavaScript", jsx: "JavaScript", mjs: "JavaScript", cjs: "JavaScript",

@@ -1,9 +1,9 @@
 /**
- * Spanish names and badge classes for the three pipeline agents.
- * The role ids match the values stored by the task and agent APIs.
+ * Nombres visibles en español y clases de badge para los tres agentes del pipeline.
+ * Los ids de rol coinciden con los valores que guardan las APIs de tareas y agentes.
  *
- * @param {string} role ANALISTA, DESARROLLADOR, or QA.
- * @returns {string} The visible name.
+ * @param {string} role ANALISTA, DESARROLLADOR o QA.
+ * @returns {string} Etiqueta visible.
  */
 export const AGENT_LABELS = {
   ANALISTA: "Analista",

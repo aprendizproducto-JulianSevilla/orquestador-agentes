@@ -1,14 +1,14 @@
 /*
- * Global styles for the orchestrator shell.
- * The page is a viewport-height grid: a fixed sidebar and a scrolling main column.
- * The sidebar keeps the product name, the navigation, and the signed-in user.
- * The skip link sits off screen until it receives keyboard focus.
- * Focus rings stay visible on buttons, links, and form fields.
- * Proposal diffs use a monospace block so a patch can be read without horizontal collapse.
- * On a narrow viewport the sidebar stops being a full-height column and stacks above the content.
- * Empty states and alerts keep the same text color as the rest of the page.
- * The palette is the institutional blue, white, and neutral gray of Certicámara.
- * These rules sit after Bootstrap so the shell measurements win where both apply.
+ * Estilos globales del shell del orquestador.
+ * La página es una cuadrícula a altura de viewport: barra lateral fija y columna principal con scroll.
+ * La barra lateral muestra el nombre del producto, la navegación y el usuario conectado.
+ * El enlace de salto queda fuera de pantalla hasta recibir foco por teclado.
+ * Los anillos de foco permanecen visibles en botones, enlaces y campos de formulario.
+ * Los diffs de propuestas usan bloque monoespaciado para leer un parche sin colapso horizontal.
+ * En viewport estrecho la barra lateral deja de ser columna a altura completa y se apila sobre el contenido.
+ * Estados vacíos y alertas mantienen el mismo color de texto que el resto de la página.
+ * La paleta es el azul institucional, blanco y gris neutro de Certicámara.
+ * Estas reglas van después de Bootstrap para que las medidas del shell prevalezcan donde ambos aplican.
  */
 :root {
   --brand-primary: #003366;
@@ -170,8 +170,8 @@ body {
 }
 
 /*
- * Titles stay modest on a medium screen.
- * Cards share 1.25rem of padding. Direct sections stack 1.25rem apart.
+ * Los títulos se mantienen moderados en pantalla mediana.
+ * Las tarjetas comparten 1.25rem de padding. Las secciones directas se apilan con 1.25rem de separación.
  */
 .content h1 {
   font-size: 1.75rem;

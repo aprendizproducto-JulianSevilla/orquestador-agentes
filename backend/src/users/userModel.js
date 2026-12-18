@@ -1,8 +1,8 @@
 /**
- * Mongoose model for an invited user.
- * toCurrentUser returns the session profile and never the password hash.
- * @param {object} user Stored user.
- * @returns {object} id, email, display name, and role.
+ * Modelo Mongoose de un usuario invitado.
+ * toCurrentUser devuelve el perfil de sesión y nunca el hash de contraseña.
+ * @param {object} user Usuario almacenado.
+ * @returns {object} id, email, nombre visible y role.
  */
 import mongoose from "mongoose";
 

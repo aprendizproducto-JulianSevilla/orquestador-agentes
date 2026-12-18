@@ -1,8 +1,8 @@
 /**
- * Shows the measured duplicate blocks for the active project.
- * The percent, the line counts, and the fragments come from the scan. Nothing is estimated.
+ * Muestra los bloques duplicados medidos del proyecto activo.
+ * El porcentaje, conteos de líneas y fragmentos provienen del scan. Nada se estima.
  *
- * @returns {import("react").JSX.Element} The duplicates page.
+ * @returns {import("react").JSX.Element} Página de duplicados.
  */
 import { useQuery } from "@tanstack/react-query";
 import { listProjects } from "../api/projects.js";

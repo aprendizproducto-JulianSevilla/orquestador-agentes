@@ -1,10 +1,10 @@
 /**
- * Lists the chat threads of the open project.
- * Search filters the titles already loaded. Create and delete stay on the parent.
- * The active thread uses the soft blue row and the accent bar.
+ * Lista los hilos de chat del proyecto abierto.
+ * La búsqueda filtra los títulos ya cargados. Crear y eliminar quedan en el componente padre.
+ * El hilo activo usa la fila azul suave y la barra de acento.
  *
- * @param {object} props Sessions and the actions the page owns.
- * @returns {import("react").JSX.Element} The session column.
+ * @param {object} props Sesiones y acciones que posee la página.
+ * @returns {import("react").JSX.Element} Columna de sesiones.
  */
 import { useState } from "react";
 

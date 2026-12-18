@@ -1,16 +1,16 @@
 /**
- * HTTP errors rendered as problem+json, plus the domain errors the services throw.
- * Each helper sets the status, the Spanish title, and a stable code.
- * problem writes the response and omits empty fields.
- * HttpError carries status, title, detail, code, and optional extras.
- * validationError attaches one message per field.
- * Clone, token, and branch failures keep their own codes so the UI can explain them.
- * @param {number} status HTTP status.
- * @param {string} title Short Spanish title.
- * @param {string} detail Spanish explanation.
- * @param {string} code Stable machine code.
- * @returns {HttpError} Error the route layer turns into a problem document.
- * omitNulls drops null fields from scan payloads.
+ * Errores HTTP como problem+json y los errores de dominio que lanzan los servicios.
+ * Cada helper fija el status, el título en español y un code estable.
+ * problem escribe la respuesta y omite campos vacíos.
+ * HttpError lleva status, title, detail, code y extras opcionales.
+ * validationError adjunta un mensaje por campo.
+ * Fallos de clone, token y rama conservan sus propios codes para que la UI los explique.
+ * @param {number} status Status HTTP.
+ * @param {string} title Título breve en español.
+ * @param {string} detail Explicación en español.
+ * @param {string} code Code estable para máquinas.
+ * @returns {HttpError} Error que la capa de rutas convierte en documento problem.
+ * omitNulls elimina campos null de los payloads de scan.
  */
 export class HttpError extends Error {
   constructor(status, title, detail, code, extras) {

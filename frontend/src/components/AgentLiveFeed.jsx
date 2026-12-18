@@ -1,5 +1,5 @@
 /**
- * Rolling execution log from the scan stage and the thread.
+ * Registro de ejecución continuo desde la etapa del scan y el hilo.
  */
 import { liveSteps } from "../chat/agentStages.js";
 

@@ -1,13 +1,13 @@
 /**
- * Signs a person in with a password or with a GitHub account that was already invited.
- * Unknown and inactive accounts get the same failure so the response does not reveal which one it was.
- * GitHub login links the provider id to the invited email the first time it succeeds.
- * loginWithPassword opens a session cookie and records LOGIN_SUCCESS.
- * @param {import('express').Request} req Request that receives the session.
- * @param {import('express').Response} res Response that receives the cookie.
- * @param {string} email Address entered on the login form.
- * @param {string} password Plain password checked against the stored hash.
- * @returns {Promise<object>} The current user without the password hash.
+ * Inicia sesión con contraseña o con una cuenta GitHub ya invitada.
+ * Cuentas desconocidas e inactivas reciben el mismo fallo para no revelar cuál fue.
+ * El login de GitHub enlaza el id del proveedor al email invitado la primera vez que tiene éxito.
+ * loginWithPassword abre cookie de sesión y registra LOGIN_SUCCESS.
+ * @param {import('express').Request} req Petición que recibe la sesión.
+ * @param {import('express').Response} res Respuesta que recibe la cookie.
+ * @param {string} email Dirección del formulario de login.
+ * @param {string} password Contraseña en claro comparada con el hash almacenado.
+ * @returns {Promise<object>} Usuario actual sin el hash de contraseña.
  */
 import crypto from "node:crypto";
 import { recordAudit } from "../audit/auditService.js";

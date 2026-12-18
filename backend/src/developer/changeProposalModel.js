@@ -1,9 +1,9 @@
 /**
- * Mongoose model for a change proposal generated from a quality finding.
- * The unique key is the project, the audit, the path, and the kind.
- * toProposal returns the API shape and leaves out who decided or applied it.
- * @param {object} proposal Stored document.
- * @returns {object} Proposal fields the client is allowed to see.
+ * Modelo Mongoose de una change proposal generada desde un hallazgo de calidad.
+ * La clave única es el proyecto, el audit, el path y el kind.
+ * toProposal devuelve la forma de la API y omite quién decidió o aplicó.
+ * @param {object} proposal Documento almacenado.
+ * @returns {object} Campos de la propuesta que el cliente puede ver.
  */
 import mongoose from "mongoose";
 

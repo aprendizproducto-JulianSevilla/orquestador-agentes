@@ -1,7 +1,7 @@
 /**
- * Clones a GitHub repository with isomorphic-git or copies a local folder.
- * Without an explicit branch, the remote default is resolved before clone.
- * After clone, the checked-out branch is read (abbrev-ref HEAD).
+ * Clona un repositorio de GitHub con isomorphic-git o copia una carpeta local.
+ * Sin una rama explícita, se resuelve la rama por defecto del remoto antes del clone.
+ * Tras el clone, se lee la rama en checkout (abbrev-ref HEAD).
  */
 import fs from "node:fs";
 import fsp from "node:fs/promises";
@@ -16,7 +16,7 @@ function onAuthFactory(token) {
   return token ? () => ({ username: "x-access-token", password: token }) : undefined;
 }
 
-/** Reads HEAD from the remote (for example master on expressjs/cors). */
+/** Lee HEAD del remoto (por ejemplo master en expressjs/cors). */
 export async function resolveRemoteDefaultBranch(repositoryUrl, token) {
   const info = await git.getRemoteInfo2({
     http,

@@ -1,11 +1,11 @@
 /**
- * Renders the executive findings report as a Certicámara PDF.
- * The header uses navy #003366 and accent #0072CE.
- * Metadata, failure cards, QA files, the criteria table, and observations follow.
- * Text stays uncompressed so a test can read the labels. Source files are not embedded.
+ * Renderiza el informe de hallazgos ejecutivos como PDF de Certicámara.
+ * La cabecera usa navy #003366 y acento #0072CE.
+ * Siguen los metadatos, las tarjetas de fallo, los archivos de QA, la tabla de criterios y las observaciones.
+ * El texto no se comprime para que una prueba pueda leer las etiquetas. Los archivos fuente no se incrustan.
  *
- * @param {{ report: object, executive: object, sessionId: string|null, generatedAt: Date }} input Report context.
- * @returns {Promise<Buffer>} PDF bytes.
+ * @param {{ report: object, executive: object, sessionId: string|null, generatedAt: Date }} input Contexto del informe.
+ * @returns {Promise<Buffer>} Bytes del PDF.
  */
 import PDFDocument from "pdfkit";
 import { listExecutiveFailures } from "./executiveFailures.js";

@@ -1,11 +1,11 @@
 /**
- * Renders one chat thread.
- * The user's bubble sits on the right and is labeled Tú.
- * Coordinador, Analista, Dev, and QA sit on the left with a role badge and file citations.
- * The PDF action sits under the QA verdict that closes a source analysis.
+ * Renderiza un hilo de chat.
+ * La burbuja del usuario queda a la derecha con la etiqueta Tú.
+ * Coordinador, Analista, Dev y QA quedan a la izquierda con badge de rol y citas de archivo.
+ * La acción PDF va bajo el veredicto de QA que cierra un análisis fuente.
  *
- * @param {{ messages: object[], verdictId?: string|null, onDownloadPdf?: (() => void)|null }} props Thread and download.
- * @returns {import("react").JSX.Element} The thread.
+ * @param {{ messages: object[], verdictId?: string|null, onDownloadPdf?: (() => void)|null }} props Hilo y descarga.
+ * @returns {import("react").JSX.Element} El hilo.
  */
 import { ChatMarkdown } from "./ChatMarkdown.jsx";
 import { roleMeta } from "./chatView.js";

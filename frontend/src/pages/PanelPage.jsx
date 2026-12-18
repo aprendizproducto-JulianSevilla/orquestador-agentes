@@ -1,9 +1,9 @@
 /**
- * Home panel for the active project, the live counts, and recent audit events.
- * KPI numbers and agent rows come from GET /api/panel. They are not placeholders.
- * Nueva ejecución starts a scan of the active project when the person is an administrator.
+ * Panel de inicio con el proyecto activo, conteos en vivo y eventos recientes de auditoría.
+ * Los KPI y filas de agentes vienen de GET /api/panel; no son marcadores de posición.
+ * Nueva ejecución inicia un scan del proyecto activo cuando la persona es administrador.
  *
- * @returns {import("react").JSX.Element} The panel page.
+ * @returns {import("react").JSX.Element} Página del panel.
  */
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

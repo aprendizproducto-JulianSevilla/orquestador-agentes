@@ -1,9 +1,9 @@
 /**
- * Hashes and checks passwords with bcrypt.
- * A missing hash is compared against a dummy hash so the timing stays similar.
- * @param {string} password Plain password from the login form.
- * @param {string|null} hash Stored hash, or null when the account does not exist.
- * @returns {Promise<boolean>} Whether the password matches.
+ * Hashea y verifica contraseñas con bcrypt.
+ * Un hash ausente se compara con un hash ficticio para mantener un timing similar.
+ * @param {string} password Contraseña en claro del formulario de login.
+ * @param {string|null} hash Hash almacenado, o null si la cuenta no existe.
+ * @returns {Promise<boolean>} Si la contraseña coincide.
  */
 import bcrypt from "bcryptjs";
 

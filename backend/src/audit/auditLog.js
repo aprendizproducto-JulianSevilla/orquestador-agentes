@@ -1,11 +1,11 @@
 /**
- * Reads audit events for the log screen and estimates minutes from stored times.
- * Analyst minutes are completed scan durations. Developer minutes run until a proposal is decided.
- * QA minutes are the gaps between a QA handoff and the next handoff on the same task.
- * Filters match the agent, the level, and a text query. Secrets are not included.
+ * Lee eventos de audit para la pantalla de registros y estima minutos desde tiempos almacenados.
+ * Los minutos de Analista son duraciones de scan completados. Los de Desarrollador hasta que se decide una propuesta.
+ * Los minutos de QA son los huecos entre un handoff de QA y el siguiente en la misma tarea.
+ * Los filtros coinciden con agent, level y la consulta de texto. No se incluyen secretos.
  *
- * @param {object} query agent, level, and q from the request.
- * @returns {Promise<{ events: object[], timeByAgent: object }>} Visible events and the three totals.
+ * @param {object} query agent, level y q de la petición.
+ * @returns {Promise<{ events: object[], timeByAgent: object }>} Eventos visibles y los tres totales.
  */
 import { AuditEvent } from "./auditService.js";
 import { ChangeProposal } from "../developer/changeProposalModel.js";

@@ -1,8 +1,8 @@
 /**
- * HTTP entry for a chat command that may not have a project yet.
- * The body is the selected agent and the message.
- * @param {object} intake Chat intake created with the scan service.
- * @returns {import('express').Router} Router mounted at /api/chat.
+ * Entrada HTTP para un comando de chat que aún puede no tener proyecto.
+ * El cuerpo lleva el agente seleccionado y el mensaje.
+ * @param {object} intake Intake de chat creado con el servicio de escaneo.
+ * @returns {import('express').Router} Router montado en /api/chat.
  */
 import { Router } from "express";
 import { sendJson } from "../errors.js";

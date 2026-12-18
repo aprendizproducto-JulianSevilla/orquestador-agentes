@@ -1,9 +1,9 @@
 /**
- * Project report: connected repositories, the weighted progress, and earlier scans.
- * An empty list offers GitHub or a local folder. Only GitHub can be connected in this stage.
- * Deleting a project asks with the inline confirmation before the request is sent.
+ * Informe del proyecto: repositorios conectados, progreso ponderado y scans anteriores.
+ * Una lista vacía ofrece GitHub o carpeta local; en esta etapa solo se conecta GitHub.
+ * Al eliminar un proyecto se pide confirmación en línea antes de enviar la petición.
  *
- * @returns {import("react").JSX.Element} The report page.
+ * @returns {import("react").JSX.Element} Página del informe.
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -97,11 +97,11 @@ export function ReportPage() {
 }
 
 /**
- * Weighted progress, the three fact columns, and the scan history.
- * Points are the area percent times its weight, divided by 100.
+ * Progreso ponderado, las tres columnas de hechos y el historial de scans.
+ * Los puntos son el porcentaje del área por su peso, dividido entre 100.
  *
- * @param {{ report: object, scans: object[], grade: string, onDownload: (format: string) => void }} props Report payload.
- * @returns {import("react").JSX.Element} The detail.
+ * @param {{ report: object, scans: object[], grade: string, onDownload: (format: string) => void }} props Payload del informe.
+ * @returns {import("react").JSX.Element} Detalle.
  */
 function ReportBody({ report, scans, grade, onDownload }) {
   const total = report.areas.reduce((sum, area) => sum + Math.floor((area.percent * area.weightPercent) / 100), 0);

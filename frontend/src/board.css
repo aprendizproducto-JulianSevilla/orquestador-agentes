@@ -1,10 +1,10 @@
 /*
- * Pipeline board, agent configuration, and the log screen.
- * The board is four columns. A selected task replaces it with a two-column detail.
- * The new-task dialog sits above the page. Agent chips and level badges stay pastel.
- * Time bars reuse the thin meter. Agent filters share one row and levels stay on the next.
- * The create button stays at the lower right of the pipeline.
- * Form controls in these screens use the same light border as the invitation form.
+ * Tablero del pipeline, configuración de agentes y pantalla de registros.
+ * El tablero tiene cuatro columnas. Una tarea seleccionada lo reemplaza por un detalle en dos columnas.
+ * El diálogo de nueva tarea queda sobre la página. Los chips de agente y badges de nivel permanecen pastel.
+ * Las barras de tiempo reutilizan el medidor delgado. Los filtros de agente comparten fila y los niveles van en la siguiente.
+ * El botón de crear queda abajo a la derecha del pipeline.
+ * Los controles de formulario en estas pantallas usan el mismo borde claro que el formulario de invitación.
  */
 .kanban,
 .task-detail-grid,
@@ -125,10 +125,10 @@
 }
 
 /*
- * Agent filters share four equal columns.
- * Search takes the free width and the level buttons stay on that same line.
- * Each live event uses fixed columns so the badges line up.
- * Agent minutes use the same institutional blues as their badges.
+ * Los filtros de agente comparten cuatro columnas iguales.
+ * La búsqueda ocupa el ancho libre y los botones de nivel quedan en la misma línea.
+ * Cada evento en vivo usa columnas fijas para alinear los badges.
+ * Los minutos por agente usan los mismos azules institucionales que sus badges.
  */
 .log-filters {
   display: grid;

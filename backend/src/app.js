@@ -1,10 +1,10 @@
 /**
- * Builds the Express application and mounts the API routers.
- * Session cookies, CSRF checks, and problem+json errors are installed here.
- * Production trusts the Render proxy and allows the configured frontend origin.
- * Tests pass stand-ins for the Git cloner, the branch publisher, and the clock.
- * @param {object} [options] Optional cloner, publisher, and config overrides.
- * @returns {import('express').Express} The application ready to listen or to be tested.
+ * Construye la aplicación Express y monta los routers de la API.
+ * Aquí se instalan cookies de sesión, comprobaciones CSRF y errores problem+json.
+ * En producción confía en el proxy de Render y permite el origen del frontend configurado.
+ * Las pruebas inyectan suplentes del cloner Git, del branch publisher y del reloj.
+ * @param {object} [options] Overrides opcionales del cloner, publisher y config.
+ * @returns {import('express').Express} Aplicación lista para escuchar o para pruebas.
  */
 import cors from "cors";
 import express from "express";

@@ -1,11 +1,11 @@
 /**
- * Connects, lists, and deletes GitHub repositories for an administrator.
- * A token is sealed with the project id before it is stored.
- * Delete also discards scans, chat messages, quality audits, and proposals.
- * @param {object} deps Scans, chat, proposals, and the token cipher.
- * @returns {object} connect, list, and delete.
- * connect records PROJECT_CREATED with owner/name and no secret.
- * A member or a reader receives forbidden.
+ * Conecta, lista y elimina repositorios GitHub para un administrador.
+ * Un token se sella con el id del proyecto antes de almacenarse.
+ * delete también descarta scans, mensajes de chat, audits de calidad y propuestas.
+ * @param {object} deps Scans, chat, propuestas y el token cipher.
+ * @returns {object} connect, list y delete.
+ * connect registra PROJECT_CREATED con owner/name y sin secretos.
+ * Un member o un reader recibe forbidden.
  */
 import crypto from "node:crypto";
 import { recordAudit } from "../audit/auditService.js";

@@ -1,9 +1,9 @@
 /**
- * Builds the four chat replies from a finished scan, its audit, and the README text.
- * Criteria come from README headings and list items, with their real line numbers.
- * Findings come from the stored audit. A missing score is not invented.
- * Citations use a measured line when the finding names one, and line 1 otherwise.
- * The local folder and the clone are not stored. Only this derived report is written.
+ * Construye las cuatro respuestas de chat a partir de un escaneo finalizado, su auditoría y el texto del README.
+ * Los criterios salen de encabezados y elementos de lista del README, con su número de línea real.
+ * Los hallazgos provienen de la auditoría almacenada. No se inventa una puntuación si falta.
+ * Las citas usan una línea medida cuando el hallazgo la indica, y la línea 1 en caso contrario.
+ * La carpeta local y el clon no se almacenan. Solo se escribe este informe derivado.
  */
 import { findingApplies } from "../quality/auditScope.js";
 import { auditCriteria } from "../reports/criteriaAuditor.js";
@@ -13,8 +13,8 @@ import {
 } from "./auditFormat.js";
 
 /**
- * @param {{ project: object, scan: object, audit: object|null, readme: object|null }} input Scan context.
- * @returns {Array<{ agent: string, content: string, citations: object[] }>} Four agent messages.
+ * @param {{ project: object, scan: object, audit: object|null, readme: object|null }} input Contexto del escaneo.
+ * @returns {Array<{ agent: string, content: string, citations: object[] }>} Cuatro mensajes de agente.
  */
 export function buildAgentReport({ project, scan, audit, readme, duplicates = null, nodeEvidence = null }) {
   const paths = scan.paths || [];

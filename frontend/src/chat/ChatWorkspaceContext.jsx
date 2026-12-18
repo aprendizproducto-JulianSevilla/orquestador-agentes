@@ -1,6 +1,6 @@
 /**
- * Lets the chat page expose session controls to the shell sidebar.
- * Other routes leave the workspace empty.
+ * Permite que la página de chat exponga controles de sesión en la barra lateral del shell.
+ * El resto de rutas dejan el workspace vacío.
  */
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 

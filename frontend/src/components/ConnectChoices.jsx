@@ -1,9 +1,9 @@
 /**
- * Empty-state choices for connecting a GitHub repository or a local folder.
- * The local folder is shown, and this stage explains that only GitHub can be connected.
+ * Opciones de estado vacío para conectar un repositorio de GitHub o una carpeta local.
+ * Se muestra la carpeta local y esta etapa explica que solo se puede conectar GitHub.
  *
- * @param {{ onGitHub: () => void, onLocal: () => void }} props Actions for the two cards.
- * @returns {import("react").JSX.Element} The two cards.
+ * @param {{ onGitHub: () => void, onLocal: () => void }} props Acciones de las dos tarjetas.
+ * @returns {import("react").JSX.Element} Las dos tarjetas.
  */
 export function ConnectChoices({ onGitHub, onLocal }) {
   return (

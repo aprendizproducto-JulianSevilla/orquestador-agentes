@@ -1,9 +1,9 @@
 /**
- * Checks that a connection URL looks like an https GitHub repository.
- * This does not call GitHub. It only accepts the same shape the backend stores.
+ * Comprueba que una URL de conexión parece un repositorio de GitHub por https.
+ * No llama a GitHub; solo acepta la misma forma que guarda el backend.
  *
- * @param {string} value URL from the form.
- * @returns {{ owner: string, name: string }|null} Owner and name, or null when the URL is rejected.
+ * @param {string} value URL del formulario.
+ * @returns {{ owner: string, name: string }|null} Owner y name, o null si se rechaza la URL.
  */
 const PATTERN = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/;
 

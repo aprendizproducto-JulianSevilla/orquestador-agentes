@@ -1,15 +1,15 @@
 /**
- * Express routes for the GitHub OAuth authorization-code flow.
- * The start route stores a random state on an anonymous session and redirects to GitHub.
- * The callback checks that state, exchanges the code, and reads the user profile.
- * Only an email that already belongs to an invited user can open a session.
- * The client id and secret stay in server settings and are never sent to the browser.
- * A missing GitHub configuration redirects back to the login page.
- * @param {{ settings: object, fetchImpl: Function }} options App settings and the fetch implementation.
- * @returns {{ configured: Function, oauthRouter: import('express').Router, callbackRouter: import('express').Router }} Routers mounted by the app.
- * The profile request uses a fixed user agent and the token GitHub returns.
- * Public error codes are limited to the set the login page knows how to show.
- * Failed attempts are audited without the authorization code or the access token.
+ * Rutas Express del flujo OAuth de GitHub con authorization-code.
+ * La ruta de inicio guarda un state aleatorio en sesión anónima y redirige a GitHub.
+ * El callback comprueba ese state, intercambia el code y lee el perfil del usuario.
+ * Solo un email que ya pertenece a un usuario invitado puede abrir sesión.
+ * El client id y el secret quedan en la configuración del servidor y no se envían al navegador.
+ * Una configuración GitHub ausente redirige de vuelta al login.
+ * @param {{ settings: object, fetchImpl: Function }} options Configuración de la app e implementación de fetch.
+ * @returns {{ configured: Function, oauthRouter: import('express').Router, callbackRouter: import('express').Router }} Routers montados por la app.
+ * La petición de perfil usa un user agent fijo y el token que devuelve GitHub.
+ * Los error codes públicos se limitan al conjunto que la página de login sabe mostrar.
+ * Los intentos fallidos se auditan sin el authorization code ni el access token.
  */
 import crypto from "node:crypto";
 import { Router } from "express";

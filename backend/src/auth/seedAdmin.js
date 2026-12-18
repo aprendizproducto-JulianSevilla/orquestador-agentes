@@ -1,8 +1,8 @@
 /**
- * Creates the first administrator from the configured email and password.
- * If that email already exists, the existing account is left unchanged.
- * @param {object} admin Email, password, and display name from configuration.
- * @returns {Promise<void>} Resolves when the seed check has finished.
+ * Crea el primer administrador con el email y la contraseña configurados.
+ * Si ese email ya existe, la cuenta existente no se modifica.
+ * @param {object} admin Email, password y nombre visible de la configuración.
+ * @returns {Promise<void>} Se resuelve al terminar la comprobación de seed.
  */
 import crypto from "node:crypto";
 import { recordAudit } from "../audit/auditService.js";

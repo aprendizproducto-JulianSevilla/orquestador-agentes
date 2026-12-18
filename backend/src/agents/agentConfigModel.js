@@ -1,10 +1,10 @@
 /**
- * Stored configuration for one agent role, or the project exclusion list.
- * The document id is ANALISTA, DESARROLLADOR, QA, or PROJECT.
- * Instructions and iteration limits are editable. Tokens are not stored here.
+ * Configuración almacenada de un rol de agente o la lista de exclusiones del proyecto.
+ * El id del documento es ANALISTA, DESARROLLADOR, QA o PROJECT.
+ * Las instrucciones y los límites de iteración son editables. Aquí no se guardan tokens.
  *
- * @param {object} config Stored configuration.
- * @returns {object} The public agent fields.
+ * @param {object} config Configuración almacenada.
+ * @returns {object} Campos públicos del agente.
  */
 import mongoose from "mongoose";
 

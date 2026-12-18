@@ -1,9 +1,9 @@
 /**
- * Renders a progress report as Markdown and as the lines used by the PDF.
- * The text includes the three areas, what is done, what is pending, and the risks.
- * @param {object} content Report built by the report service.
- * @returns {string} Markdown document.
- * statusLabel translates a scan status into Spanish.
+ * Renderiza un informe de progreso como Markdown y como las líneas usadas por el PDF.
+ * El texto incluye las tres áreas, lo hecho, lo pendiente y los riesgos.
+ * @param {object} content Informe construido por el servicio de informes.
+ * @returns {string} Documento Markdown.
+ * statusLabel traduce un estado de escaneo al español.
  */
 export function statusLabel(status) {
   if (status === "RUNNING") {

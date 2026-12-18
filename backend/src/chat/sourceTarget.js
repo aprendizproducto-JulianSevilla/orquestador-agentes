@@ -1,9 +1,9 @@
 /**
- * Recognizes a chat message that names a repository or a local folder.
- * A GitHub URL and a bare owner/repo pair become a repository on the remote default branch.
- * A Windows or absolute path is a local folder only when that directory exists.
- * A normal question returns null so the chat answers from the current scan.
- * File names such as src/App.java stay questions, because they are not repositories.
+ * Detecta si un mensaje del chat nombra un repositorio o una carpeta local.
+ * Una URL de GitHub o un par owner/repo sin más se registra con la rama remota por defecto.
+ * Una ruta absoluta o de Windows es carpeta local solo si ese directorio existe.
+ * Una pregunta normal devuelve null y el chat responde con el escaneo actual.
+ * Nombres de archivo como src/App.java siguen siendo preguntas, no repositorios.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -14,8 +14,8 @@ const SHORT_REPO = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/;
 const SOURCE_FILE = /\.(js|jsx|mjs|cjs|ts|tsx|py|java|css|md|json|yml|yaml|html|xml|txt)$/i;
 
 /**
- * @param {string} message Text the user sent.
- * @returns {Promise<object|null>} A github or local target, or null for a question.
+ * @param {string} message Texto que envió el usuario.
+ * @returns {Promise<object|null>} Objetivo github o local, o null si es una pregunta.
  */
 export async function detectTarget(message) {
   const text = String(message || "").trim();

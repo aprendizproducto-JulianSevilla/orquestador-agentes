@@ -1,5 +1,5 @@
 /**
- * One-line executive header for the chat command center.
+ * Cabecera ejecutiva de una línea para el centro de mando del chat.
  */
 import { shortenSessionId, verdictLabel } from "../chat/executiveParse.js";
 import { projectBranchLabel } from "../utils/projectBranch.js";

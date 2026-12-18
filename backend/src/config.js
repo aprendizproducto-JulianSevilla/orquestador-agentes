@@ -1,10 +1,10 @@
 /**
- * Loads .env and returns the settings the server and the tests share.
- * The token key, the admin seed, and the GitHub OAuth client come from the environment.
- * A missing file falls back to .env.example so local startup still has names for the variables.
- * FRONTEND_URL is the browser origin allowed by CORS. It defaults to the local Vite server.
- * NODE_ENV selects the cookie flags: production uses SameSite=None and Secure.
- * @returns {object} Port, MongoDB URI, admin seed, GitHub client, token key, and cookie flags.
+ * Carga .env y devuelve la configuración compartida por el servidor y las pruebas.
+ * La clave de token, el admin seed y el cliente OAuth de GitHub vienen del entorno.
+ * Si falta el archivo, se usa .env.example para que el arranque local tenga nombres de variables.
+ * FRONTEND_URL es el origen del navegador permitido por CORS. Por defecto, el servidor Vite local.
+ * NODE_ENV elige las flags de cookie: en producción SameSite=None y Secure.
+ * @returns {object} Puerto, URI de MongoDB, admin seed, cliente GitHub, clave de token y flags de cookie.
  */
 import dotenv from "dotenv";
 import fs from "node:fs";

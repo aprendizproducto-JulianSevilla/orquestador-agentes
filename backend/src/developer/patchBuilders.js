@@ -1,14 +1,14 @@
 /**
- * Builds the title, description, and diff for one quality finding.
- * The text is clipped so a proposal stays small enough to store.
- * No repository file is read or written here.
+ * Construye el título, la descripción y el diff de un hallazgo de calidad.
+ * El texto se recorta para que la propuesta quepa al almacenarla.
+ * Aquí no se lee ni escribe ningún archivo del repositorio.
  *
- * Supported kinds are a missing test, a large file, unfinished-work markers,
- * an exposed config name, a low comment ratio, and a duplicate hash.
- * Any other kind returns null and is skipped by the developer service.
+ * Los kind admitidos son MISSING_TEST, LARGE_FILE, marcadores de trabajo pendiente,
+ * nombre de config expuesto, ratio bajo de comentarios y hash duplicado.
+ * Cualquier otro kind devuelve null y el developer service lo omite.
  *
- * @param {{ path: string, kind: string, detail: string }} finding Quality finding.
- * @returns {{ title: string, description: string, patch: string }|null} Proposal text, or null when the path or kind cannot be turned into a patch.
+ * @param {{ path: string, kind: string, detail: string }} finding Hallazgo de calidad.
+ * @returns {{ title: string, description: string, patch: string }|null} Texto de la propuesta, o null si el path o kind no admiten parche.
  */
 
 const TASK_MARKER = "TO" + "DO";
@@ -83,10 +83,10 @@ const BUILDERS = {
 };
 
 /**
- * Sibling test path for a source file the analyzer asked to cover.
+ * Path de prueba hermano para un archivo fuente que el analyzer pidió cubrir.
  *
- * @param {string} filePath Repository-relative source path.
- * @returns {string|null} Test path, or null when the extension has no partner.
+ * @param {string} filePath Path fuente relativo al repositorio.
+ * @returns {string|null} Path de prueba, o null si la extensión no tiene pareja.
  */
 export function testFilePath(filePath) {
   const name = basename(filePath);
@@ -108,10 +108,10 @@ export function testFilePath(filePath) {
 }
 
 /**
- * Path of the module extracted from a file that is too long.
+ * Path del módulo extraído de un archivo demasiado largo.
  *
- * @param {string} filePath Repository-relative source path.
- * @returns {string} Sibling path with `.extracted` before the extension.
+ * @param {string} filePath Path fuente relativo al repositorio.
+ * @returns {string} Path hermano con `.extracted` antes de la extensión.
  */
 export function extractedFilePath(filePath) {
   const name = basename(filePath);
@@ -121,10 +121,10 @@ export function extractedFilePath(filePath) {
 }
 
 /**
- * Starter test body for a missing-test proposal.
+ * Cuerpo inicial de prueba para una propuesta MISSING_TEST.
  *
- * @param {string} filePath Source path used to pick the language.
- * @returns {string} Test source ending with a newline.
+ * @param {string} filePath Path fuente para elegir el lenguaje.
+ * @returns {string} Código de prueba terminado en salto de línea.
  */
 export function testSource(filePath) {
   const lower = filePath.toLowerCase();
@@ -138,20 +138,20 @@ export function testSource(filePath) {
 }
 
 /**
- * Starter body for the module extracted from a large file.
+ * Cuerpo inicial del módulo extraído de un archivo grande.
  *
- * @param {string} filePath Original file path named in the comment.
- * @returns {string} One-line module comment.
+ * @param {string} filePath Path original del archivo nombrado en el comentario.
+ * @returns {string} Comentario de módulo de una línea.
  */
 export function extractedSource(filePath) {
   return `// Extraído de ${filePath}. Dividir la función larga en este módulo.\n`;
 }
 
 /**
- * Module comment prepended when a file has too few comments.
+ * Comentario de módulo que se antepone cuando un archivo tiene pocos comentarios.
  *
- * @param {string} filePath Path shown inside the comment.
- * @returns {string} A hash comment or a short JSDoc block.
+ * @param {string} filePath Path mostrado dentro del comentario.
+ * @returns {string} Comentario con # o un bloque JSDoc breve.
  */
 export function moduleHeader(filePath) {
   const lower = filePath.toLowerCase();
@@ -162,10 +162,10 @@ export function moduleHeader(filePath) {
 }
 
 /**
- * Rejects absolute paths, empty segments, and parent-directory segments.
+ * Rechaza paths absolutos, segmentos vacíos y segmentos de directorio padre.
  *
- * @param {string} filePath Path taken from a finding or a proposal.
- * @returns {string|null} Normalized relative path, or null when it is unsafe.
+ * @param {string} filePath Path tomado de un hallazgo o una propuesta.
+ * @returns {string|null} Path relativo normalizado, o null si no es seguro.
  */
 export function safeRelative(filePath) {
   if (typeof filePath !== "string") {
@@ -183,10 +183,10 @@ export function safeRelative(filePath) {
 }
 
 /**
- * Last segment of a repository-relative path.
+ * Último segmento de un path relativo al repositorio.
  *
- * @param {string} filePath Path that uses forward slashes.
- * @returns {string} File name.
+ * @param {string} filePath Path con barras inclinadas.
+ * @returns {string} Nombre del archivo.
  */
 export function basename(filePath) {
   const slash = filePath.lastIndexOf("/");

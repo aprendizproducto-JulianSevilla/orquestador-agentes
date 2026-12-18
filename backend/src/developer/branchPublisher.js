@@ -1,10 +1,10 @@
 /**
- * Clones a repository and pushes one approved proposal on a safe work branch.
- * The branch cannot be main or the project's base branch, and the push ref is only that branch.
- * assertSafeWorkBranch throws before any Git command when the name is not allowed.
- * @param {string} workBranch Branch that will receive the commit.
- * @param {string} baseBranch Branch configured on the project.
- * @returns {Promise<void>} Resolves after the work branch is pushed.
+ * Clona un repositorio y hace push de una propuesta aprobada en una work branch segura.
+ * La rama no puede ser main ni la base branch del proyecto, y el push ref es solo esa rama.
+ * assertSafeWorkBranch lanza antes de cualquier comando Git si el nombre no está permitido.
+ * @param {string} workBranch Rama que recibirá el commit.
+ * @param {string} baseBranch Rama configurada en el proyecto.
+ * @returns {Promise<void>} Se resuelve después del push de la work branch.
  */
 import fs from "node:fs";
 import git from "isomorphic-git";

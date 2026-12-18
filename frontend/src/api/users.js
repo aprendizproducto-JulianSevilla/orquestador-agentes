@@ -1,9 +1,9 @@
 /**
- * Client calls for the people who can sign in.
- * Invite, role changes, and removal are administrator actions.
+ * Llamadas de cliente para las personas que pueden iniciar sesión.
+ * Invitar, cambiar roles y quitar acceso son acciones de administrador.
  *
- * @param {object} body Email, role, and initial password.
- * @returns {Promise<object|null>} The person, or null when the response is empty.
+ * @param {object} body Correo, rol y contraseña inicial.
+ * @returns {Promise<object|null>} La persona o null si la respuesta está vacía.
  */
 import { api } from "./http.js";
 

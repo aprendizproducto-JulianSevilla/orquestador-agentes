@@ -1,8 +1,8 @@
 /**
- * One chat thread inside a project. The id is ses_ plus a UUID.
- * projectId stores the same string id as Project, so the link matches the rest of the API.
- * The first thread is created when the project or its first scan appears.
- * Later threads keep their own messages and their own title.
+ * Un hilo de chat dentro de un proyecto. El id es ses_ más un UUID.
+ * projectId guarda el mismo id en cadena que Project, para que el vínculo coincida con el resto de la API.
+ * El primer hilo se crea cuando aparece el proyecto o su primer escaneo.
+ * Los hilos posteriores conservan sus propios mensajes y su propio título.
  */
 import crypto from "node:crypto";
 import mongoose from "mongoose";
@@ -26,17 +26,17 @@ export const ChatSession = mongoose.models.ChatSession || mongoose.model("ChatSe
 const TITLE_LIMIT = 120;
 
 /**
- * @returns {import("../errors.js").HttpError} Missing chat thread.
+ * @returns {import("../errors.js").HttpError} Hilo de chat inexistente.
  */
 export function sessionNotFound() {
   return new HttpError(404, "No encontrado", "No encontramos esa sesión.", "session_not_found");
 }
 
 /**
- * Returns the earliest thread, or creates "Escaneo inicial - nombre".
- * @param {object} project Project document or public project.
- * @param {string} userId Person who opened the thread.
- * @returns {Promise<object>} Stored session.
+ * Devuelve el hilo más antiguo o crea «Escaneo inicial - nombre».
+ * @param {object} project Documento de proyecto o proyecto público.
+ * @param {string} userId Persona que abrió el hilo.
+ * @returns {Promise<object>} Sesión almacenada.
  */
 export async function ensureInitialSession(project, userId) {
   const projectId = project._id || project.id;
@@ -58,10 +58,10 @@ export async function ensureInitialSession(project, userId) {
 }
 
 /**
- * @param {object} project Project that owns the thread.
- * @param {string} userId Signed-in user.
- * @param {string} [requestedId] Thread chosen by the client.
- * @returns {Promise<object|null>} The thread, or null when the id is not in the project.
+ * @param {object} project Proyecto dueño del hilo.
+ * @param {string} userId Usuario con sesión iniciada.
+ * @param {string} [requestedId] Hilo elegido por el cliente.
+ * @returns {Promise<object|null>} El hilo, o null cuando el id no pertenece al proyecto.
  */
 export async function requireSession(project, userId, requestedId) {
   const projectId = project._id || project.id;
@@ -72,12 +72,12 @@ export async function requireSession(project, userId, requestedId) {
 }
 
 /**
- * Uses the requested thread when it belongs to the project.
- * A stale id from another project falls back to the initial thread.
- * @param {object} project Project that receives the message.
- * @param {string} userId Signed-in user.
- * @param {string} [requestedId] Thread id from the client.
- * @returns {Promise<object>} Session that should store the message.
+ * Usa el hilo solicitado cuando pertenece al proyecto.
+ * Un id obsoleto de otro proyecto recurre al hilo inicial.
+ * @param {object} project Proyecto que recibe el mensaje.
+ * @param {string} userId Usuario con sesión iniciada.
+ * @param {string} [requestedId] Id del hilo enviado por el cliente.
+ * @returns {Promise<object>} Sesión que debe almacenar el mensaje.
  */
 export async function openSession(project, userId, requestedId) {
   const found = await requireSession(project, userId, requestedId);
@@ -85,8 +85,8 @@ export async function openSession(project, userId, requestedId) {
 }
 
 /**
- * @param {string} sessionId Thread that just received a message.
- * @returns {Promise<void>} Resolves after updatedAt changes.
+ * @param {string} sessionId Hilo que acaba de recibir un mensaje.
+ * @returns {Promise<void>} Se resuelve tras cambiar updatedAt.
  */
 export async function touchSession(sessionId) {
   await ChatSession.updateOne({ _id: sessionId }, { $set: { updatedAt: new Date() } });

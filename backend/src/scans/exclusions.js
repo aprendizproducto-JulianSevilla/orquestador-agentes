@@ -1,8 +1,8 @@
 /**
- * Names the directories and files a scan must not read.
- * Skipped directories are node_modules, .git, and dist.
- * @param {string} name File or directory name, not a path.
- * @returns {boolean} Whether the scan should skip it.
+ * Nombra directorios y archivos que un scan no debe leer.
+ * Los directorios omitidos son node_modules, .git y dist.
+ * @param {string} name Nombre de archivo o directorio, no una ruta.
+ * @returns {boolean} Si el scan debe omitirlo.
  */
 export function isExcludedDirectory(name) {
   return name === "node_modules" || name === ".git" || name === "dist";

@@ -1,5 +1,5 @@
 /**
- * Maps scan progress and thread messages to the four agent lanes.
+ * Relaciona el progreso del scan y los mensajes del hilo con las cuatro carriles de agentes.
  */
 import { criteriaScore } from "./executiveParse.js";
 

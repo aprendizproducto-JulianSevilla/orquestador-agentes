@@ -1,6 +1,6 @@
 /**
- * Local CI/CD preferences for webhooks and PR blocking on FAIL.
- * Values stay in the browser until a backend endpoint exists.
+ * Preferencias locales de CI/CD para webhooks y bloqueo de PR en FAIL.
+ * Los valores permanecen en el navegador hasta que exista un endpoint en el backend.
  */
 import { useEffect, useState } from "react";
 

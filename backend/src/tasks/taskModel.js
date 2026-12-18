@@ -1,10 +1,10 @@
 /**
- * A pipeline task for the active project.
- * A task may point at one change proposal. The proposal id is omitted when the task was created by hand.
- * Handoffs keep the agent, a short summary, and the time. Source code is not stored.
+ * Tarea del pipeline del proyecto activo.
+ * Una tarea puede apuntar a una change proposal. Se omite el id de propuesta si la tarea se creó a mano.
+ * Los handoffs guardan el agent, un resumen breve y la hora. No se almacena código fuente.
  *
- * @param {object} task Stored task.
- * @returns {object} Fields the client is allowed to see.
+ * @param {object} task Tarea almacenada.
+ * @returns {object} Campos que el cliente puede ver.
  */
 import mongoose from "mongoose";
 

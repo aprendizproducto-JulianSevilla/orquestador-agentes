@@ -1,15 +1,15 @@
 /**
- * Turns the coordinator dictamen into the executive Markdown report.
- * The sections match the reference: metadata, failures, QA, requirements, and observations.
- * A missing verdict stays SIN VEREDICTO. Counts come from the dictamen text.
- * Failure cards use the reference questions. Requirements use Cumple or Incumple.
- * Lockfiles, tests, docs, and source modules are not repeated from an old dictamen.
- * Decorative README titles are left out of the requirements table.
- * A service missing its test stays. A route covered by the domain does not.
- * The motive sentence follows the filtered failure count.
+ * Convierte el dictamen del coordinador en el informe ejecutivo en Markdown.
+ * Las secciones coinciden con la referencia: metadatos, fallos, QA, requisitos y observaciones.
+ * Un veredicto ausente queda como SIN VEREDICTO. Los conteos salen del texto del dictamen.
+ * Las tarjetas de fallo usan las preguntas de referencia. Los requisitos usan Cumple o Incumple.
+ * Lockfiles, pruebas, documentación y módulos fuente no se repiten de un dictamen antiguo.
+ * Los títulos decorativos del README quedan fuera de la tabla de requisitos.
+ * Un servicio sin prueba se mantiene. Una ruta cubierta por el dominio no.
+ * La frase de motivo sigue el conteo de fallos filtrado.
  *
- * @param {{ messages?: object[], sessionId?: string|null, projectName?: string, now?: Date }} input Chat thread.
- * @returns {{ archivo: string, markdown: string }} Download name and Markdown.
+ * @param {{ messages?: object[], sessionId?: string|null, projectName?: string, now?: Date }} input Hilo de chat.
+ * @returns {{ archivo: string, markdown: string }} Nombre de descarga y Markdown.
  */
 export function construirReporte({ messages = [], sessionId = null, projectName = "", now = new Date() } = {}) {
   const dictamen = dictamenDe(messages);

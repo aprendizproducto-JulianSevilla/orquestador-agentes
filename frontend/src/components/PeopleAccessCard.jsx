@@ -1,9 +1,9 @@
 /**
- * People who can still sign in, with a role selector and a remove button.
- * The signed-in person is marked Activa (tú) and cannot remove themselves.
+ * Personas que aún pueden iniciar sesión, con selector de rol y botón de quitar.
+ * La persona conectada aparece como Activa (tú) y no puede quitarse a sí misma.
  *
- * @param {{ people: Array<object>, canManage: boolean, onChanged: () => void }} props List and refresh callback.
- * @returns {import("react").JSX.Element} The access card.
+ * @param {{ people: Array<object>, canManage: boolean, onChanged: () => void }} props Lista y callback de actualización.
+ * @returns {import("react").JSX.Element} Tarjeta de acceso.
  */
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";

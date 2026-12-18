@@ -1,6 +1,6 @@
 /**
- * Vitest setup loaded before the frontend component tests.
- * It registers the testing-library cleanup and jest-dom matchers.
+ * Configuración de Vitest cargada antes de las pruebas de componentes del frontend.
+ * Registra el cleanup de testing-library y los matchers de jest-dom.
  */
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";

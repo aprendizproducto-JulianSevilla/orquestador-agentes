@@ -1,8 +1,8 @@
 /**
- * Finds duplicated code blocks with a six-line window, as the reference scanner does.
- * Comments, blank lines, and brace-only lines are ignored. Secrets and excluded folders are skipped.
- * The result keeps paths and line ranges. It does not keep the source text.
- * At most 250 code files and 200 blocks are returned.
+ * Detecta bloques de código duplicados con una ventana de seis líneas, como el escáner de referencia.
+ * Se ignoran comentarios, líneas en blanco y líneas solo con llaves. Se omiten secretos y carpetas excluidas.
+ * El resultado conserva rutas y rangos de líneas. No conserva el texto fuente.
+ * Se devuelven como máximo 250 archivos de código y 200 bloques.
  */
 import { createHash } from "node:crypto";
 import { readFile, readdir, stat } from "node:fs/promises";
@@ -17,8 +17,8 @@ const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", "coverage", 
 const saved = new Map();
 
 /**
- * @param {string} root Directory already copied or cloned for the scan.
- * @returns {Promise<object>} Percentage, duplicate lines, affected files, and fragments.
+ * @param {string} root Directorio ya copiado o clonado para el escaneo.
+ * @returns {Promise<object>} Porcentaje, líneas duplicadas, archivos afectados y fragmentos.
  */
 export async function analyzeDuplicates(root) {
   const listed = await collect(root);
@@ -50,8 +50,8 @@ export async function analyzeDuplicates(root) {
 }
 
 /**
- * @param {string} scanId Scan that still has its temporary directory.
- * @param {string} root Workspace that will be deleted after the scan.
+ * @param {string} scanId Escaneo que aún tiene su directorio temporal.
+ * @param {string} root Espacio de trabajo que se borrará tras el escaneo.
  */
 export async function rememberDuplicates(scanId, root) {
   try {
@@ -62,8 +62,8 @@ export async function rememberDuplicates(scanId, root) {
 }
 
 /**
- * @param {string} scanId Scan id.
- * @returns {object|null} The block report, when this process still has it.
+ * @param {string} scanId Id del escaneo.
+ * @returns {object|null} El informe de bloques, si este proceso aún lo conserva.
  */
 export function peekDuplicateReport(scanId) {
   return saved.get(String(scanId)) || null;

@@ -1,14 +1,14 @@
 /**
- * Lists change proposals and lets a member or an administrator decide them.
- * Generate asks the server to read the latest quality audit.
- * Approve and reject are available only while the proposal is pending.
- * Apply is available only after approval and names the work branch.
- * A reader can look at the list and cannot change it.
- * @returns {import('react').JSX.Element} The development page.
- * The diff is shown as text. The page does not edit the patch.
- * An empty audit explains that quality has to run first.
- * Errors from generate, decide, and apply stay on the page.
- * The status labels are Pendiente, Aprobada, Rechazada, and Aplicada.
+ * Lista propuestas de cambio y permite que un miembro o administrador las decida.
+ * Generar pide al servidor leer la última auditoría de calidad.
+ * Aprobar y rechazar solo están disponibles mientras la propuesta está pendiente.
+ * Aplicar solo después de la aprobación y nombra la rama de trabajo.
+ * Quien solo lee puede ver la lista pero no modificarla.
+ * @returns {import('react').JSX.Element} Página de desarrollo.
+ * El diff se muestra como texto; la página no edita el parche.
+ * Una auditoría vacía explica que primero debe ejecutarse calidad.
+ * Los errores de generar, decidir y aplicar permanecen en la página.
+ * Las etiquetas de estado son Pendiente, Aprobada, Rechazada y Aplicada.
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

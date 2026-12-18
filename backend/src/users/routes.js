@@ -1,9 +1,9 @@
 /**
- * HTTP routes for inviting people and changing who has access.
- * Writes require the CSRF header. The service checks the administrator role.
+ * Rutas HTTP para invitar personas y cambiar quién tiene acceso.
+ * Las escrituras requieren la cabecera CSRF. El service comprueba el rol de administrador.
  *
- * @param {object} users User service created with the application.
- * @returns {import("express").Router} Router mounted at /api/users.
+ * @param {object} users User service creado con la aplicación.
+ * @returns {import("express").Router} Router montado en /api/users.
  */
 import { Router } from "express";
 import { sendJson } from "../errors.js";

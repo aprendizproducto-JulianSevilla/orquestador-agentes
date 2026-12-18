@@ -1,12 +1,12 @@
 /**
- * Shows one connected repository and the progress of its latest scan.
- * An administrator can start a scan or ask the page to delete the project.
- * Live events replace the stored scan until the run finishes or fails.
+ * Muestra un repositorio conectado y el progreso de su último scan.
+ * Un administrador puede iniciar un scan o pedir a la página que elimine el proyecto.
+ * Los eventos en vivo reemplazan el scan almacenado hasta que la ejecución termina o falla.
  *
- * @param {{ id: string, owner: string, name: string, branch: string, tokenConfigured: boolean }} project Project returned by the API.
- * @param {boolean} canManage Whether the signed-in user may scan and delete.
- * @param {(project: object) => void} onDelete Opens the delete confirmation.
- * @returns {import("react").JSX.Element} The project card.
+ * @param {{ id: string, owner: string, name: string, branch: string, tokenConfigured: boolean }} project Proyecto devuelto por la API.
+ * @param {boolean} canManage Si el usuario conectado puede escanear y eliminar.
+ * @param {(project: object) => void} onDelete Abre la confirmación de eliminación.
+ * @returns {import("react").JSX.Element} Tarjeta del proyecto.
  */
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -138,10 +138,10 @@ export function ProjectCard({ project, canManage, onDelete }) {
 }
 
 /**
- * Turns an API failure into the sentence shown on the projects page.
+ * Convierte un fallo de la API en el mensaje mostrado en la página de proyectos.
  *
- * @param {unknown} error Error thrown by a query or a mutation.
- * @returns {string} Spanish message.
+ * @param {unknown} error Error lanzado por una consulta o mutación.
+ * @returns {string} Mensaje en español.
  */
 export function errorText(error) {
   if (error instanceof ApiError) {

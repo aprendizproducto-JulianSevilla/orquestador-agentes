@@ -1,9 +1,9 @@
 /**
- * GitHub token status and the patterns the scan should skip.
- * A new token is write-only. Patterns are added and removed as chips, then saved together.
+ * Estado del token de GitHub y patrones que el scan debe omitir.
+ * Un token nuevo es solo escritura. Los patrones se agregan y quitan como chips y se guardan juntos.
  *
- * @param {{ project: object|null, patterns: string[], canSave: boolean, onSave: Function }} props Access settings.
- * @returns {import("react").JSX.Element} The access card.
+ * @param {{ project: object|null, patterns: string[], canSave: boolean, onSave: Function }} props Ajustes de acceso.
+ * @returns {import("react").JSX.Element} Tarjeta de acceso.
  */
 import { useState } from "react";
 

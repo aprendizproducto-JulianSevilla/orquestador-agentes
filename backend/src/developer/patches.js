@@ -1,16 +1,16 @@
 /**
- * Applies one approved proposal inside a temporary clone.
- * The caller deletes that directory. This module never pushes a branch.
+ * Aplica una propuesta aprobada dentro de un clone temporal.
+ * El llamador borra ese directorio. Este módulo nunca hace push de una rama.
  *
- * A missing test and a large file create a sibling file.
- * Unfinished-work markers drop only the lines that contain nothing else.
- * An exposed config name is appended to `.gitignore`.
- * A low comment ratio prepends a module header.
- * A duplicate is recorded as a review note and no source file is deleted.
+ * MISSING_TEST y LARGE_FILE crean un archivo hermano.
+ * Los marcadores de trabajo pendiente eliminan solo las líneas que no contienen otra cosa.
+ * Un nombre de config expuesto se añade a `.gitignore`.
+ * Un ratio bajo de comentarios antepone un encabezado de módulo.
+ * DUPLICATE se registra como nota de revisión y no se borra ningún archivo fuente.
  *
- * @param {string} directory Temporary clone.
- * @param {{ id: string, path: string, kind: string, title: string, description: string }} proposal Stored proposal.
- * @returns {Promise<string[]>} Relative paths that changed. Empty when nothing was written.
+ * @param {string} directory Clone temporal.
+ * @param {{ id: string, path: string, kind: string, title: string, description: string }} proposal Propuesta almacenada.
+ * @returns {Promise<string[]>} Paths relativos modificados. Vacío si no se escribió nada.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -64,11 +64,11 @@ export async function applyProposalFiles(directory, proposal) {
 }
 
 /**
- * Writes a review note when the project has no token and the branch is not published.
+ * Escribe una nota de revisión cuando el proyecto no tiene token y la rama no se publica.
  *
- * @param {string} directory Temporary directory.
- * @param {{ id: string, title: string, description: string }} proposal Proposal shown in the note.
- * @returns {Promise<string[]>} The note path, or empty when that note already exists.
+ * @param {string} directory Directorio temporal.
+ * @param {{ id: string, title: string, description: string }} proposal Propuesta mostrada en la nota.
+ * @returns {Promise<string[]>} Path de la nota, o vacío si esa nota ya existe.
  */
 export async function writeFallbackNote(directory, proposal) {
   const target = `reviews/proposal-${compactId(proposal.id)}.md`;
@@ -77,11 +77,11 @@ export async function writeFallbackNote(directory, proposal) {
 }
 
 /**
- * True when a line is only an unfinished-work marker, optionally behind a comment mark.
- * A marker that shares the line with other code is kept.
+ * True cuando una línea es solo un marcador de trabajo pendiente, opcionalmente tras una marca de comentario.
+ * Se conserva un marcador que comparte línea con otro código.
  *
- * @param {string} line One source line.
- * @returns {boolean} Whether the line can be removed.
+ * @param {string} line Una línea de código fuente.
+ * @returns {boolean} Si la línea puede eliminarse.
  */
 export function isTodoOnlyLine(line) {
   const trimmed = line.trim();

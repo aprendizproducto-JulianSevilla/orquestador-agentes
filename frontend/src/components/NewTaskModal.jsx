@@ -1,9 +1,9 @@
 /**
- * Modal that creates a pipeline task on the active project.
- * The participating agents and the approval flag are sent with the title and the goal.
+ * Modal que crea una tarea del pipeline en el proyecto activo.
+ * Los agentes participantes y el flag de aprobación se envían con el título y el objetivo.
  *
- * @param {{ project: object|null, onClose: Function, onCreated: Function }} props Active project and callbacks.
- * @returns {import("react").JSX.Element} The dialog.
+ * @param {{ project: object|null, onClose: Function, onCreated: Function }} props Proyecto activo y callbacks.
+ * @returns {import("react").JSX.Element} El diálogo.
  */
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";

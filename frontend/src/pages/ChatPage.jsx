@@ -1,13 +1,13 @@
 /**
- * Chat as the command center for Coordinador, Analista, Dev, and QA.
- * Writers see one column of sessions and one column for the open thread.
- * A source message registers the project and follows the scan with a live banner.
- * When the scan finishes, the page asks for the four role replies in that session.
- * The PDF download sits in the completed banner and stays available from Informe.
- * A reader can see the thread and cannot send or manage sessions.
- * Limpiar chat removes the messages of the open session and leaves the project.
+ * Chat como centro de mando para Coordinador, Analista, Dev y QA.
+ * Quien puede escribir ve una columna de sesiones y otra con el hilo abierto.
+ * Un mensaje fuente registra el proyecto y sigue el scan con un banner en vivo.
+ * Al terminar el scan, la página pide las cuatro respuestas de rol en esa sesión.
+ * La descarga PDF va en el banner de completado y sigue disponible desde Informe.
+ * Quien solo lee ve el hilo y no puede enviar ni gestionar sesiones.
+ * Limpiar chat elimina los mensajes de la sesión abierta y deja el proyecto.
  *
- * @returns {import("react").JSX.Element} The chat page.
+ * @returns {import("react").JSX.Element} Página de chat.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

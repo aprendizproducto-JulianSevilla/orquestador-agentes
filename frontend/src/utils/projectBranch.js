@@ -1,8 +1,8 @@
 /**
- * Branch label for the UI before the backend confirms the remote default.
- * @param {object|null} project Connected project from the API.
- * @param {object|null} scan Latest scan when the branch may still be resolving.
- * @returns {string} Human-readable branch for headers and panels.
+ * Etiqueta de rama para la UI antes de que el backend confirme el default remoto.
+ * @param {object|null} project Proyecto conectado de la API.
+ * @param {object|null} scan Último scan cuando la rama aún puede estar resolviéndose.
+ * @returns {string} Rama legible para cabeceras y paneles.
  */
 export function projectBranchLabel(project, scan = null) {
   const branch = String(project?.branch || "").trim();

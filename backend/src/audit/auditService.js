@@ -1,9 +1,9 @@
 /**
- * Writes one audit event for a relevant action.
- * A detail longer than 80 characters is replaced so secrets are not stored.
- * @param {string|null} actorId User who performed the action, when known.
- * @param {string} action Stable action name such as PROJECT_CREATED.
- * @returns {Promise<void>} Resolves after the event is stored.
+ * Escribe un evento de audit por una acción relevante.
+ * Un detail de más de 80 caracteres se sustituye para no almacenar secretos.
+ * @param {string|null} actorId Usuario que realizó la acción, si se conoce.
+ * @param {string} action Nombre estable de acción, por ejemplo PROJECT_CREATED.
+ * @returns {Promise<void>} Se resuelve tras almacenar el evento.
  */
 import crypto from "node:crypto";
 import mongoose from "mongoose";

@@ -1,10 +1,10 @@
 /**
- * Renders a small slice of Markdown inside a chat bubble.
- * Headings, lists, and tables stay as elements. File citations stay outside this block.
- * The text is not inserted as HTML, so a message cannot add markup of its own.
+ * Renderiza un fragmento breve de Markdown dentro de una burbuja de chat.
+ * Encabezados, listas y tablas siguen siendo elementos. Las citas de archivo quedan fuera de este bloque.
+ * El texto no se inserta como HTML, así un mensaje no puede añadir marcado propio.
  *
- * @param {{ text: string }} props Agent message content.
- * @returns {import("react").JSX.Element} Structured blocks.
+ * @param {{ text: string }} props Contenido del mensaje del agente.
+ * @returns {import("react").JSX.Element} Bloques estructurados.
  */
 export function ChatMarkdown({ text }) {
   const blocks = blocksFrom(String(text || ""));

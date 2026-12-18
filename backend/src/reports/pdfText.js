@@ -1,7 +1,7 @@
 /**
- * Normalizes Unicode punctuation for PDF built-in fonts (Helvetica).
- * @param {string|null|undefined} text Raw line.
- * @returns {string} ASCII-safe text.
+ * Normaliza la puntuación Unicode para las fuentes integradas del PDF (Helvetica).
+ * @param {string|null|undefined} text Línea en bruto.
+ * @returns {string} Texto seguro en ASCII.
  */
 export function sanitizePdfText(text) {
   return String(text ?? "")

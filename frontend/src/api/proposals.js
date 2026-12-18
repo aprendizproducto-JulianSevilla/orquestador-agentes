@@ -1,7 +1,7 @@
 /**
- * Client calls that list, generate, decide, and apply change proposals.
- * @param {string} projectId Project id.
- * @returns {Promise<object>} The proposal list or the updated proposal.
+ * Llamadas de cliente para listar, generar, decidir y aplicar propuestas de cambio.
+ * @param {string} projectId Id del proyecto.
+ * @returns {Promise<object>} Lista de propuestas o la propuesta actualizada.
  */
 import { api } from "./http.js";
 

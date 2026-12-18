@@ -1,6 +1,6 @@
 /**
- * Browser entry. Mounts the router, the query client, and the auth provider.
- * @returns {void} Renders into the root element.
+ * Punto de entrada del navegador. Monta el enrutador, el cliente de consultas y el proveedor de auth.
+ * @returns {void} Renderiza en el elemento raíz.
  */
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
